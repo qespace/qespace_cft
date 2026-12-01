@@ -34,5 +34,6 @@ runs cold.
 | `stevens_operators.jl` | Sunny's Stevens operators O_k^q, k = 1 ... 6, J = 1/2 ... 8, as text |
 | `explore_ce.jl` | the first exploration: Ce3+ with B20 in a field, what Sunny gives for one ion |
 | `isolated_ion.jl` | the comparison: four isolated ions, their ground energy, excitations, spin correlations and single-crystal intensities at five Q, as JSON |
+| `write_references.jl` | cold only: writes the results of `isolated_ion.jl` to `tests/data/sunny_references.json`, with Sunny's version and the hash of its `Manifest.toml`; run again only when that environment changes (CLAUDE.md 6.7) |
 
 What was found is in `AUDIT_SUNNY.md`.
