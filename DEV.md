@@ -42,7 +42,7 @@ uv run nox                        # before a release: numpy x Python matrix and 
 
 `tests/crosscheck/` compares `qespace_cft` with PyCrystalField, pinned in
 `pyproject.toml` (the dependency group `crosscheck`); every difference of
-conventions is named in `tests/crosscheck/_pcf.py`. The tests have the
+conventions is named in `tests/crosscheck/pycrystalfield/_pcf.py`. The tests have the
 marker `crosscheck` and are deselected by default; without the group they
 are skipped. They take about 10 s.
 
@@ -55,7 +55,7 @@ Run them in the checks of a branch that touches the Hamiltonian or the
 observables, in the review of such a branch, and before a release. The
 default suite checks `qespace_cft` against `tests/data/pycrystalfield_references.json`
 without PyCrystalField. That file is written by
-`uv run --group crosscheck python tests/crosscheck/write_references.py` and
+`uv run --group crosscheck python tests/crosscheck/pycrystalfield/write_references.py` and
 regenerated only when the pin of PyCrystalField changes (CLAUDE.md 6.7).
 
 `uv run pytest` reports the known problems from `AUDIT.md` as `xfailed`.

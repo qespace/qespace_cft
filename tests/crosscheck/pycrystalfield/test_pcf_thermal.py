@@ -13,7 +13,7 @@ import pytest
 pytest.importorskip("PyCrystalField")
 
 import numpy as np  # noqa: E402
-from crosscheck import _pcf  # noqa: E402
+from crosscheck.pycrystalfield import _pcf  # noqa: E402
 
 import qespace_cft as cft  # noqa: E402
 

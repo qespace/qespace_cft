@@ -3,7 +3,7 @@
 Run with the dependency group, from the repository's root, only when the pin
 of PyCrystalField in pyproject.toml changes:
 
-    uv run --group crosscheck python tests/crosscheck/write_references.py
+    uv run --group crosscheck python tests/crosscheck/pycrystalfield/write_references.py
 
 The file holds, in PyCrystalField's own definitions and units (``_pcf``):
 the parameters, fields and temperatures; the energies (unshifted); the level
@@ -20,13 +20,14 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # tests/, for crosscheck._pcf
+# tests/ on the path, for crosscheck.pycrystalfield._pcf
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
-from crosscheck import _pcf  # noqa: E402
+from crosscheck.pycrystalfield import _pcf  # noqa: E402
 
 from qespace_cft.ion import _levels  # noqa: E402
 
-OUT = pathlib.Path(__file__).resolve().parents[1] / "data" / "pycrystalfield_references.json"
+OUT = pathlib.Path(__file__).resolve().parents[2] / "data" / "pycrystalfield_references.json"
 T_PCF = [2.0, 10.0, 50.0, 300.0]  # K, PyCrystalField's
 COSINE_EVEN = [(l, m) for l, m in _pcf.EVEN_LM if m >= 0]  # noqa: E741
 
@@ -101,9 +102,9 @@ def main():
     data = {
         "source": "PyCrystalField, github.com/asche1/PyCrystalField",
         "commit": _pcf.PCF_COMMIT,
-        "written_by": "tests/crosscheck/write_references.py",
+        "written_by": "tests/crosscheck/pycrystalfield/write_references.py",
         "definitions": (
-            "PyCrystalField's own (tests/crosscheck/_pcf.py): the projectors of the levels of "
+            "PyCrystalField's own (tests/crosscheck/pycrystalfield/_pcf.py): the projectors of the levels of "
             "CONV-0015 (states in ascending energy) in its basis m = -J ... J; energies unshifted (eigenvaluesNoNorm); "
             "magnetization +gJ<J> in muB; susceptibility a five-point dM/dB along the field "
             "(dB = 1e-3 T) in muB/T; susceptibilityPert the powder at zero field in muB/T; "

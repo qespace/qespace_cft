@@ -257,7 +257,7 @@ tests/cft/
                         PyCrystalField: energies, level projectors, M, χ
                         along the field, the perturbative powder χ, the
                         transition intensities, mapped as in
-                        tests/crosscheck/_pcf.py
+                        tests/crosscheck/pycrystalfield/_pcf.py
 ```
 
 The v2 tests import v1 only to compare with it.
@@ -269,7 +269,9 @@ with `pytest.importorskip("PyCrystalField")` and carries the marker
 `crosscheck`, deselected by default.
 
 ```
-tests/crosscheck/
+tests/crosscheck/pycrystalfield/
+  AUDIT_PCF.md          the findings: agreement, convention differences,
+                        the bugs of PyCrystalField
   _pcf.py               the one helper: PyCrystalField's CFLevels from our
                         ion and parameters, its basis, energies and
                         constants mapped to ours, and every convention
@@ -295,8 +297,8 @@ tests/crosscheck/
                         Ce3+ form factor, the sign of its Debye-Waller
                         factor and the lack of a single-crystal cross
                         section pinned
-  write_references.py   writes tests/data/ from PyCrystalField, with the
-                        group; run only when the pin changes
+  write_references.py   writes tests/data/pycrystalfield_references.json,
+                        with the group; run only when the pin changes
 tests/data/
   pycrystalfield_references.json
                         PyCrystalField's results for four ions (its
