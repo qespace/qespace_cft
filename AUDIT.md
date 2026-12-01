@@ -27,6 +27,10 @@ an ADR or a CONV); **docs** = the documentation is missing or wrong;
   doctests of both packages; ruff on `qespace_cft` and `tests`. Every
   result of v2 equals v1's (in a field, v1's at −B), to `config.rtol` or
   bit for bit.
+- **`nox`** on `94f054a` (2026-12-01): Python 3.12 with numpy 2.0.2 and
+  2.5.5, 3.13 and 3.14 with 2.5.5: 1797 passed, 21 xfailed each; the
+  crosscheck session 208 passed. Python 3.12 with numpy 1.26.0: 2 failed
+  (T4).
 - **Against an independent code:** PyCrystalField (group `crosscheck`,
   `de5abbf`; `tests/crosscheck/`, 208 tests, merged in `22dcffa`): for the
   ten ions with random parameter sets, the energies to 2·10⁻¹⁵ of their
@@ -44,7 +48,7 @@ an ADR or a CONV); **docs** = the documentation is missing or wrong;
   directions to 2.5·10⁻¹¹, at T → 0; the conventions in
   `tests/crosscheck/sunny/AUDIT_SUNNY.md`. A frozen copy, reproduced bit
   for bit by a cold rerun, is checked by the default suite without Julia.
-- **Not checked:** `nox` (numpy 1 and 2) on v2; the Sphinx pages; the
+- **Not checked:** the Sphinx pages; the
   single-crystal cross section at finite temperature against an independent
   code (Sunny's starts from the ground state).
 
@@ -93,7 +97,8 @@ Each script states its reference, status and `OPEN:` points.
 | A6 | suggestion | `StevensOperators` builds its 49 operators from hand-written formulas | Generate them from one closed formula later; keep the table as a test fixture |
 | A7 | suggestion | `point_group` is stored, not used; `allowed` has no relations between parameters | Decide what point-group support is (ROADMAP.md) |
 | A17 | rule | `ruff check .` fails: 21 errors, all in the maintainer's older scripts `examples/fit_cef_mock.py` and `examples/CePdAl3/CePdAl3-analysis*.py` (they use `mikibox`) | Exclude them from ruff, move them out of `examples/`, or update them to v2 |
-| T1 | rule | `nox` (numpy 1 and 2, CLAUDE.md 5.7) has not run on v2 | Run before 2.0 |
+| T4 | rule | Two tests fail with numpy 1.26.0 (`nox`, Python 3.12): `test_level_moments_and_degeneracies_equal_v1[Ho-pars3]` and `..._in_a_field_equal_v1[Ho-pars3]` in `tests/cft/test_ion.py`. Ho³⁺ there has two singlets 1.1·10⁻⁴ meV apart (spread 50.5 meV); each singlet's moment is numerical noise of order 10⁻⁹ μB, ±0.95·10⁻⁹ with numpy 2.5.5, and the two codes' noises differ by 3.4·10⁻⁹ against the test's absolute `atol=1e-9`. Not a wrong result: the noise grows as the spread over the gap | A tolerance from the conditioning of the level (relative, from `config`, CLAUDE.md 5.6), or the moment summed over the near-degenerate pair; then `nox` green again |
+| T5 | rule | `nox`'s doctest step runs `--doctest-modules qespace_cef` only; the docstring examples of `qespace_cft` aren't run by `nox` | Add `qespace_cft` to that step |
 | T3 | suggestion | `tests/cft/test_pycrystalfield_references.py` imports the private `_levels` (CLAUDE.md 6.2 prefers the public entry point, `get_degeneracies`); the crosscheck run prints 1142 of our own odd-rank warnings, from the parameter sets that include odd ranks on purpose | Use the public name; mark the warnings as expected in those tests |
 
 ## 4. Open decisions
@@ -124,7 +129,7 @@ Each script states its reference, status and `OPEN:` points.
 4. A migration guide from `NAMING.md`; D1.
 5. `examples/` against the real API: `obs-signatures.py` is still a
    mock-up of the observables; A17.
-6. T1, then a pinned release (review L4).
+6. `nox` green (T4, T5), then a pinned release (review L4).
 
 ## 6. The audit of v1, item by item
 
