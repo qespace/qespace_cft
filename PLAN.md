@@ -36,7 +36,7 @@ and given the word.
    default suite pass unchanged.
 2. `test(crosscheck): Sunny on one isolated ion`. `tests/crosscheck/sunny/`
    with a `README.md` (these scripts run only on the server of
-   `crosscheck/sunny/`, through its `run.ps1`; pytest and ruff don't read
+   `crosscheck/sunny/`, through its `run.cmd`; pytest and ruff don't read
    `.jl`) and the exploration scripts, each following the clean-slate rules
    of the root's `README.md`. First the clean-slate check of that README.
    Then one isolated ion (Ce³⁺ with B₂⁰ alone, then a low-symmetry set with
@@ -48,7 +48,7 @@ and given the word.
    isolated ion, stop here and report.
 3. `test: frozen references from Sunny`. A script in
    `tests/crosscheck/sunny/` that writes `tests/data/sunny_references.json`,
-   run once with `run.ps1 -Cold`; laid out as
+   run once with `run-cold.cmd`; laid out as
    `pycrystalfield_references.json` (`source`, the Sunny version and the
    hash of its `Manifest.toml` in place of `commit`, `written_by`,
    `definitions`, `units`, `constants`, `cases`), each case with the ion,
@@ -76,7 +76,7 @@ bug of `qespace_cft` becomes a strict `xfail` with the numbers.
 one isolated ion (no exchange, SU(N) mode with a single-ion anisotropy) is
 the first thing to find out. Its conventions may differ from ours in each
 place listed in step 2; none is decided in a test (CLAUDE.md 3.1). If the
-server isn't running, `run.ps1` fails at once: ask the maintainer to start
+server isn't running, `run.cmd` fails at once: ask the maintainer to start
 it, don't work around it.
 
 **The report** gives, per quantity, the largest deviation and its
