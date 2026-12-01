@@ -15,7 +15,7 @@ import contextlib  # noqa: E402
 import io  # noqa: E402
 
 import numpy as np  # noqa: E402
-from crosscheck import _pcf  # noqa: E402
+from crosscheck.pycrystalfield import _pcf  # noqa: E402
 
 import qespace_cft as cft  # noqa: E402
 from qespace_cft.ion import _levels  # noqa: E402

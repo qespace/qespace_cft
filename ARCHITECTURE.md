@@ -257,7 +257,13 @@ tests/cft/
                         PyCrystalField: energies, level projectors, M, χ
                         along the field, the perturbative powder χ, the
                         transition intensities, mapped as in
-                        tests/crosscheck/_pcf.py
+                        tests/crosscheck/pycrystalfield/_pcf.py
+  test_sunny_references.py
+                        qespace_cft against tests/data/, without Julia:
+                        ground energy, excitations, spin correlations and
+                        the single-crystal cross section at five Q
+                        (AUDIT T2), with form factors; Ce3+ a strict xfail
+                        (P13); Sunny's conventions mapped in its docstring
 ```
 
 The v2 tests import v1 only to compare with it.
@@ -269,7 +275,9 @@ with `pytest.importorskip("PyCrystalField")` and carries the marker
 `crosscheck`, deselected by default.
 
 ```
-tests/crosscheck/
+tests/crosscheck/pycrystalfield/
+  AUDIT_PCF.md          the findings: agreement, convention differences,
+                        the bugs of PyCrystalField
   _pcf.py               the one helper: PyCrystalField's CFLevels from our
                         ion and parameters, its basis, energies and
                         constants mapped to ours, and every convention
@@ -295,11 +303,23 @@ tests/crosscheck/
                         Ce3+ form factor, the sign of its Debye-Waller
                         factor and the lack of a single-crystal cross
                         section pinned
-  write_references.py   writes tests/data/ from PyCrystalField, with the
-                        group; run only when the pin changes
+  write_references.py   writes tests/data/pycrystalfield_references.json,
+                        with the group; run only when the pin changes
+tests/crosscheck/sunny/
+  README.md             how the scripts run (crosscheck/sunny/run.cmd and
+                        run-cold.cmd at the qespace root), the clean slate
+  AUDIT_SUNNY.md        the findings: Sunny on one isolated ion, the
+                        agreement, every convention difference
+  *.jl                  Julia scripts, read by neither pytest nor ruff: the
+                        clean-slate check, Sunny's Stevens operators,
+                        isolated_ion.jl (the comparison, as JSON) and
+                        write_references.jl (cold only)
 tests/data/
   pycrystalfield_references.json
                         PyCrystalField's results for four ions (its
                         commit, constants, parameters and units inside),
                         about 100 kB
+  sunny_references.json Sunny's results for four isolated ions (its
+                        version, the hash of its Manifest.toml, the
+                        parameters, fields, Q and units inside), 25 kB
 ```

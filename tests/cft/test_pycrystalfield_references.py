@@ -1,9 +1,9 @@
 """``qespace_cft`` against frozen references of PyCrystalField, without PyCrystalField.
 
 ``tests/data/pycrystalfield_references.json`` was written from PyCrystalField
-(its commit inside) by ``tests/crosscheck/write_references.py``, in its own
-definitions; here they are mapped to ours as ``tests/crosscheck/_pcf.py``
-names them: its basis m = -J ... J (CONV-0005), its constants (fields and
+(its commit inside) by ``tests/crosscheck/pycrystalfield/write_references.py``,
+in its own definitions; here they are mapped to ours as
+``tests/crosscheck/pycrystalfield/_pcf.py`` names them: its basis m = -J ... J (CONV-0005), its constants (fields and
 temperatures with the same Zeeman energy and k_B T), its moment +gJ <J>
 (CONV-0006). The file is regenerated only when the pin changes (CLAUDE.md 6.7).
 """
