@@ -58,6 +58,29 @@ without PyCrystalField. That file is written by
 `uv run --group crosscheck python tests/crosscheck/pycrystalfield/write_references.py` and
 regenerated only when the pin of PyCrystalField changes (CLAUDE.md 6.7).
 
+### Against Sunny
+
+Sunny, a Julia package, checks the single-crystal cross section, which
+PyCrystalField doesn't compute. It is installed by hand at the qespace root,
+in `crosscheck/sunny/` (Sunny 0.9.2, Julia 1.12.4, a server started by hand;
+its `README.md` says how). **Nothing in the package requires Julia or
+Sunny**: the default suite checks `qespace_cft` against
+`tests/data/sunny_references.json` (`tests/cft/test_sunny_references.py`).
+
+The scripts are in `tests/crosscheck/sunny/` and run only through the two
+wrappers there, from the package's folder:
+
+```bat
+cmd /c <qespace>\crosscheck\sunny\run.cmd tests\crosscheck\sunny\isolated_ion.jl
+cmd /c <qespace>\crosscheck\sunny\run-cold.cmd tests\crosscheck\sunny\write_references.jl
+```
+
+`run.cmd` uses the server (about a second); `run-cold.cmd` a fresh process
+(minutes for these scripts), for every run whose numbers count. The data
+file is written by `write_references.jl`, cold, and regenerated only when
+Sunny's environment (`Manifest.toml`, whose hash the file holds) changes
+(CLAUDE.md 6.7). The conventions are in `tests/crosscheck/sunny/AUDIT_SUNNY.md`.
+
 `uv run pytest` reports the known problems from `AUDIT.md` as `xfailed`.
 They are strict: a fixed problem shows as a failure (XPASS) until its
 marker is removed.
