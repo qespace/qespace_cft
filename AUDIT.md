@@ -22,7 +22,8 @@ an ADR or a CONV); **docs** = the documentation is missing or wrong;
   `cross_section_powder`; `constants`, `config`.
 - **Decided:** ADR-0004 and ADR-0009 to ADR-0013; CONV-0001 to CONV-0007,
   CONV-0011, CONV-0013 to CONV-0015 accepted; CONV-0016 a draft (section 4).
-- **Checked:** pytest 1777 passed, 20 xfailed (v1's known problems);
+- **Checked:** pytest 1797 passed, 21 xfailed (v1's known problems, and
+  P13 against Sunny);
   doctests of both packages; ruff on `qespace_cft` and `tests`. Every
   result of v2 equals v1's (in a field, v1's at −B), to `config.rtol` or
   bit for bit.
@@ -31,12 +32,21 @@ an ADR or a CONV); **docs** = the documentation is missing or wrong;
   ten ions with random parameter sets, the energies to 2·10⁻¹⁵ of their
   spread, the level projectors, ln Z, C and M to 10⁻¹², χ to 10⁻⁹, the
   transition intensities and the powder spectrum to 10⁻¹², after the
-  convention differences named in `tests/crosscheck/_pcf.py`. A frozen copy
-  (`tests/data/`) is checked by the default suite without PyCrystalField.
-  The examples: the levels of NdPd5Al2, NdRhIn5 and LiHoF4 to 3·10⁻¹³ K,
-  the powder intensity ratio of CePdAl3 exactly (1.407).
-- **Not checked:** `nox` (numpy 1 and 2) on v2; the Sphinx pages; a
-  single-crystal cross section against an independent code.
+  convention differences named in `tests/crosscheck/pycrystalfield/_pcf.py`.
+  A frozen copy (`tests/data/`) is checked by the default suite without
+  PyCrystalField. The examples: the levels of NdPd5Al2, NdRhIn5 and LiHoF4
+  to 3·10⁻¹³ K, the powder intensity ratio of CePdAl3 exactly (1.407).
+- **Against Sunny** (0.9.2, installed by hand in `qespace/crosscheck/sunny/`;
+  `tests/crosscheck/sunny/`, merged in `b4512aa`): one isolated ion (Ce³⁺,
+  Pr³⁺ with sine-type parameters, Yb³⁺, at zero field and in fields), the
+  Stevens operators to 8·10⁻¹⁶, the energies to 10⁻⁹ of the spread (Sunny's
+  regularisation), and the single-crystal cross section at five Q
+  directions to 2.5·10⁻¹¹, at T → 0; the conventions in
+  `tests/crosscheck/sunny/AUDIT_SUNNY.md`. A frozen copy, reproduced bit
+  for bit by a cold rerun, is checked by the default suite without Julia.
+- **Not checked:** `nox` (numpy 1 and 2) on v2; the Sphinx pages; the
+  single-crystal cross section at finite temperature against an independent
+  code (Sunny's starts from the ground state).
 
 ## 2. Reproducibility of published results
 
@@ -58,10 +68,10 @@ Each script states its reference, status and `OPEN:` points.
 | ID | Severity | Where | Finding | Proposal |
 |---|---|---|---|---|
 | P4, P17 | bug (v1) | v1 `observables.gtensor` | g depends on the basis inside the ground doublet, and the `abs()` of P17 makes even g gᵀ wrong in a general basis; v2 has no g-tensor | The g-tensor of v2 with its convention (C7), as G or principal values; v1's goes at 2.0 |
-| P13 | data | `tables` (Ce form factor) | Ce's `<j0>`/`<j2>` are Ce²⁺'s, the only Ce entry of the ILL table | Record it as a known approximation with its source (CONV-0007) |
+| P13 | data | `tables` (Ce form factor) | Ce's `<j0>`/`<j2>` are Ce²⁺'s, the only Ce entry of the ILL table. Sunny has Ce³⁺: F² differs by 3 % at 2.9 Å⁻¹; a strict `xfail` in `tests/cft/test_sunny_references.py` | Take Ce³⁺ coefficients from a cited table (Sunny's, with its source), or record Ce²⁺ as a known approximation (CONV-0007) |
 | P14 | data, rule | `tables` | J, gJ, α, β, γ and the form factors have no source next to them (CLAUDE.md 3.2.2) | Stevens (1952) / Hutchings (1964); the ILL / ITC Vol. C tables, with DOI |
 | H6 | data | `tables`, `allowed` | The point-group table, copied from v1, allows m = ±3 for C2 and has no Ci (`AUDIT_GPT.md`) | Correct it with a source, or replace it by qespace's crystallography (A7) |
-| P23 | open | CePdAl3, Fig. 9(f) | The 7.05 meV level: h0h/k = 10.2 against about 2.3 in the figure, in both frames left by Q140 | Test the single-crystal cross section against an independent calculation (T2); check the paper's model curve (offset, window) |
+| P23 | open | CePdAl3, Fig. 9(f) | The 7.05 meV level: h0h/k = 10.2 against about 2.3 in the figure, in both frames left by Q140. `cross_section_crystal` agrees with Sunny to 2.5·10⁻¹¹, so the difference is not in its formula | Check the paper's model curve (offset, background, integration window) |
 | P24 | open | CePdAl3, the S(E) panel (e) of the INS figure | The 2.05 meV peak comes out 1.4 (powder) to 1.8 (the (hkh) plane) times the one near 7 meV; the figure shows it weaker. PyCrystalField gives the same 1.407 | Check whether the panel shows S (k_f/k_i removed: powder 1.10), peak heights against areas with an energy-dependent resolution, and the Q range each energy covers |
 
 ### 3.2 Documentation (from the reproducibility examples)
@@ -84,7 +94,6 @@ Each script states its reference, status and `OPEN:` points.
 | A7 | suggestion | `point_group` is stored, not used; `allowed` has no relations between parameters | Decide what point-group support is (ROADMAP.md) |
 | A17 | rule | `ruff check .` fails: 21 errors, all in the maintainer's older scripts `examples/fit_cef_mock.py` and `examples/CePdAl3/CePdAl3-analysis*.py` (they use `mikibox`) | Exclude them from ruff, move them out of `examples/`, or update them to v2 |
 | T1 | rule | `nox` (numpy 1 and 2, CLAUDE.md 5.7) has not run on v2 | Run before 2.0 |
-| T2 | open | No independent single-crystal cross section: PyCrystalField sums over the three components of J without the projector of a Q direction, so `cross_section_crystal` is tested against v1 and its own formula only (P23) | Sunny 0.9.2, installed at the workspace root (`crosscheck/sunny/`), if it treats one isolated ion; frozen references as for PyCrystalField (PLAN.md, *After that*); the CePdAl3 maps |
 | T3 | suggestion | `tests/cft/test_pycrystalfield_references.py` imports the private `_levels` (CLAUDE.md 6.2 prefers the public entry point, `get_degeneracies`); the crosscheck run prints 1142 of our own odd-rank warnings, from the parameter sets that include odd ranks on purpose | Use the public name; mark the warnings as expected in those tests |
 
 ## 4. Open decisions
