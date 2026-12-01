@@ -84,7 +84,7 @@ Each script states its reference, status and `OPEN:` points.
 | A7 | suggestion | `point_group` is stored, not used; `allowed` has no relations between parameters | Decide what point-group support is (ROADMAP.md) |
 | A17 | rule | `ruff check .` fails: 21 errors, all in the maintainer's older scripts `examples/fit_cef_mock.py` and `examples/CePdAl3/CePdAl3-analysis*.py` (they use `mikibox`) | Exclude them from ruff, move them out of `examples/`, or update them to v2 |
 | T1 | rule | `nox` (numpy 1 and 2, CLAUDE.md 5.7) has not run on v2 | Run before 2.0 |
-| T2 | open | No independent single-crystal cross section: PyCrystalField sums over the three components of J without the projector of a Q direction, so `cross_section_crystal` is tested against v1 and its own formula only (P23) | Another code or an analytic case with a Q direction; the CePdAl3 maps |
+| T2 | open | No independent single-crystal cross section: PyCrystalField sums over the three components of J without the projector of a Q direction, so `cross_section_crystal` is tested against v1 and its own formula only (P23) | Sunny 0.9.2, installed at the workspace root (`crosscheck/sunny/`), if it treats one isolated ion; frozen references as for PyCrystalField (PLAN.md, *After that*); the CePdAl3 maps |
 | T3 | suggestion | `tests/cft/test_pycrystalfield_references.py` imports the private `_levels` (CLAUDE.md 6.2 prefers the public entry point, `get_degeneracies`); the crosscheck run prints 1142 of our own odd-rank warnings, from the parameter sets that include odd ranks on purpose | Use the public name; mark the warnings as expected in those tests |
 
 ## 4. Open decisions
