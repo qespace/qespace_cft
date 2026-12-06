@@ -427,10 +427,32 @@ def test_jxyz_is_built_only_when_read():
 
 # --- moments and levels ---------------------------------------------------------
 
+# The tolerance of a level's summed moment follows its conditioning (AUDIT T4): an
+# eigensolver's eigenvectors of a level carry an error of order eps times the spread of the
+# energies over the gap to the nearest other level, and so does the moment, in units of
+# gJ J. A factor of 64 on eps covers two eigensolvers (ours, v1's) and numpy 1 and 2: the
+# largest deviation seen is 5 % of this tolerance (Ho3+, two singlets 2e-6 of the spread
+# apart). For a gap above 1e-3 of the spread the tolerance stays below 1.3e-10 muB.
+MOMENT_TOLERANCE_FACTOR = 64
+
+
+def _level_moment_tolerances(ion_data, energies, levels):
+    """The tolerance in muB of each level's summed moment: 64 eps gJ J spread / gap.
+
+    ``energies`` of one Hamiltonian, ``levels`` its get_degeneracies (at least two levels).
+    """
+    centres = np.array([e for e, _ in levels])
+    scale = MOMENT_TOLERANCE_FACTOR * np.finfo(float).eps * ion_data.gJ * ion_data.J
+    return [
+        scale * np.ptp(energies) / np.min(np.abs(np.delete(centres, k) - e))
+        for k, (e, _) in enumerate(levels)
+    ]
+
 
 @pytest.mark.parametrize(("name", "pars"), CASES)
 def test_level_moments_and_degeneracies_equal_v1(name, pars):
-    """Per level, the summed moment is minus v1's (v1's moment +gJ<J>, P21); levels equal v1's."""
+    """Per level, the summed moment is minus v1's (v1's moment +gJ<J>, P21), to a tolerance
+    from the gap of the level (_level_moment_tolerances); levels equal v1's."""
     ion, old = _ion(name, pars), _v1(name, pars)
     levels = ion.get_degeneracies()
     assert [d for _, d in levels] == [d for _, d in old.get_degeneracies()]
@@ -441,9 +463,11 @@ def test_level_moments_and_degeneracies_equal_v1(name, pars):
         atol=1e-12 * max(np.ptp(ion.energies), 1),
     )
     start = 0
-    for _, d in levels:
+    for (_, d), tol in zip(levels, _level_moment_tolerances(ion.ion_data, ion.energies, levels)):
         s = slice(start, start + d)
-        assert np.allclose(ion.magnetic_moment[s].sum(0), -old.magnetic_moment[s].sum(0), atol=1e-9)
+        assert np.allclose(
+            ion.magnetic_moment[s].sum(0), -old.magnetic_moment[s].sum(0), rtol=0, atol=tol
+        )
         start += d
 
 
@@ -712,18 +736,19 @@ def test_conv_0006_moment_along_a_large_field(name, pars):
 
 @pytest.mark.parametrize(("name", "pars"), CASES)
 def test_level_moments_and_degeneracies_in_a_field_equal_v1(name, pars):
-    """Per level in each field, the summed moment is minus v1's at -B; the levels equal v1's."""
+    """Per level in each field, the summed moment is minus v1's at -B, to a tolerance from the
+    gap of the level (_level_moment_tolerances); the levels equal v1's."""
     ion = _ion(name, pars, FIELDS)
     for k, B in enumerate(FIELDS):
         old = _v1(name, pars, -np.asarray(B))
         levels = ion.get_degeneracies(index=k)
         assert [d for _, d in levels] == [d for _, d in old.get_degeneracies()]
+        tolerances = _level_moment_tolerances(ion.ion_data, ion.energies[k], levels)
         start = 0
-        for _, d in levels:
+        for (_, d), tol in zip(levels, tolerances):
             s = slice(start, start + d)
-            assert np.allclose(
-                ion.magnetic_moment[k][s].sum(0), -old.magnetic_moment[s].sum(0), atol=1e-9
-            )
+            mine, theirs = ion.magnetic_moment[k][s].sum(0), -old.magnetic_moment[s].sum(0)
+            assert np.allclose(mine, theirs, rtol=0, atol=tol)
             start += d
 
 
