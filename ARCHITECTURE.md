@@ -128,6 +128,10 @@ tests/
   cft/                  the tests of qespace_cft, see below
   crosscheck/           qespace_cft against PyCrystalField, opt-in, see below
   data/                 frozen references, see below
+  write_v1_references.py
+                        writes tests/data/v1_references.json from v1, while
+                        v1 exists: the tests of tests/cft run with a
+                        recorder behind tests/cft/_v1_frozen.py
 ```
 
 `pyproject.toml` puts `tests/` on the path, so the tests import the
@@ -191,8 +195,14 @@ Each module lists its public names in `__all__` (ADR-0013, rule 10).
 
 ```
 tests/cft/
-  test_init.py          the version equals qespace_cef's; __all__; no import
-                        of qespace_cef and no import * in qespace_cft
+  _v1_frozen.py         v1's results, frozen: mirrors the parts of v1's API
+                        the tests use (Ion, CEFpars, CEFion, the
+                        observables, cefmatrices, config, constants,
+                        point_group_synonyms) and reads every value from
+                        tests/data/v1_references.json; imports no v1
+  test_init.py          the version is the distribution's; __all__; no
+                        import of qespace_cef and no import * in
+                        qespace_cft; no file of tests/cft imports qespace_cef
   test_constants.py     each constant against CODATA 2022 written in the
                         test, and equal to v1's; only public names public
   test_config.py        the defaults of CONV-0015, equal to v1's
@@ -266,7 +276,13 @@ tests/cft/
                         (P13); Sunny's conventions mapped in its docstring
 ```
 
-The v2 tests import v1 only to compare with it.
+"Equal to v1's" above means equal to the results of v1 at commit 8d671d1
+(its version string 1.3.0, but 45 commits to `qespace_cef/` after the release
+v1.3.0, 14 of them breaking), frozen in `tests/data/v1_references.json` and
+read through `_v1_frozen.py`: no test of
+`tests/cft` imports `qespace_cef`, so v1 can be removed (2.0) without losing
+what they check. The mappings to v1's conventions (v2 at B against v1 at −B,
+kets as rows, the moment +gJ⟨J⟩) stay in the tests.
 
 `tests/crosscheck/` and `tests/data/` mirror no module. The crosscheck tests
 compare `qespace_cft` with PyCrystalField, an independent code (the
@@ -322,4 +338,9 @@ tests/data/
   sunny_references.json Sunny's results for four isolated ions (its
                         version, the hash of its Manifest.toml, the
                         parameters, fields, Q and units inside), 25 kB
+  v1_references.json    v1's results for the tests of tests/cft (1681),
+                        v1 at commit 8d671d1, not the release 1.3.0 (its
+                        version string, commit and conventions inside), keyed by what was asked and the sha256 of
+                        its arguments; large arrays as zlib-compressed
+                        bytes, bit for bit; 946 kB
 ```

@@ -2,12 +2,13 @@
 
 The reference values are written here from CODATA 2022, read from NIST
 (https://physics.nist.gov/cuu/Constants/index.html, "Source: 2022 CODATA"),
-not imported from the module under test. v1 is imported only to compare.
+not imported from the module under test. v1's results (v1 at 8d671d1, see ``_v1_frozen``) are read, frozen, from ``tests/data/v1_references.json``
+through ``_v1_frozen``, which mirrors v1's API; nothing imports ``qespace_cef``.
 """
 
 import pytest
+from cft._v1_frozen import constants as v1
 
-import qespace_cef.constants as v1
 from qespace_cft import constants as C
 
 # CODATA 2022, SI units.

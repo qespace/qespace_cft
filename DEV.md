@@ -38,6 +38,24 @@ uv run ruff format --check .      # `uv run ruff format .` to apply
 uv run nox                        # before a release: numpy x Python matrix and crosscheck
 ```
 
+### Against v1, frozen
+
+The tests of `qespace_cft` (`tests/cft/`) compare with v1's results frozen
+in `tests/data/v1_references.json`: v1 at commit 8d671d1 (its version string 1.3.0; 45 commits to `qespace_cef/` after the release v1.3.0, 14 of them breaking), not
+the released 1.3.0. They are read through `tests/cft/_v1_frozen.py`;
+none imports `qespace_cef` (a test asserts it). The file is written while v1
+still exists, and only when v1 or the cases of those tests change
+(CLAUDE.md 6.7):
+
+```bash
+uv run python tests/write_v1_references.py
+```
+
+It runs the tests of `tests/cft` with a recorder that computes every value
+with v1, so the file holds exactly what they ask; they must pass, or nothing
+is written. Written twice, the file is bit-identical. After v1 is removed it
+can't be written again: a new comparison with v1 then needs another reference.
+
 ### Against PyCrystalField
 
 `tests/crosscheck/` compares `qespace_cft` with PyCrystalField, pinned in

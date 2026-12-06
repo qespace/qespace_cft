@@ -1,17 +1,17 @@
 """Tests of the package ``qespace_cft`` itself (ADR-0013, rule 10)."""
 
 import ast
+import importlib.metadata
 import pathlib
 
-import qespace_cef
 import qespace_cft as cft
 
 PACKAGE = pathlib.Path(cft.__file__).parent
 
 
 def test_version_is_that_of_the_distribution():
-    """qespace_cft and qespace_cef are one distribution with one version."""
-    assert cft.__version__ == qespace_cef.__version__
+    """qespace_cft's version is that of the distribution, qespace_cef, as v1's was."""
+    assert cft.__version__ == importlib.metadata.version("qespace_cef")
 
 
 def test_public_names_are_listed():
@@ -31,6 +31,26 @@ def test_no_import_of_qespace_cef():
             else:
                 continue
             assert not any(n.split(".")[0] == "qespace_cef" for n in names), path.name
+
+
+def _imported_modules(path):
+    """The top-level names of every module a Python file imports."""
+    names = []
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            names += [alias.name.split(".")[0] for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            names.append((node.module or "").split(".")[0])
+    return names
+
+
+def test_tests_of_qespace_cft_import_no_qespace_cef():
+    """No file of tests/cft imports qespace_cef: v1's results come frozen from
+    tests/data/v1_references.json (_v1_frozen), so v1 can be removed (2.0)."""
+    files = sorted(pathlib.Path(__file__).parent.glob("*.py"))
+    assert len(files) > 10
+    importing = [path.name for path in files if "qespace_cef" in _imported_modules(path)]
+    assert importing == []
 
 
 def test_no_star_imports():

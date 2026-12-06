@@ -1,17 +1,17 @@
 """Tests of ``qespace_cft.operators``: the J matrices (CONV-0005) and the Stevens operators (CONV-0001).
 
-The expected values come from the formulas of CONV-0005 written here. v1
-(``qespace_cef.cefmatrices``) is imported only to compare: v2's matrices
-must equal v1's bit for bit.
+The expected values come from the formulas of CONV-0005 written here.
+v2's matrices must equal v1's bit for bit: v1's matrices (v1 at 8d671d1, see ``_v1_frozen``) are read, frozen, from ``tests/data/v1_references.json``
+through ``_v1_frozen``, which mirrors v1's API; nothing imports ``qespace_cef``.
 """
 
 import math
 
 import numpy as np
 import pytest
+from cft._v1_frozen import cefmatrices as v1
 from reference import mcphase
 
-import qespace_cef.cefmatrices as v1
 from qespace_cft.operators import J_m, J_p, J_x, J_y, J_z, StevensOperators
 
 # Total angular momenta J = 1/2 ... 8, covering the rare-earth ions.

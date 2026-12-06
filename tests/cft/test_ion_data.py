@@ -1,12 +1,13 @@
 """Tests of ``qespace_cft.IonData``: every ion equal to v1's ``Ion``, immutability.
 
-v1 (``qespace_cef``) is imported only to compare.
+v1's results (v1 at 8d671d1, see ``_v1_frozen``) are read, frozen, from ``tests/data/v1_references.json``
+through ``_v1_frozen``, which mirrors v1's API; nothing imports ``qespace_cef``.
 """
 
 import numpy as np
 import pytest
+from cft import _v1_frozen as v1
 
-import qespace_cef as v1
 import qespace_cft as cft
 
 IONS = ["Ce", "Pr", "Nd", "Sm", "Tb", "Dy", "Ho", "Er", "Tm", "Yb"]
