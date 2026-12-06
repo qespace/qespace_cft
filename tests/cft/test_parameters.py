@@ -1,6 +1,6 @@
 """Tests of ``qespace_cft.CrystalFieldParameters`` (a table of sets, ADR-0010) and ``allowed``.
 
-v1's results (``qespace_cef`` 1.3.0) are read, frozen, from ``tests/data/v1_references.json``
+v1's results (v1 at 8d671d1, see ``_v1_frozen``) are read, frozen, from ``tests/data/v1_references.json``
 through ``_v1_frozen``, which mirrors v1's API; nothing imports ``qespace_cef``.
 """
 

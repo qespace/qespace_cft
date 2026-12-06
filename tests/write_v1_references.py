@@ -1,5 +1,9 @@
 """Write tests/data/v1_references.json: v1's results that the tests of tests/cft compare with.
 
+The source is the v1 of the working tree; the file names its version string and the
+last commit to ``qespace_cef/`` (8d671d1 when written: its version string is 1.3.0,
+but it is 45 commits, 14 of them breaking, after the release v1.3.0).
+
 Run from the repository's root, while ``qespace_cef`` (v1) still exists, only
 when v1 or the cases of those tests change (CLAUDE.md 6.7):
 

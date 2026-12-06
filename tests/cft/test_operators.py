@@ -1,7 +1,7 @@
 """Tests of ``qespace_cft.operators``: the J matrices (CONV-0005) and the Stevens operators (CONV-0001).
 
 The expected values come from the formulas of CONV-0005 written here.
-v2's matrices must equal v1's bit for bit: v1's matrices (``qespace_cef`` 1.3.0) are read, frozen, from ``tests/data/v1_references.json``
+v2's matrices must equal v1's bit for bit: v1's matrices (v1 at 8d671d1, see ``_v1_frozen``) are read, frozen, from ``tests/data/v1_references.json``
 through ``_v1_frozen``, which mirrors v1's API; nothing imports ``qespace_cef``.
 """
 

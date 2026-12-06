@@ -1,4 +1,7 @@
-"""The results of v1 (``qespace_cef`` 1.3.0) that the tests of ``tests/cft`` compare with, frozen.
+"""The results of v1 that the tests of ``tests/cft`` compare with, frozen.
+
+The source is v1 at commit 8d671d1 (its version string 1.3.0; 45 commits to ``qespace_cef/`` after the release v1.3.0, 14 of them breaking),
+not the released 1.3.0.
 
 The names here mirror the parts of v1's API the tests use: ``Ion``,
 ``CEFpars``, ``CEFion``, the observables, ``cefmatrices``, ``config``,

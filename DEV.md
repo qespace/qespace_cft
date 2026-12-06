@@ -41,7 +41,8 @@ uv run nox                        # before a release: numpy x Python matrix and 
 ### Against v1, frozen
 
 The tests of `qespace_cft` (`tests/cft/`) compare with v1's results frozen
-in `tests/data/v1_references.json`, read through `tests/cft/_v1_frozen.py`;
+in `tests/data/v1_references.json`: v1 at commit 8d671d1 (its version string 1.3.0; 45 commits to `qespace_cef/` after the release v1.3.0, 14 of them breaking), not
+the released 1.3.0. They are read through `tests/cft/_v1_frozen.py`;
 none imports `qespace_cef` (a test asserts it). The file is written while v1
 still exists, and only when v1 or the cases of those tests change
 (CLAUDE.md 6.7):

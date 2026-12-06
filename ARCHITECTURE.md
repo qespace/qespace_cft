@@ -276,8 +276,10 @@ tests/cft/
                         (P13); Sunny's conventions mapped in its docstring
 ```
 
-"Equal to v1's" above means equal to v1's results frozen in
-`tests/data/v1_references.json`, read through `_v1_frozen.py`: no test of
+"Equal to v1's" above means equal to the results of v1 at commit 8d671d1
+(its version string 1.3.0, but 45 commits to `qespace_cef/` after the release
+v1.3.0, 14 of them breaking), frozen in `tests/data/v1_references.json` and
+read through `_v1_frozen.py`: no test of
 `tests/cft` imports `qespace_cef`, so v1 can be removed (2.0) without losing
 what they check. The mappings to v1's conventions (v2 at B against v1 at −B,
 kets as rows, the moment +gJ⟨J⟩) stay in the tests.
@@ -336,9 +338,9 @@ tests/data/
   sunny_references.json Sunny's results for four isolated ions (its
                         version, the hash of its Manifest.toml, the
                         parameters, fields, Q and units inside), 25 kB
-  v1_references.json    v1's results for the tests of tests/cft (1681,
-                        v1's version and commit and its conventions
-                        inside), keyed by what was asked and the sha256 of
+  v1_references.json    v1's results for the tests of tests/cft (1681),
+                        v1 at commit 8d671d1, not the release 1.3.0 (its
+                        version string, commit and conventions inside), keyed by what was asked and the sha256 of
                         its arguments; large arrays as zlib-compressed
                         bytes, bit for bit; 946 kB
 ```
