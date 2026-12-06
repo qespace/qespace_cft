@@ -19,24 +19,25 @@ only (AUDIT D1), and `CHANGELOG.md` says that `qespace_cef` is removed at
 - `README.md` rewritten for v2, with the new name in its title and install
   line.
 - The migration guide, from `NAMING.md`.
-- Perhaps a last 1.x release whose import warns that the package moves to
-  `qespace_cft`, so v1 users hear it before 2.0.
+- 1.3.1, the last v1 release, whose import warns of its known bugs (`BUGS.md`) and that the package moves to
+  `qespace_cft`, so v1 users hear it before 2.0 (decided, Q153; PLAN.md).
 
 ## Symbolic calculations
 
 The maintainer's experiments in `qespace_cef/symbolic/` diagonalise the
 Hamiltonian with sympy; untested, not part of the API, `sympy` in the
-dependency group `symbolic`. As a part of v2:
+dependency group `symbolic`. Decided (Q151): they move into a subpackage
+`qespace_cft.symbolic` at 2.0, uncoupled from the rest of the package
+(nothing imports it, `import qespace_cft` doesn't load it or sympy), and
+stay experimental there. As an API of its own later:
 
-- The Hamiltonian in terms of the parameters B_lm, from the same Stevens
-  operators as `qespace_cft` (CONV-0001, CONV-0005), so both agree by
-  construction.
+- The Hamiltonian in terms of the parameters B_lm, in the conventions of
+  CONV-0001 and CONV-0005; its agreement with `qespace_cft` shown by tests,
+  not by shared code.
 - Eigenvalues only, which sympy finds fast; the blocks a q-fold axis leaves
   (see Symmetry) keep the eigenvectors tractable for larger J.
 - Reducing an overdetermined set: parameters assumed small set to zero,
   for start values of a fit; the physical bounds on the parameters.
-- Open: a subpackage `qespace_cft.symbolic` with sympy as an optional
-  extra, or a package of its own in the suite.
 
 ## Waiting for a decision
 

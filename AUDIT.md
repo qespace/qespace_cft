@@ -12,6 +12,10 @@ an ADR or a CONV); **docs** = the documentation is missing or wrong;
 **data** = a value without its source; **open** = not explained yet;
 **suggestion** = no rule broken.
 
+Importance: **2.0** = to settle before the release, in the branch named
+(PLAN.md); **soon** = after 2.0, before new features; **later** = when
+its feature or decision comes.
+
 ## 1. What v2 holds
 
 - **The package** `qespace_cft` (`import qespace_cft as cft`), next to v1
@@ -71,35 +75,36 @@ Each script states its reference, status and `OPEN:` points.
 
 ### 3.1 Physics and data
 
-| ID | Severity | Where | Finding | Proposal |
+| ID | Importance | Severity | Where | Finding | Proposal |
 |---|---|---|---|---|
-| P4, P17 | bug (v1) | v1 `observables.gtensor` | g depends on the basis inside the ground doublet, and the `abs()` of P17 makes even g gᵀ wrong in a general basis; v2 has no g-tensor | The g-tensor of v2 with its convention (C7), as G or principal values; v1's goes at 2.0 |
-| P13 | data | `tables` (Ce form factor) | Ce's `<j0>`/`<j2>` are Ce²⁺'s, the only Ce entry of the ILL table. Sunny has Ce³⁺: F² differs by 3 % at 2.9 Å⁻¹; a strict `xfail` in `tests/cft/test_sunny_references.py` | Take Ce³⁺ coefficients from a cited table (Sunny's, with its source), or record Ce²⁺ as a known approximation (CONV-0007) |
-| P14 | data, rule | `tables` | J, gJ, α, β, γ and the form factors have no source next to them (CLAUDE.md 3.2.2) | Stevens (1952) / Hutchings (1964); the ILL / ITC Vol. C tables, with DOI |
-| H6 | data | `tables`, `allowed` | The point-group table, copied from v1, allows m = ±3 for C2 and has no Ci (`AUDIT_GPT.md`) | Correct it with a source, or replace it by qespace's crystallography (A7) |
-| P23 | open | CePdAl3, Fig. 9(f) | The 7.05 meV level: h0h/k = 10.2 against about 2.3 in the figure, in both frames left by Q140. `cross_section_crystal` agrees with Sunny to 2.5·10⁻¹¹, so the difference is not in its formula | Check the paper's model curve (offset, background, integration window) |
-| P24 | open | CePdAl3, the S(E) panel (e) of the INS figure | The 2.05 meV peak comes out 1.4 (powder) to 1.8 (the (hkh) plane) times the one near 7 meV; the figure shows it weaker. PyCrystalField gives the same 1.407 | Check whether the panel shows S (k_f/k_i removed: powder 1.10), peak heights against areas with an energy-dependent resolution, and the Q range each energy covers |
+| P4, P17 | later (C7) | bug (v1) | v1 `observables.gtensor` | g depends on the basis inside the ground doublet, and the `abs()` of P17 makes even g gᵀ wrong in a general basis; v2 has no g-tensor | The g-tensor of v2 with its convention (C7), as G or principal values; v1's goes at 2.0 |
+| P13 | 2.0 (tables) | data | `tables` (Ce form factor) | Ce's `<j0>`/`<j2>` are Ce²⁺'s, the only Ce entry of the ILL table. Sunny has Ce³⁺: F² differs by 3 % at 2.9 Å⁻¹; a strict `xfail` in `tests/cft/test_sunny_references.py` | Take Ce³⁺ coefficients from a cited table (Sunny's, with its source), or record Ce²⁺ as a known approximation (CONV-0007) |
+| P14 | 2.0 (tables) | data, rule | `tables` | J, gJ, α, β, γ and the form factors have no source next to them (CLAUDE.md 3.2.2) | Stevens (1952) / Hutchings (1964); the ILL / ITC Vol. C tables, with DOI |
+| H6 | 2.0 (tables) | data | `tables`, `allowed` | The point-group table, copied from v1, allows m = ±3 for C2 and has no Ci (`AUDIT_GPT.md`) | Correct it with a source, or replace it by qespace's crystallography (A7) |
+| P23 | later | open | CePdAl3, Fig. 9(f) | The 7.05 meV level: h0h/k = 10.2 against about 2.3 in the figure, in both frames left by Q140. `cross_section_crystal` agrees with Sunny to 2.5·10⁻¹¹, so the difference is not in its formula | Check the paper's model curve (offset, background, integration window) |
+| P24 | later | open | CePdAl3, the S(E) panel (e) of the INS figure | The 2.05 meV peak comes out 1.4 (powder) to 1.8 (the (hkh) plane) times the one near 7 meV; the figure shows it weaker. PyCrystalField gives the same 1.407 | Check whether the panel shows S (k_f/k_i removed: powder 1.10), peak heights against areas with an energy-dependent resolution, and the Q range each energy covers |
 
 ### 3.2 Documentation (from the reproducibility examples)
 
-| ID | Severity | Finding | Proposal |
+| ID | Importance | Severity | Finding | Proposal |
 |---|---|---|---|
-| D1 | docs | `README.md` and the Sphinx pages describe v1 only; v2 has the last section of `ARCHITECTURE.md` and its docstrings | A v2 README and user guide, with 2.0 |
-| D2 | docs | `cft.constants` has no N_A, μ₀, k_B in J/K, μB in J/T or emu: every example converts to emu/mol, SI molar χ or J/(K mol) with its own CODATA values | Add them with their sources, or conversion helpers; decide with D1 |
-| D3 | docs | `magnetization_exchange` is in ADR-0013's register but not implemented; no mean-field χ | A CONV for the mean field, then the observable (section 4) |
-| D4 | docs | Nothing says how the local frame relates to the crystal axes in the plane; `allowed()` says only "z along the main symmetry axis" (CONV-0004: the crystal frame later) | Say it in the docstrings now; the crystal frame with qespace's crystallography |
-| D5 | rule | References to superseded ADRs: `ion.py` (`eigenvectors`, ADR-0007), `ion_data.py` (ADR-0008), `tests/cft/test_ion_data.py` (ADR-0008, twice) | Point to ADR-0011 and ADR-0012 |
-| D6 | suggestion | No unit mK for parameters; no line shape for excitations (CONV-0014 leaves it to the user) | Leave, or add with D2 |
-| D7 | docs (v1) | v1's `ARCHITECTURE.md` (Operators) and the strict `xfail` in `tests/test_cefmatrices.py` say PyCrystalField's O_l^m have the opposite sign for l + m odd. That holds for the copy in `tests/reference/pycrystalfield.py` (run: exactly opposite for 16 operators), not for PyCrystalField at `de5abbf`, which equals CONV-0001 for every (l, m) with its basis reversed (`tests/crosscheck/`) | Say it of the copy, or drop the copy; with the removal of v1 at 2.0 |
+| D1 | 2.0 (docs) | docs | `README.md` and the Sphinx pages describe v1 only; v2 has the last section of `ARCHITECTURE.md` and its docstrings | A v2 README and user guide, with 2.0 |
+| D2 | soon | docs | `cft.constants` has no N_A, μ₀, k_B in J/K, μB in J/T or emu: every example converts to emu/mol, SI molar χ or J/(K mol) with its own CODATA values | Add them with their sources, or conversion helpers; decide with D1 |
+| D3 | later (a CONV) | docs | `magnetization_exchange` is in ADR-0013's register but not implemented; no mean-field χ | A CONV for the mean field, then the observable (section 4) |
+| D4 | 2.0 (docs) | docs | Nothing says how the local frame relates to the crystal axes in the plane; `allowed()` says only "z along the main symmetry axis" (CONV-0004: the crystal frame later) | Say it in the docstrings now; the crystal frame with qespace's crystallography |
+| D5 | 2.0 (docs) | rule | References to superseded ADRs: `ion.py` (`eigenvectors`, ADR-0007), `ion_data.py` (ADR-0008), `tests/cft/test_ion_data.py` (ADR-0008, twice) | Point to ADR-0011 and ADR-0012 |
+| D6 | later | suggestion | No unit mK for parameters; no line shape for excitations (CONV-0014 leaves it to the user) | Leave, or add with D2 |
+| D7 | 2.0 (removal) | docs (v1) | v1's `ARCHITECTURE.md` (Operators) and the strict `xfail` in `tests/test_cefmatrices.py` say PyCrystalField's O_l^m have the opposite sign for l + m odd. That holds for the copy in `tests/reference/pycrystalfield.py` (run: exactly opposite for 16 operators), not for PyCrystalField at `de5abbf`, which equals CONV-0001 for every (l, m) with its basis reversed (`tests/crosscheck/`) | Say it of the copy, or drop the copy; with the removal of v1 at 2.0 |
 
 ### 3.3 Code, dependencies and tests
 
-| ID | Severity | Finding | Proposal |
+| ID | Importance | Severity | Finding | Proposal |
 |---|---|---|---|
-| A6 | suggestion | `StevensOperators` builds its 49 operators from hand-written formulas | Generate them from one closed formula later; keep the table as a test fixture |
-| A7 | suggestion | `point_group` is stored, not used; `allowed` has no relations between parameters | Decide what point-group support is (ROADMAP.md) |
-| A17 | rule | `ruff check .` fails: 21 errors, all in the maintainer's older scripts `examples/fit_cef_mock.py` and `examples/CePdAl3/CePdAl3-analysis*.py` (they use `mikibox`) | Exclude them from ruff, move them out of `examples/`, or update them to v2 |
-| T3 | suggestion | `tests/cft/test_pycrystalfield_references.py` imports the private `_levels` (CLAUDE.md 6.2 prefers the public entry point, `get_degeneracies`); the crosscheck run prints 1142 of our own odd-rank warnings, from the parameter sets that include odd ranks on purpose | Use the public name; mark the warnings as expected in those tests |
+| A6 | later | suggestion | `StevensOperators` builds its 49 operators from hand-written formulas | Generate them from one closed formula later; keep the table as a test fixture |
+| A7 | later | suggestion | `point_group` is stored, not used; `allowed` has no relations between parameters | Decide what point-group support is (ROADMAP.md) |
+| A17 | 2.0 (examples) | rule | `ruff check .` fails: 21 errors, all in the maintainer's older scripts `examples/fit_cef_mock.py` and `examples/CePdAl3/CePdAl3-analysis*.py` (they use `mikibox`) | Exclude them from ruff, move them out of `examples/`, or update them to v2 |
+| T3 | soon | suggestion | `tests/cft/test_pycrystalfield_references.py` imports the private `_levels` (CLAUDE.md 6.2 prefers the public entry point, `get_degeneracies`); the crosscheck run prints 1142 of our own odd-rank warnings, from the parameter sets that include odd ranks on purpose | Use the public name; mark the warnings as expected in those tests |
+| A19 | soon | rule | `IonData.name` is public in the code but not in ADR-0013's register (a public name enters the register by an ADR; `NAMING.md`, Open) | Add it with the next ADR that changes the register, or make it private |
 
 ## 4. Open decisions
 
@@ -130,6 +135,11 @@ Each script states its reference, status and `OPEN:` points.
 5. `examples/` against the real API: `obs-signatures.py` is still a
    mock-up of the observables; A17.
 6. A pinned release (review L4); `nox` is green.
+7. The data with sources: P13, P14, H6 (a branch about the tables).
+8. 1.3.1, the last v1 release: an import warning and `BUGS.md`, the known bugs of 1.3.0.
+
+The order of the branches is in `PLAN.md`; the findings marked **2.0** in
+section 3 are the ones these items settle.
 
 ## 6. The audit of v1, item by item
 
