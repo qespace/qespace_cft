@@ -1,14 +1,18 @@
 """Tests of ``qespace_cft.Ion`` in its crystal field and a field, with an axis N (ADR-0010, ADR-0011).
 
-v1 (``qespace_cef``) is imported only to compare. v1's Zeeman term
+v1's results (``qespace_cef`` 1.3.0) are read, frozen, from ``tests/data/v1_references.json``
+through ``_v1_frozen``, which mirrors v1's API; nothing imports ``qespace_cef``.
+The same quantities are also checked against independent codes, frozen:
+``test_pycrystalfield_references.py`` and ``test_sunny_references.py``.
+v1's Zeeman term
 has the opposite sign of CONV-0006 (AUDIT P21), so v2 in a field B is
 compared with v1 at -B.
 """
 
 import numpy as np
 import pytest
+from cft import _v1_frozen as v1
 
-import qespace_cef as v1
 import qespace_cft as cft
 
 # (ion, parameters in meV as {(l, m): value}), test values

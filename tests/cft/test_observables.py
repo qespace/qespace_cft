@@ -1,6 +1,10 @@
 """Tests of ``qespace_cft.observables`` (ADR-0011, ADR-0012): the thermal observables.
 
-v1 (``qespace_cef``) is imported only to compare. v1's Zeeman term
+v1's results (``qespace_cef`` 1.3.0) are read, frozen, from ``tests/data/v1_references.json``
+through ``_v1_frozen``, which mirrors v1's API; nothing imports ``qespace_cef``.
+The same quantities are also checked against independent codes, frozen:
+``test_pycrystalfield_references.py`` and ``test_sunny_references.py``.
+v1's Zeeman term
 has the opposite sign of CONV-0006 (AUDIT P21), so v2 in a field B is
 compared with v1 at -B.
 """
@@ -9,10 +13,10 @@ import warnings
 
 import numpy as np
 import pytest
+from cft import _v1_frozen as v1
+from cft._v1_frozen import boltzman_population as v1_population
 
-import qespace_cef as v1
 import qespace_cft as cft
-from qespace_cef.observables import boltzman_population as v1_population
 from qespace_cft.observables import _read_conditions
 
 # (ion, parameters in meV as {(l, m): value}), test values, as in test_ion.py

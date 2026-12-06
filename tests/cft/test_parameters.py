@@ -1,14 +1,15 @@
 """Tests of ``qespace_cft.CrystalFieldParameters`` (a table of sets, ADR-0010) and ``allowed``.
 
-v1 (``qespace_cef``) is imported only to compare.
+v1's results (``qespace_cef`` 1.3.0) are read, frozen, from ``tests/data/v1_references.json``
+through ``_v1_frozen``, which mirrors v1's API; nothing imports ``qespace_cef``.
 """
 
 import warnings
 
 import numpy as np
 import pytest
+from cft import _v1_frozen as v1
 
-import qespace_cef as v1
 import qespace_cft as cft
 from qespace_cft import tables
 from qespace_cft.parameters import allowed

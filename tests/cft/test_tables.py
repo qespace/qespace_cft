@@ -1,13 +1,13 @@
 """Tests of ``qespace_cft.tables``, the private lookups: every entry equal to v1's.
 
-v1 (``qespace_cef``) is imported only to compare.
+v1's results (``qespace_cef`` 1.3.0) are read, frozen, from ``tests/data/v1_references.json``
+through ``_v1_frozen``, which mirrors v1's API; nothing imports ``qespace_cef``.
 """
 
 import pytest
+from cft import _v1_frozen as v1
+from cft._v1_frozen import CEFpars, point_group_synonyms
 
-import qespace_cef as v1
-from qespace_cef.cefpars import CEFpars
-from qespace_cef.data_containers import point_group_synonyms
 from qespace_cft import tables
 
 IONS = ["Ce", "Pr", "Nd", "Sm", "Tb", "Dy", "Ho", "Er", "Tm", "Yb"]

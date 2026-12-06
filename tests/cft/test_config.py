@@ -1,6 +1,7 @@
 """Tests of ``qespace_cft.config`` (CONV-0015, ADR-0009)."""
 
-import qespace_cef.config as v1
+from cft._v1_frozen import config as v1  # v1's config, frozen (tests/data/v1_references.json)
+
 from qespace_cft import config
 
 
