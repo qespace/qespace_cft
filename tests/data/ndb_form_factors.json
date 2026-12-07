@@ -2,13 +2,13 @@
   "source": {
     "title_as_printed": "Magnetic Form Factors",
     "author_as_printed": "P.J. Brown",
-    "book": null,
-    "book_note": "The pages supplied print no booklet title, edition or year; the file is named NeutronDataBooklet-MFF.pdf. Title page needed for the citation.",
+    "book": "Neutron Data Booklet",
+    "book_note": "Title, edition, year, ISBN and publisher are from the booklet's affiliations and copyright page (the page supplied as an image, 2003 edition). Printed there: 'Copyright © 2003 Institut Laue-Langevin. Published by licence under the OCP Science imprint, a member of the Old City Publishing Group.' The title is printed in small capitals on that page; it is given here in title case.",
     "section": "2.5. Magnetic Form Factors (the printed heading on page 2.5-1)",
-    "edition": null,
-    "year": null,
+    "edition": "Second Edition",
+    "year": 2003,
     "doi": null,
-    "isbn": null,
+    "isbn": "0-9704143-7-4",
     "printed_pages": "2.5-1 to 2.5-12",
     "tables": "Tables 1-13",
     "references_printed": [
