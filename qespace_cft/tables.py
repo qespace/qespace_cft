@@ -1,13 +1,12 @@
 """Private lookup tables of qespace_cft: the free ions and the point groups.
 
 Ported from v1 (``qespace_cef.ion``, ``qespace_cef.data_containers``,
-``CEFpars.allowed_Bpars``) with the same values. Not API: the
+``CEFpars.allowed_Bpars``) with the same values, except Ce's form factor
+(AUDIT P13), C2 and Ci (AUDIT H6). Not API: the
 public classes read them (ADR-0013, ``tables``: private lookups).
 
-Known problems (AUDIT.md): P13, the form-factor coefficients of Ce are those
-of Ce2+, the only Ce entry of the tables cited below; H6, the point-group
-table allows m = ±3 for C2 and has no Ci. The values of the ion table and
-their sources are checked by tests/cft/test_tables.py.
+The values of the ion table and of the point-group table are checked against
+their sources, cited below, by tests/cft/test_tables.py.
 """
 
 __all__: list[str] = []
@@ -30,16 +29,20 @@ __all__: list[str] = []
 #   Booklet, 2nd ed. (ILL, 2003), section 2.5, Tables 3 and 6, whose four
 #   decimals are the values here, and the only print of Pr3+. Transcribed in
 #   tests/data/itc_form_factors.json and ndb_form_factors.json; for <j0> and
-#   <j2> of these ions the two agree.
+#   <j2> of these ions the two agree. Both print only Ce2+: Ce's are below.
 _IONS = {
-    "Ce": {  # AUDIT P13: the form-factor coefficients are Ce2+, not Ce3+.
+    # Ce: <j0> and <j2> of Ce3+ from E. J. Lisher and J. B. Forsyth, Acta Cryst. A 27,
+    # 545 (1971), doi:10.1107/S0567739471001219, Tables 1 and 2 (AUDIT P13; the books
+    # above print only Ce2+). Their fit A exp(-a s^2) + B exp(-b s^2) + C (times s^2
+    # for <j2>) is ours with A, a, B, b theirs, C = c = 0 and our D their C.
+    "Ce": {
         "J": 2.5,
         "gJ": 0.8571428571428571,
         "alpha": -0.057142857143,
         "beta": 0.0063492063492,
         "gamma": 0.0,
-        "j0": (0.2953, 17.6846, 0.2923, 6.7329, 0.4313, 5.3827, -0.0194),
-        "j2": (0.9809, 18.063, 1.8413, 7.7688, 0.9905, 2.8452, 0.012),
+        "j0": (0.2291, 18.18, 0.7897, 5.807, 0.0, 0.0, -0.0191),
+        "j2": (2.1284, 8.9174, 1.1229, 2.8371, 0.0, 0.0, 0.01108),
     },
     "Pr": {
         "J": 4.0,

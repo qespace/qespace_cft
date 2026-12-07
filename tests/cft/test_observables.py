@@ -797,12 +797,32 @@ def _blocks_summed(w, E):
     return np.array([[w[si, sf].sum() for sf in blocks] for si in blocks])
 
 
+def _f2_change_from_v1(name, Qnorm):
+    """F^2 ours / F^2 v1's at |Q| (1/A): 1, except for Ce, whose <j0>, <j2> are Ce3+'s
+    (Lisher and Forsyth), v1's Ce2+'s (AUDIT P13). Both from the same dipole formula,
+    <j0> + (2 - gJ)/gJ <j2>, s = |Q|/4 pi; the cross sections carry F^2 as a factor."""
+    if name != "Ce":
+        return 1.0
+    s2 = (Qnorm / (4 * np.pi)) ** 2
+    gJ = cft.IonData(name).gJ
+
+    def F(coefficients):
+        def j(A, a, B, b, C, c, D):
+            return A * np.exp(-a * s2) + B * np.exp(-b * s2) + C * np.exp(-c * s2) + D
+
+        return j(*coefficients["j0"]) + (2 - gJ) / gJ * s2 * j(*coefficients["j2"])
+
+    ours = cft.IonData(name).form_factor_coefficients
+    return (F(ours) / F(v1.Ion(name).mffCoefficients)) ** 2
+
+
 @pytest.mark.parametrize("Bxyz", [(0.0, 0.0, 0.0), (0.3, -0.5, 2.0)])
 @pytest.mark.parametrize(("name", "pars"), CASES)
 def test_cross_section_crystal_equals_v1_at_minus_B(name, pars, Bxyz):
     """3 rows of temperature and Q, paired; E_incident 30 and 3 meV, u2 0.01 A^2: equal to
     v1's at -B (P21), reshaped to [i, f] and summed over each pair of levels, to 1e-10 of the
-    largest weight; NaN at the same pairs."""
+    largest weight; NaN at the same pairs. Ce's v1 weights times the change of F^2 (AUDIT P13:
+    +0.12 %, +1.70 %, +7.21 % at the three |Q| 1, 2.35, 4 1/A)."""
     ion = _ion(name, pars, Bxyz)
     dim = len(ion.energies)
     T = [2.0, 10.0, 50.0]
@@ -813,7 +833,7 @@ def test_cross_section_crystal_equals_v1_at_minus_B(name, pars, Bxyz):
             _, old = v1.cross_section_crystal(
                 _v1(name, pars, -np.asarray(Bxyz)), T[k], Q_ROWS[k], E_incident, u2=0.01
             )
-            old = old.reshape(dim, dim)
+            old = old.reshape(dim, dim) * _f2_change_from_v1(name, np.linalg.norm(Q_ROWS[k]))
             assert np.array_equal(np.isnan(w[k]), np.isnan(old))
             mine, theirs = _blocks_summed(w[k], ion.energies), _blocks_summed(old, ion.energies)
             finite = np.isfinite(theirs)
@@ -931,7 +951,9 @@ def test_cross_section_crystal_bad_settings_raise(E_incident, u2):
 @pytest.mark.parametrize(("name", "pars"), CASES)
 def test_cross_section_powder_equals_v1_at_minus_B(name, pars, Bxyz):
     """3 paired rows of temperature and |Q|, E_incident 30 and 3 meV, u2 0.01 A^2: equal to
-    v1's at -B, summed over each pair of levels, to 1e-10 of the largest weight; NaN alike."""
+    v1's at -B, summed over each pair of levels, to 1e-10 of the largest weight; NaN alike.
+    Ce's v1 weights times the change of F^2 (AUDIT P13: +0.05 %, +0.59 %, +7.21 % at |Q| 0.5,
+    1.7, 4 1/A)."""
     ion = _ion(name, pars, Bxyz)
     dim = len(ion.energies)
     T, Qnorm = [2.0, 10.0, 50.0], [0.5, 1.7, 4.0]
@@ -942,7 +964,7 @@ def test_cross_section_powder_equals_v1_at_minus_B(name, pars, Bxyz):
             _, old = v1.cross_section_powder(
                 _v1(name, pars, -np.asarray(Bxyz)), T[k], Qnorm[k], E_incident, u2=0.01
             )
-            old = old.reshape(dim, dim)
+            old = old.reshape(dim, dim) * _f2_change_from_v1(name, Qnorm[k])
             assert np.array_equal(np.isnan(w[k]), np.isnan(old))
             mine, theirs = _blocks_summed(w[k], ion.energies), _blocks_summed(old, ion.energies)
             finite = np.isfinite(theirs)
