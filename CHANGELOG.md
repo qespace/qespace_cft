@@ -2,6 +2,16 @@
 
 `qespace_cef` continues `crysfipy`; its history and version numbers carry on.
 
+## 1.3.1
+
+The last v1 release: 1.3.0 unchanged, except for the two points below.
+
+- New `BUGS.md`, the known bugs of 1.3.x. For each: what it affects, how
+  large, a workaround, and whether `qespace_cft` 2.0 fixes it. None is
+  fixed in 1.3.x.
+- `import qespace_cef` warns once with a `FutureWarning`. It points to
+  `BUGS.md` and to the package's successor, `qespace_cft` 2.0.
+
 ## 1.3.0
 
 - Rename the package from `crysfipy` to `qespace_cef`, part of the qespace
