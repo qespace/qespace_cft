@@ -2,11 +2,22 @@
 Library for crystal field calculations.
 '''
 
+import warnings as _warnings
 from importlib.metadata import version as _version
 
 # The version is set in pyproject.toml only.
 __version__ = _version('qespace_cef')
 del _version
+
+# 1.3.x is the last v1 release; FutureWarning is shown by default.
+_warnings.warn(
+    "qespace_cef 1.3.x has known bugs, listed at "
+    "https://github.com/qespace/qespace_cef/blob/v1.3.1/BUGS.md. "
+    "The package moves to qespace_cft 2.0 (import qespace_cft as cft).",
+    FutureWarning,
+    stacklevel=2,
+)
+del _warnings
 
 # Import main classes
 from .ion import Ion
