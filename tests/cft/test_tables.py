@@ -25,11 +25,18 @@ def _lm(label):
 @pytest.mark.parametrize("name", IONS)
 def test_ion_entries_equal_v1(name):
     """J, gJ, alpha, beta, gamma and the <j0>, <j2> coefficients equal v1's, bit for bit;
-    except Ce's <j0>, <j2>, Ce3+ instead of v1's Ce2+ (AUDIT P13, test_v1s_ce_rows_are_ce2_...)."""
+    except Ce's <j0>, <j2>, Ce3+ instead of v1's Ce2+ (AUDIT P13, test_v1s_ce_rows_are_ce2_...),
+    and the four Stevens factors of V1_STEVENS, Hutchings' instead of v1's (AUDIT P14)."""
     entry, ion = tables._ion(name), v1.Ion(name)
     assert entry["name"] == name
     assert (entry["J"], entry["gJ"]) == (ion.J, ion.gJ)
-    assert (entry["alpha"], entry["beta"], entry["gamma"]) == (ion.Alpha, ion.Beta, ion.Gamma)
+    for factor, old in (("alpha", ion.Alpha), ("beta", ion.Beta), ("gamma", ion.Gamma)):
+        if (name, factor) in V1_STEVENS:  # AUDIT P14: v1's old value, ours Hutchings'
+            assert old == V1_STEVENS[name, factor]
+            expected = float(HUTCHINGS[name][factor])
+            assert entry[factor] == pytest.approx(expected, rel=1e-10, abs=0)
+        else:
+            assert entry[factor] == old
     for form in ("j0", "j2"):
         if name == "Ce":
             assert list(entry[form]) != ion.mffCoefficients[form]
@@ -267,24 +274,20 @@ HUTCHINGS = {
         "gamma": F(4, 27 * 7 * 11 * 13),
     },
 }
-# The values of _IONS that disagree with Table VI (AUDIT P14), kept as they are for the
-# maintainer to decide; each a strict xfail with the numbers.
-DISAGREE = {
-    ("Nd", "alpha"): "sign: _IONS +0.0064279, Hutchings -7/(3^2 11^2) = -0.0064279",
-    ("Tb", "gamma"): "sign: _IONS +1.1212e-6, Hutchings -1/(3^4 7 11^2 13) = -1.1212e-6",
-    ("Ho", "gamma"): "_IONS -9.9516e-8, Hutchings -5/(3^3 7 11^2 13^2) = -1.2937e-6, 13 times it",
-    ("Er", "gamma"): "_IONS 2.6909e-5, Hutchings 2^3/(3^3 7 11^2 13^2) = 2.0699e-6, 1/13 of it",
+# What v1 had, set to Table VI by the maintainer's decision (AUDIT P14): sign for Nd alpha
+# and Tb gamma, a factor 13 for Ho and Er gamma.
+V1_STEVENS = {
+    ("Nd", "alpha"): 0.0064279155188,
+    ("Tb", "gamma"): 1.1212132424e-06,
+    ("Ho", "gamma"): -9.9515968263e-08,
+    ("Er", "gamma"): 2.6909117818e-05,
 }
 
 
 def _stevens_cases():
     for name in IONS:
         for factor in ("gJ", "alpha", "beta", "gamma"):
-            reason = DISAGREE.get((name, factor))
-            marks = (
-                [pytest.mark.xfail(strict=True, reason=f"AUDIT P14, {reason}")] if reason else []
-            )
-            yield pytest.param(name, factor, marks=marks, id=f"{name}-{factor}")
+            yield pytest.param(name, factor, id=f"{name}-{factor}")
 
 
 @pytest.mark.parametrize(("name", "factor"), list(_stevens_cases()))

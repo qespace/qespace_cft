@@ -4,6 +4,8 @@ v1's results (v1 at 8d671d1, see ``_v1_frozen``) are read, frozen, from ``tests/
 through ``_v1_frozen``, which mirrors v1's API; nothing imports ``qespace_cef``.
 """
 
+from fractions import Fraction
+
 import numpy as np
 import pytest
 from cft import _v1_frozen as v1
@@ -12,16 +14,31 @@ import qespace_cft as cft
 
 IONS = ["Ce", "Pr", "Nd", "Sm", "Tb", "Dy", "Ho", "Er", "Tm", "Yb"]
 QNORM = np.linspace(0.0, 12.0, 1201)  # 1/A, step 0.01
+# AUDIT P14: Nd alpha and the gamma of Tb, Ho, Er; v1's values and Hutchings', Solid State
+# Physics 16, 227 (1964), doi:10.1016/S0081-1947(08)60517-2, Table VI, which ours follow.
+V1_STEVENS = {
+    ("Nd", "alpha"): (0.0064279155188, Fraction(-7, 3**2 * 11**2)),
+    ("Tb", "gamma"): (1.1212132424e-06, Fraction(-1, 3**4 * 7 * 11**2 * 13)),
+    ("Ho", "gamma"): (-9.9515968263e-08, Fraction(-5, 3**3 * 7 * 11**2 * 13**2)),
+    ("Er", "gamma"): (2.6909117818e-05, Fraction(2**3, 3**3 * 7 * 11**2 * 13**2)),
+}
 
 
 @pytest.mark.parametrize("name", IONS)
 def test_ion_data_equals_v1(name):
-    """J, gJ, alpha, beta, gamma and the coefficients equal v1's Ion, bit for bit; Ce's
+    """J, gJ, alpha, beta, gamma and the coefficients equal v1's Ion, bit for bit; the four
+    Stevens factors of V1_STEVENS are Hutchings' (AUDIT P14); Ce's
     coefficients are Ce3+'s, not v1's Ce2+ (AUDIT P13; test_tables checks both)."""
     ion, old = cft.IonData(name), v1.Ion(name)
     assert ion.name == name
     assert (ion.J, ion.gJ) == (old.J, old.gJ)
-    assert (ion.alpha, ion.beta, ion.gamma) == (old.Alpha, old.Beta, old.Gamma)
+    for factor, before in (("alpha", old.Alpha), ("beta", old.Beta), ("gamma", old.Gamma)):
+        if (name, factor) in V1_STEVENS:  # AUDIT P14: v1's old value, ours Hutchings'
+            v1_value, hutchings = V1_STEVENS[name, factor]
+            assert before == v1_value
+            assert getattr(ion, factor) == pytest.approx(float(hutchings), rel=1e-10, abs=0)
+        else:
+            assert getattr(ion, factor) == before
     for key in ("j0", "j2"):
         same = ion.form_factor_coefficients[key].tolist() == old.mffCoefficients[key]
         assert same is (name != "Ce")

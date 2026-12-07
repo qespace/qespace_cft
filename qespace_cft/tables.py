@@ -21,8 +21,8 @@ __all__: list[str] = []
 # - alpha, beta, gamma: the same Table VI ("Stevens' multiplicative factors for
 #   rare-earth ions", after R. J. Elliott and K. W. H. Stevens, Proc. Roy. Soc.
 #   A218, 553 (1953)), printed as exact fractions; the values here are their
-#   decimals. Four disagree with it, kept as they were and marked below (the
-#   test records each as a strict xfail): Nd alpha, Tb gamma, Ho gamma, Er gamma.
+#   decimals to 11 significant digits. Nd alpha and the gamma of Tb, Ho and Er
+#   were wrong in v1 and are set to the table (AUDIT P14).
 # - <j0>, <j2>: P. J. Brown, International Tables for Crystallography (2006),
 #   Vol. C, section 4.4.5, Tables 4.4.5.3 and 4.4.5.7, for the trivalent ions it
 #   prints (its a, b, c to three decimals); and P. J. Brown, Neutron Data
@@ -56,7 +56,7 @@ _IONS = {
     "Nd": {
         "J": 4.5,
         "gJ": 0.7272727272727273,
-        "alpha": 0.0064279155188,  # Hutchings: -7/(3^2 11^2) = -0.0064279..., the sign differs
+        "alpha": -0.0064279155188,  # -7/(3^2 11^2), Hutchings
         "beta": -0.00029110772912,
         "gamma": -3.7987959158e-05,
         "j0": (0.054, 25.0293, 0.3101, 12.102, 0.6575, 4.7223, -0.0216),
@@ -76,7 +76,7 @@ _IONS = {
         "gJ": 1.5,
         "alpha": -0.010101010101,
         "beta": 0.00012243648607,
-        "gamma": 1.1212132424e-06,  # Hutchings: -1/(3^4 7 11^2 13), the sign differs
+        "gamma": -1.1212132424e-06,  # -1/(3^4 7 11^2 13), Hutchings
         "j0": (0.0177, 25.5095, 0.2921, 10.5769, 0.7133, 3.5122, -0.0231),
         "j2": (0.2892, 18.4973, 1.1678, 6.7972, 0.9437, 2.2573, 0.0232),
     },
@@ -94,7 +94,7 @@ _IONS = {
         "gJ": 1.25,
         "alpha": -0.0022222222222,
         "beta": -3.33000333e-05,
-        "gamma": -9.9515968263e-08,  # Hutchings: -5/(3^3 7 11^2 13^2), 13 times this
+        "gamma": -1.2937075874e-06,  # -5/(3^3 7 11^2 13^2), Hutchings
         "j0": (0.0566, 18.3176, 0.3365, 7.688, 0.6317, 2.9427, -0.0248),
         "j2": (0.2188, 18.5157, 1.024, 6.707, 0.9251, 2.1614, 0.0268),
     },
@@ -103,7 +103,7 @@ _IONS = {
         "gJ": 1.2,
         "alpha": 0.0025396825397,
         "beta": 4.44000444e-05,
-        "gamma": 2.6909117818e-05,  # Hutchings: 2^3/(3^3 7 11^2 13^2), 1/13 of this
+        "gamma": 2.0699321399e-06,  # 2^3/(3^3 7 11^2 13^2), Hutchings
         "j0": (0.0586, 17.9802, 0.354, 7.0964, 0.6126, 2.7482, -0.0251),
         "j2": (0.171, 18.5337, 0.9879, 6.6246, 0.9044, 2.1004, 0.0278),
     },

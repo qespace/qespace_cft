@@ -50,12 +50,6 @@ class IonData:
     ValueError
         If the ion is not in the table.
 
-    Warnings
-    --------
-    Four Stevens factors disagree with Hutchings' table and are kept until
-    the maintainer decides (AUDIT P14): the sign of Nd's alpha and of Tb's
-    gamma; Ho's gamma is 1/13 and Er's 13 times the table's.
-
     Notes
     -----
     Sources (AUDIT P14), cited next to the values in ``qespace_cft.tables``
