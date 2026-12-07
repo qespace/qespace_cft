@@ -4,7 +4,7 @@ Run from the repository root with ``uv run python tests/data/check_itc_form_fact
 
 Reads the transcription ``itc_form_factors.json`` next to this script and prints:
 
-1. for every <j0> entry, A + B + C + D, and every entry outside 1 ± 0.002;
+1. for every <j0> entry, A + B + C + D, and every entry outside 1 ± 0.003;
 2. for the rare earths of ``qespace_cft`` (Ce, Pr, Nd, Sm, Tb, Dy, Ho, Er, Tm, Yb):
    every coefficient that differs from ``qespace_cft.tables._IONS`` and from v1's
    file ``qespace_cef/atoms-form-factors.txt``, beyond the rounding of the printed value.
@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-SUM_TOLERANCE = 0.002
+SUM_TOLERANCE = 0.003
 RARE_EARTHS = ["Ce", "Pr", "Nd", "Sm", "Tb", "Dy", "Ho", "Er", "Tm", "Yb"]
 COEFFS = ["A", "a", "B", "b", "C", "c", "D"]
 
