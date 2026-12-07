@@ -6,54 +6,71 @@ The step being worked on now, in the form of CLAUDE.md 2.3. It borrows from
 tracking, not a rule (ADR-0004). Ideas for later are in
 [`ROADMAP.md`](ROADMAP.md).
 
-## Now: `test/v2-without-v1` (2.0, step 1 of 7; AUDIT.md section 5, item 2)
+## Now: `fix/tables-and-sources` (2.0, step 2 of 7; AUDIT P13, P14, H6)
 
-**Goal.** The tests of `qespace_cft` stop importing `qespace_cef`, so v1 can
-be removed without losing what they check. Today nine files in
-`tests/cft/` compare with v1 at run time. What v2 is checked against stays
-the same, only frozen: v1's results written once, while v1 still exists,
-into a data file in `tests/data/`, as for PyCrystalField and Sunny.
-`qespace_cft` itself doesn't change.
+**Goal.** Every value in `qespace_cft`'s tables has its source next to it,
+and the two known errors are corrected from a cited source: the Ce form
+factor (P13) and the point-group table (H6). Values are never invented: a
+value whose source can't be found is reported as missing, and a value that
+disagrees with its source is reported, not silently changed (CLAUDE.md
+3.2). The step 1 branch is merged (`befb44f`): the tests compare with v1
+frozen, so where v2 now departs from v1 on purpose, that test says so.
 
-**Steps.** Branch `test/v2-without-v1`, one commit each:
+**Steps.** Branch `fix/tables-and-sources`, one commit each:
 
-1. `test: frozen references from v1`. A script in `tests/` (beside the
-   other writers' pattern) that writes `tests/data/v1_references.json`:
-   every v1 result the tests of `tests/cft/` compare with, for their cases,
-   with v1's version (1.3.0) and commit inside, in v1's own conventions
-   (rows as kets, the moment +gJ<J>, its sign of the field), named in the
-   file. Below 1 MB; written twice, bit-identical.
-2. `test: tests/cft against the frozen v1 references`. The nine files read
-   the file instead of importing `qespace_cef`, with the same cases and the
-   same tolerances; the mappings (v2 at B against v1 at −B, kets as
-   columns, the sign of the moment) stay in the tests. Where a test checks
-   v2 against data that also exists frozen from PyCrystalField or Sunny,
-   it says so. A test asserts that no file of `tests/cft/` imports
-   `qespace_cef`.
-3. `docs: the tests of v2 without v1` in `ARCHITECTURE.md` (test tree)
-   and `DEV.md`.
+1. `docs(tables): sources of the ion table (P14)`. Next to the values of
+   `tables._IONS`: J and gJ (Hund's rules, the Landé formula), the Stevens
+   factors α, β, γ (Stevens 1952, Hutchings 1964, or the source the
+   values agree with), the form-factor coefficients of ⟨j₀⟩ and ⟨j₂⟩ (the
+   ILL tables / International Tables for Crystallography Vol. C, with
+   DOI). Each value is checked against its source: the report lists every
+   one that disagrees beyond the source's printed digits; nothing changes
+   in this commit. A test that γ, β, α carry the signs and orders of
+   magnitude of their source is optional.
+2. `fix(tables)!: the form factor of Ce³⁺ (P13)`. The coefficients of Ce³⁺
+   from a cited table (Sunny's, if its source is a published table: cite
+   that table, not Sunny), in place of Ce²⁺'s. The strict `xfail` of
+   `tests/cft/test_sunny_references.py` turns into a passing test. The
+   comparisons with v1 that involve Ce's form factor (in `test_ion_data.py`,
+   `test_tables.py`, and the cross sections of `test_observables.py`, if
+   any use Ce at Q > 0) become explicit, documented differences from v1
+   with the size of each change, not loosened tolerances. `BREAKING
+   CHANGE:` with the change of F² over the Q range of the tables.
+3. `fix(tables)!: the point-group table (H6)`. C2 doesn't allow m = ±3,
+   and Ci is added, both from a cited table of allowed parameters per
+   point group (e.g. Walter 1984, or another published source with DOI).
+   The rest of `_ALLOWED` is checked against the same source; every other
+   difference is reported, not changed. Tests: the allowed (l, m) of C2
+   and Ci against the source, and a sample of other groups.
+   `BREAKING CHANGE:` for what `allowed` returns.
+4. `docs: the tables and their sources`. `ARCHITECTURE.md`, `CHANGELOG.md`,
+   and the docstrings of `IonData` and `allowed` where they cite P13, P14
+   or H6.
 
-**Files.** `tests/` (the writer script), `tests/data/v1_references.json`
-(new), `tests/cft/*.py`, `ARCHITECTURE.md`, `DEV.md`. Not `qespace_cft/`,
-`qespace_cef/`, `tests/test_*.py` (v1's own tests), `tests/reference/`.
+**Files.** `qespace_cft/tables.py`, `qespace_cft/ion_data.py` and
+`qespace_cft/parameters.py` (docstrings only), `tests/cft/test_tables.py`,
+`tests/cft/test_ion_data.py`, `tests/cft/test_parameters.py`,
+`tests/cft/test_sunny_references.py`, `tests/cft/test_observables.py`
+(only the Ce comparisons with v1), `ARCHITECTURE.md`, `CHANGELOG.md`. Not
+`qespace_cef/` (v1 keeps its table; 1.3.1's `BUGS.md` will name P13), the
+frozen data in `tests/data/`, or `tests/reference/`.
 
-**Tests.** pytest unchanged in count except the new tests (1797 passed,
-21 xfailed on `main`), with the same results; `nox`; ruff on `tests`. The
-report gives the number of comparisons moved, the file's size, and any
-comparison that couldn't be frozen.
+**Risks.** A source may be missing for some value, or two sources may
+disagree; the report says so and the maintainer decides. Changing Ce's
+form factor changes Ce cross sections by up to 3 % at 2.9 Å⁻¹.
+
+**The report** gives each source with its DOI, every value that disagrees
+with its source, the size of each changed result, and which comparisons
+with v1 now differ on purpose.
+
+**Tests.** pytest (1798 passed, 21 xfailed on `main`; one xfail fewer
+after step 2), `nox`, ruff.
 
 ## After that: the rest of 2.0
 
 Each a branch of its own, in this order; the maintainer's decisions of
 2026-12-06 (Q151 to Q154) are folded in.
 
-2. **`fix(tables): sources for the ion and point-group tables`.** The
-   data findings before 2.0 (Q154): the Ce³⁺ form factor from a cited
-   table (P13; Sunny's coefficients are a candidate, with their source,
-   and the strict `xfail` of `test_sunny_references.py` turns green), a
-   source next to every value of the ion table (P14), and the point-group
-   table corrected with a source (H6). Data changes computed results:
-   `!` and `BREAKING CHANGE:`, with the size of each change.
 3. **1.3.1: the last v1 release, with a warning and `BUGS.md`** (Q153,
    Q156). A branch `fix/v1.3.1` cut from the tag `v1.3.0`, not from
    `main`, and never merged into it: the 40 v1 changes on `main` since
