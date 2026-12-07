@@ -124,11 +124,10 @@ Each script states its reference, status and `OPEN:` points.
 1. Remove `qespace_cef/` and the findings that go with it (section 6).
    Decide where `qespace_cef/symbolic/` (the maintainer's experiments, A5)
    and v1's files without a use (A9) go.
-2. Replace the comparisons with v1 in `tests/cft/` by stored references or
-   PyCrystalField, before v1 is removed. Started: the frozen references of
-   PyCrystalField in `tests/data/` (`22dcffa`) cover levels, eigenstates,
-   M, χ and powder intensities for four ions; the comparisons with v1 are
-   still there.
+2. Done (`befb44f`): the tests of `tests/cft/` compare with v1's results
+   frozen in `tests/data/v1_references.json` (v1 at commit `8d671d1`) and
+   import no `qespace_cef`; they pass with v1 unavailable. Beside them the
+   frozen references of PyCrystalField and Sunny.
 3. The repository renamed `qespace_cft` (the maintainer); the distribution
    name and `__version__` follow.
 4. A migration guide from `NAMING.md`; D1.
