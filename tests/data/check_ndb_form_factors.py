@@ -91,6 +91,9 @@ def check_sums_section(booklet: dict) -> None:
 
 def check_against_itc(booklet: dict, itc: dict) -> None:
     report("\n== booklet against ITC 4.4.5, every series and table both print")
+    booklet_cells = {
+        (c["series"], c["table"], c["ion"], c["coefficient"]) for c in booklet["reference_booklet"]
+    }
     compared = differs = 0
     for series, tables in booklet["series"].items():
         for table_key, btable in tables.items():
@@ -121,9 +124,12 @@ def check_against_itc(booklet: dict, itc: dict) -> None:
                 )
                 for coeff, first, second in differing(values, reference):
                     differs += 1
+                    source = (
+                        "booklet" if (series, table_key, ion, coeff) in booklet_cells else "ITC"
+                    )
                     report(
                         f"  {label} {ion} {coeff}: booklet {first}  ITC {second}"
-                        f"  (limit {rounding_limit(first, second):g}){note}  reference: ITC"
+                        f"  (limit {rounding_limit(first, second):g}){note}  reference: {source}"
                     )
     report(f"  compared {compared} ion rows; {differs} coefficients differ beyond the rounding")
 

@@ -33,7 +33,20 @@
     "The sign of A in the rare-earth ⟨j6⟩ table (Table 12) is printed as a minus for Nd3, Sm2, Er2, Tm2 and Tm3 (see the check for the ITC comparison).",
     "The sign of A in the actinide ⟨j4⟩ table (Table 11) is printed as a minus for Np3, Np6 and Am3. The ITC print of the same rows has a plus; the file keeps the booklet's minus.",
     "Table 7 (actinide ⟨j2⟩) and Table 11 (actinide ⟨j4⟩) were first read at 4x; where a cell was then re-read at 12x to 16x, the re-read value is the one kept, and both readings are listed under 'uncertain'.",
-    "Where this booklet and ITC 2006 (itc_form_factors.json) disagree, the maintainer takes ITC's value as the reference (2026-12-07); ions only in the booklet take its values."
+    "Where this booklet and ITC 2006 (itc_form_factors.json) disagree, the maintainer takes ITC's value as the reference (2026-12-07); ions only in the booklet take its values.",
+    "Exception (2026-12-07): the ten sign disputes listed in reference_booklet take this booklet's value: <j6> A of Nd3, Sm2, Er2, Tm2 and Tm3; <j4> A of Co2, Ru1, Np3, Np6 and Am3. Reason: the sum A + B + C + D of a <j4> or <j6> row (the s² coefficient of the fit) lies within 5 median absolute deviations of the other ions of its table with this booklet's signs, and outside that range with ITC's signs. v1's file agrees with this booklet for the five rare-earth cells."
+  ],
+  "reference_booklet": [
+    {"series": "rare_earths", "table": "j6", "ion": "Nd3", "coefficient": "A"},
+    {"series": "rare_earths", "table": "j6", "ion": "Sm2", "coefficient": "A"},
+    {"series": "rare_earths", "table": "j6", "ion": "Er2", "coefficient": "A"},
+    {"series": "rare_earths", "table": "j6", "ion": "Tm2", "coefficient": "A"},
+    {"series": "rare_earths", "table": "j6", "ion": "Tm3", "coefficient": "A"},
+    {"series": "transition_metals_3d", "table": "j4", "ion": "Co2", "coefficient": "A"},
+    {"series": "transition_metals_4d", "table": "j4", "ion": "Ru1", "coefficient": "A"},
+    {"series": "actinides", "table": "j4", "ion": "Np3", "coefficient": "A"},
+    {"series": "actinides", "table": "j4", "ion": "Np6", "coefficient": "A"},
+    {"series": "actinides", "table": "j4", "ion": "Am3", "coefficient": "A"}
   ],
   "uncertain": [
     {

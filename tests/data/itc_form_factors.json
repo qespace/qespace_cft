@@ -23,7 +23,8 @@
     "Text on p. 460 assigns Tables 4.4.5.1-4.4.5.8 to ⟨j0⟩ and 4.4.5.9-4.4.5.14 to ⟨j2⟩, ⟨j4⟩, ⟨j6⟩. The titles of Tables 4.4.5.5-4.4.5.8 print ⟨j2⟩. Each table's form here follows its own title.",
     "The column headed e is not defined on the pages supplied.",
     "The rare-earth ⟨j0⟩ table prints the Ce ion as Ce2+ only, and Pr is not printed.",
-    "Where ITC 2006 (itc_form_factors.json) and the Neutron Data Booklet (ndb_form_factors.json) disagree, the maintainer takes ITC's value as the reference (2026-12-07); ions only in the booklet take its values."
+    "Where ITC 2006 (itc_form_factors.json) and the Neutron Data Booklet (ndb_form_factors.json) disagree, the maintainer takes ITC's value as the reference (2026-12-07); ions only in the booklet take its values.",
+    "Exception (2026-12-07): the ten sign disputes listed in the booklet file's reference_booklet take the booklet's value: <j6> A of Nd3, Sm2, Er2, Tm2 and Tm3; <j4> A of Co2, Ru1, Np3, Np6 and Am3. Reason: the sum A + B + C + D of a <j4> or <j6> row (the s² coefficient of the fit) lies within 5 median absolute deviations of the other ions of its table with the booklet's signs, and outside that range with ITC's signs. v1's file agrees with the booklet for the five rare-earth cells."
   ],
   "uncertain": [],
   "series": {
