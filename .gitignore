@@ -43,3 +43,7 @@ desktop.ini
 
 # Temporary files
 /tmp_sunny/
+
+# The maintainer's private sources (copyrighted papers, tables, their
+# exports): never committed
+/tmp/
