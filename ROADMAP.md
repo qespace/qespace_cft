@@ -97,6 +97,11 @@ longer running (AUDIT A17).
   (CONV-0004).
 - Stevens operators generated from one closed formula, with the hand-written
   table kept as a test fixture (AUDIT A6).
+- The ion table derived for the Hund's-rule ground multiplet: L, S, J and
+  gJ from the number of 4f electrons, the Stevens factors α, β, γ as exact
+  fractions by Racah algebra (Stevens 1952), with the stored table, checked
+  against Hutchings Table VI, kept as a test (Q162). Form factors and
+  `<r^l>` come from atomic radial wavefunctions and stay transcribed data.
 - Unit conversions for comparing with measurements: N_A, μ₀, SI and emu
   values of μB and k_B (AUDIT D2), which every example now carries itself.
 
@@ -104,7 +109,12 @@ longer running (AUDIT A17).
 
 - Point-group support: the allowed parameters of a site and the relations
   between them (cubic `B44 = 5 B40`, ...), in the setting of CONV-0004
-  (AUDIT A7, H6).
+  (AUDIT A7, H6). Derived, not tabulated: each rank-l block of Stevens
+  operators averaged over the site's operations, an improper one acting as
+  its rotation (J is axial). This works in any orientation; the point-group
+  table, checked against McPhase Table 7, stays as a test (Q162). Whether
+  the derivation takes bare 3×3 matrices, and where it lives, is to be
+  researched with the symbolic calculations and the other packages (Q163).
 - Exact degeneracies by construction. A q-fold axis along z couples only m
   and m ± q, so H splits into blocks that are diagonalised separately. For a
   Kramers ion, the partner of |a⟩ is Θ|a⟩, built by time reversal, so the
