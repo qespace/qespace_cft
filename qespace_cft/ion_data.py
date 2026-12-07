@@ -52,12 +52,19 @@ class IonData:
 
     Warnings
     --------
-    Known problems (AUDIT.md):
+    Four Stevens factors disagree with Hutchings' table and are kept until
+    the maintainer decides (AUDIT P14): the sign of Nd's alpha and of Tb's
+    gamma; Ho's gamma is 1/13 and Er's 13 times the table's.
 
-    - P13: the form-factor coefficients for Ce are those of Ce2+, the only
-      Ce entry in the ILL table; the other ions use 3+ values.
-    - P14: the values in the table (J, gJ, Stevens factors, form-factor
-      coefficients) have no source next to them.
+    Notes
+    -----
+    Sources (AUDIT P14), cited next to the values in ``qespace_cft.tables``
+    and checked against them by tests: J and gJ by Hund's rules and the
+    Landé formula; the Stevens factors from Hutchings (1964), Table VI,
+    doi:10.1016/S0081-1947(08)60517-2; the form-factor coefficients from
+    International Tables for Crystallography (2006), Vol. C, section 4.4.5,
+    and the Neutron Data Booklet (2003), section 2.5, and for Ce3+ from
+    Lisher and Forsyth (1971), doi:10.1107/S0567739471001219 (AUDIT P13).
 
     Examples
     --------
@@ -127,9 +134,8 @@ class IonData:
         ValueError
             If any ``Qnorm`` is negative or not finite.
 
-        Warnings
-        --------
-        P13 (AUDIT.md): for Ce the coefficients are those of Ce2+.
+        For Ce the coefficients are those of Ce3+ by Lisher and Forsyth
+        (AUDIT P13), with C = c = 0: their fit has a constant where ours has D.
         """
         if not np.all(np.isfinite(Qnorm)) or np.any(np.asarray(Qnorm) < 0):
             raise ValueError("Qnorm must be finite and not negative.")

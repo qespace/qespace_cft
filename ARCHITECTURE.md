@@ -185,7 +185,7 @@ except the Zeeman sign, which v2 takes from CONV-0006 and v1 doesn't
 | `config.py` | `rtol = 1e-10` and `E_floor = 1` meV of CONV-0015, and `log_level = None` (which messages leave the package: `None` none, a level name or number that level and above), read at call time | – |
 | `_logging.py` | Private (draft ADR-0009, on trial): `get_logger(name)` gives each module its logger with the gate, a filter reading `config.log_level` at every message (`ValueError` for an invalid value); the package's handler on the `qespace_cft` logger (at `DEBUG`), printing `module \| level \| message` on the current stderr only while the root logger has no handler, so it steps back once the user or pytest has configured logging | `config` |
 | `operators.py` | `J_x`, `J_y`, `J_z`, `J_p`, `J_m` (CONV-0005), and `StevensOperators(J)`, one instance per J (ADR-0010): `J`; `ops[l, m]`, O_lm for l = 0 ... 6, m = −l ... l, m < 0 the sine type (CONV-0001), from a private table of one function per (l, m), built once, read-only; `stack(indices)`, (K, 2J+1, 2J+1) complex, built once per tuple of indices, read-only; `ValueError` for any other index (a list, a number, (7, 0)) or a J that is not a non-negative multiple of ½ | numpy |
-| `tables.py` | Private (ADR-0013): `_IONS` (J, gJ, Stevens factors, form-factor coefficients of the ten ions; P13, P14), `_POINT_GROUPS` (v1's 31 rows), `_ALLOWED` (allowed (l, m) per Schoenflies symbol, McPhase's table as v1's; H6), `_ion(name)`, `_point_group(name)` | – |
+| `tables.py` | Private (ADR-0013): `_IONS` (J, gJ, Stevens factors, form-factor coefficients of the ten ions, each with its source: Hutchings 1964, ITC 2006 and the Neutron Data Booklet 2003, Lisher and Forsyth 1971 for Ce3+; P13, P14), `_POINT_GROUPS` (v1's 31 rows and Ci), `_ALLOWED` (allowed (l, m) per Schoenflies symbol, from Table 7 of the McPhase manual; H6), `_ion(name)`, `_point_group(name)` | – |
 | `ion_data.py` | `IonData(name)` (v1 `Ion`): `name`, `J`, `gJ`, `alpha`, `beta`, `gamma`, `form_factor_coefficients` (read-only), `form_factor(Qnorm)` (dipole, v1's formula); immutable; `ValueError` for an unknown ion | `tables`, numpy |
 | `parameters.py` | `CrystalFieldParameters(indices, values, notation='stevens', units='meV', point_group='C1')` (v1 `CEFpars`), `units` the unit of the given values, stored in meV (no `units` attribute, ADR-0013), a table of sets (ADR-0010): `indices`, K distinct `(l, m)` checked once (an odd rank warns); `values`, one set `(K,)` or N sets `(N, K)`, read-only, in meV; `notation`; `point_group` (Schoenflies); `with_values(values)`, the same indices with new values in meV; immutable. `allowed(point_group)`, the allowed (l, m). Logs once per table (`DEBUG`) | `_logging`, `constants`, `operators`, `tables`, numpy |
 | `ion.py` | `Ion(ion_data, parameters, Bxyz=(0, 0, 0))` (v1 `CEFion`), the field in T `(3,)` or `(N, 3)`, immutable (ADR-0010); at most one of values and field has rows, which give the axis N, both → `ValueError`, as are rows of length 0; `values` (K,) or (N, K) and `Bxyz` (3,) or (N, 3), the input given once a read-only view repeated along N; `repr` names the input with the rows and their count; `with_field(Bxyz)`, a new `Ion` of the same inputs in another field, through the constructor's check (`_checked_field`); each array `[N] + core`, computed on first access, cached, read-only: `hamiltonian` [N] + (2J+1, 2J+1), Σ B_lm O_lm, one BLAS product of the values with `StevensOperators(J).stack`, plus the Zeeman term gJ μB J·B for each field (CONV-0006); `energies`, `eigenvectors` (kets as columns, CONV-0002), from one batched `eigh` of H minus its mean; `excitation_energies` [..., i, f] = E_f − E_i (CONV-0014); `Jxyz` = U† J U, built only when read; `magnetic_moment` −gJ⟨n\|J\|n⟩; `basis_labels`; `get_degeneracies(index)` and `summary(index, ...)` for one Hamiltonian, grouped by the private `_level_index` (the level of each state, [N] + (2J+1,), CONV-0015), which `susceptibility` uses too; `summary` led by the row's values and field, `index` required whenever the axis N is there (CONV-0015, CONV-0011, ADR-0011, ADR-0013). `DEBUG` once per first computation, counting the axis N; the first solve timed | `_logging`, `config`, `constants`, `ion_data`, `operators`, `parameters`, numpy |
@@ -213,14 +213,23 @@ tests/cft/
                         a bad J or (l, m); StevensOperators one per J,
                         read-only, each stack built once, shared by Ions
   test_tables.py        every ion entry, point-group row and allowed list
-                        equal to v1's; the lookups by any name as v1's
+                        equal to v1's, except Ce's form factor (P13), C2
+                        and Ci (H6); the lookups by any name as v1's; each
+                        value against its source: J, gJ by Hund's rules and
+                        Landé, the Stevens factors against Hutchings (four
+                        strict xfails, P14), the form factors against
+                        tests/data/ and Lisher and Forsyth, the allowed
+                        (l, m) against McPhase's Table 7 (Cs, C2h strict
+                        xfails, H6)
   test_ion_data.py      every ion and its form factor (|Q| = 0 ... 12 1/A)
-                        equal to v1's bit for bit; immutability; errors
+                        equal to v1's bit for bit, Ce's against Lisher and
+                        Forsyth with its change from v1; immutability;
+                        errors
   test_parameters.py    one set and N sets in meV equal to v1's CEFpars from
                         meV, K and cm^-1; (K,) and (1, K); with_values;
                         immutability; each error and the odd-rank warning;
-                        allowed() equal to v1's for every point-group name;
-                        strict xfail for H6
+                        allowed() equal to v1's for every point-group name
+                        but C2; C2 even m and Ci known (H6)
   test_ion.py           H, energies, level projectors, level moments and
                         degeneracies equal to v1's, one set, N sets and N
                         fields (v1 at −B, P21), each row equal to the
@@ -272,7 +281,7 @@ tests/cft/
                         qespace_cft against tests/data/, without Julia:
                         ground energy, excitations, spin correlations and
                         the single-crystal cross section at five Q
-                        (AUDIT T2), with form factors; Ce3+ a strict xfail
+                        (AUDIT T2), with form factors, Ce3+'s included
                         (P13); Sunny's conventions mapped in its docstring
 ```
 

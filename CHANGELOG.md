@@ -4,6 +4,23 @@
 
 ## Unreleased
 
+- `qespace_cft`'s tables cite their sources and are tested against them
+  (AUDIT P13, P14, H6). J and gJ: Hund's rules and the Landé formula. The
+  Stevens factors: Hutchings, Solid State Physics 16, 227 (1964), Table VI;
+  four disagree with it and are kept, as strict xfails: the signs of Nd's
+  alpha and Tb's gamma, Ho's gamma (1/13 of the table's) and Er's (13
+  times). The form factors: ITC 2006 Vol. C, section 4.4.5, and the
+  Neutron Data Booklet 2003, section 2.5. The point groups: Table 7 of the
+  McPhase manual (M. Rotter).
+- **Breaking** (`qespace_cft`): Ce's form factor is Ce3+'s from Lisher and
+  Forsyth, Acta Cryst. A 27, 545 (1971), not v1's Ce2+. F² of Ce changes
+  by +0.04 % at |Q| = 0, +3.2 % at 2.9 and +25.7 % at 12 Å⁻¹, at most
+  0.033 in absolute terms; Ce cross sections at |Q| > 0 change with it.
+  It now agrees with Sunny's.
+- **Breaking** (`qespace_cft`): `allowed("C2")` no longer lists (4, ±3)
+  and (6, ±3); Ci (`"-1"`) is known, with the ranks 2, 4, 6 of C1. Cs and
+  C2h still list m = ±3 against the table (AUDIT H6, to decide).
+
 - `qespace_cft` gets the neutron observables, each at the `Ion`'s field
   (drafts ADR-0011 and ADR-0012): `scattering_weights(ion, temperature)`,
   the weights of each excitation i -> f, complex, core
