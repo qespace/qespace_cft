@@ -21,15 +21,31 @@ frozen, so where v2 now departs from v1 on purpose, that test says so.
 1. `docs(tables): sources of the ion table (P14)`. Next to the values of
    `tables._IONS`: J and gJ (Hund's rules, the Landé formula), the Stevens
    factors α, β, γ (Stevens 1952, Hutchings 1964, or the source the
-   values agree with), the form-factor coefficients of ⟨j₀⟩ and ⟨j₂⟩ (the
-   ILL tables / International Tables for Crystallography Vol. C, with
-   DOI). Each value is checked against its source: the report lists every
-   one that disagrees beyond the source's printed digits; nothing changes
-   in this commit. A test that γ, β, α carry the signs and orders of
-   magnitude of their source is optional.
-2. `fix(tables)!: the form factor of Ce³⁺ (P13)`. The coefficients of Ce³⁺
-   from a cited table (Sunny's, if its source is a published table: cite
-   that table, not Sunny), in place of Ce²⁺'s. The strict `xfail` of
+   values agree with), and the form-factor coefficients of ⟨j₀⟩ and ⟨j₂⟩
+   from the transcribed references in `tests/data/` (merged in
+   `567ae98`): `itc_form_factors.json` (International Tables for
+   Crystallography (2006), Vol. C, section 4.4.5, P. J. Brown) for the
+   trivalent ions it prints, `ndb_form_factors.json` (Brown's Neutron Data
+   Booklet, section 2.5) for Pr³⁺, which ITC lacks. Where the two
+   disagree, ITC is the reference, except ten sign cells of ⟨j₄⟩ and ⟨j₆⟩
+   where the booklet is (the maintainer, 2026-12-07; the files' notes say
+   which and why); for the ⟨j₀⟩ and ⟨j₂⟩ of the ten ions they agree. A test checks `_IONS` against these files, so
+   the citation is checked, not only written. Each other value is checked
+   against its source: the report lists every one that disagrees beyond
+   the source's printed digits; nothing changes in this commit. A test
+   that γ, β, α carry the signs and orders of magnitude of their source
+   is optional.
+2. `fix(tables)!: the form factor of Ce³⁺ (P13)`. Neither ITC nor the
+   booklet prints Ce³⁺ (only Ce²⁺, which `_IONS` holds today). Decided
+   (Q159, 2026-12-07): Ce³⁺ from Lisher & Forsyth, Acta Cryst. A 27,
+   545 (1971), doi:10.1107/S0567739471001219, the coefficients Sunny uses
+   too. Their fit has two Gaussians and a constant, A e^(−a s²) +
+   B e^(−b s²) + C for ⟨j₀⟩ and the same times s² for ⟨j₂⟩; in our
+   three-term form A, a, B, b are theirs, C = 0 and c = 0, and our D is
+   their C (the maintainer, 2026-12-07), and the docstring says so. Their
+   ⟨j₀⟩ is in their Table 1, p. 545 (the page image is in `tmp/`); their
+   ⟨j₂⟩ table is on a later page, needed from the maintainer as well
+   (OPEN: a page image of it, under `tmp/`). The strict `xfail` of
    `tests/cft/test_sunny_references.py` turns into a passing test. The
    comparisons with v1 that involve Ce's form factor (in `test_ion_data.py`,
    `test_tables.py`, and the cross sections of `test_observables.py`, if
