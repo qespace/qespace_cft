@@ -60,7 +60,9 @@ def load_v1() -> dict:
     entries: dict = {}
     head = re.compile(r"^\{F ([A-Za-z]+)(\d)\s+\d\}\s*(.*)$")
     token = re.compile(r"FFj(\d)([AaBbCcDd])=\s*(-?\d+\.\d+)")
-    lines = (ROOT / "qespace_cef" / "atoms-form-factors.txt").read_text(encoding="utf-8").splitlines()
+    lines = (
+        (ROOT / "qespace_cef" / "atoms-form-factors.txt").read_text(encoding="utf-8").splitlines()
+    )
     for line in lines:
         m = head.match(line)
         if not m:
@@ -137,7 +139,9 @@ def main() -> int:
                     text = printed[coeff]
                     if not within_rounding(text, value):
                         differs += 1
-                        print(f"  {element} {table_key} {coeff}: ITC {key} {text}  _IONS {value}{note}")
+                        print(
+                            f"  {element} {table_key} {coeff}: ITC {key} {text}  _IONS {value}{note}"
+                        )
             else:
                 print(f"  {element} {table_key}: no entry in _IONS")
     print(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
@@ -158,7 +162,9 @@ def main() -> int:
                 print(f"  {key} {table_key}: not in v1")
                 continue
             for index, entry in enumerate(v1_entries):
-                occurrence = f" (v1 line {index + 1} of {len(v1_entries)})" if len(v1_entries) > 1 else ""
+                occurrence = (
+                    f" (v1 line {index + 1} of {len(v1_entries)})" if len(v1_entries) > 1 else ""
+                )
                 for coeff in COEFFS:
                     if coeff not in entry:
                         continue
@@ -166,7 +172,9 @@ def main() -> int:
                     text = printed[coeff]
                     if not within_rounding(text, to_float(entry[coeff])):
                         differs += 1
-                        print(f"  {key} {table_key} {coeff}: ITC {text}  v1 {entry[coeff]}{occurrence}{note}")
+                        print(
+                            f"  {key} {table_key} {coeff}: ITC {text}  v1 {entry[coeff]}{occurrence}{note}"
+                        )
     print(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
     return 0
 
