@@ -26,8 +26,8 @@ its feature or decision comes.
   `cross_section_powder`; `constants`, `config`.
 - **Decided:** ADR-0004 and ADR-0009 to ADR-0013; CONV-0001 to CONV-0007,
   CONV-0011, CONV-0013 to CONV-0015 accepted; CONV-0016 a draft (section 4).
-- **Checked:** pytest 1797 passed, 21 xfailed (v1's known problems, and
-  P13 against Sunny);
+- **Checked:** pytest 1909 passed, 19 xfailed (v1's known problems) on
+  `5a83b55`;
   doctests of both packages; ruff on `qespace_cft` and `tests`. Every
   result of v2 equals v1's (in a field, v1's at −B), to `config.rtol` or
   bit for bit.
@@ -78,9 +78,6 @@ Each script states its reference, status and `OPEN:` points.
 | ID | Importance | Severity | Where | Finding | Proposal |
 |---|---|---|---|---|
 | P4, P17 | later (C7) | bug (v1) | v1 `observables.gtensor` | g depends on the basis inside the ground doublet, and the `abs()` of P17 makes even g gᵀ wrong in a general basis; v2 has no g-tensor | The g-tensor of v2 with its convention (C7), as G or principal values; v1's goes at 2.0 |
-| P13 | 2.0 (tables) | data | `tables` (Ce form factor) | Ce's `<j0>`/`<j2>` are Ce²⁺'s, the only Ce entry of the ILL table. Sunny has Ce³⁺: F² differs by 3 % at 2.9 Å⁻¹; a strict `xfail` in `tests/cft/test_sunny_references.py` | Take Ce³⁺ coefficients from a cited table (Sunny's, with its source), or record Ce²⁺ as a known approximation (CONV-0007) |
-| P14 | 2.0 (tables) | data, rule | `tables` | J, gJ, α, β, γ and the form factors have no source next to them (CLAUDE.md 3.2.2) | Stevens (1952) / Hutchings (1964); the ILL / ITC Vol. C tables, with DOI |
-| H6 | 2.0 (tables) | data | `tables`, `allowed` | The point-group table, copied from v1, allows m = ±3 for C2 and has no Ci (`AUDIT_GPT.md`) | Correct it with a source, or replace it by qespace's crystallography (A7) |
 | P23 | later | open | CePdAl3, Fig. 9(f) | The 7.05 meV level: h0h/k = 10.2 against about 2.3 in the figure, in both frames left by Q140. `cross_section_crystal` agrees with Sunny to 2.5·10⁻¹¹, so the difference is not in its formula | Check the paper's model curve (offset, background, integration window) |
 | P24 | later | open | CePdAl3, the S(E) panel (e) of the INS figure | The 2.05 meV peak comes out 1.4 (powder) to 1.8 (the (hkh) plane) times the one near 7 meV; the figure shows it weaker. PyCrystalField gives the same 1.407 | Check whether the panel shows S (k_f/k_i removed: powder 1.10), peak heights against areas with an energy-dependent resolution, and the Q range each energy covers |
 
@@ -101,7 +98,7 @@ Each script states its reference, status and `OPEN:` points.
 | ID | Importance | Severity | Finding | Proposal |
 |---|---|---|---|
 | A6 | later | suggestion | `StevensOperators` builds its 49 operators from hand-written formulas | Generate them from one closed formula later; keep the table as a test fixture |
-| A7 | later | suggestion | `point_group` is stored, not used; `allowed` has no relations between parameters | Decide what point-group support is (ROADMAP.md) |
+| A7 | later | suggestion | `point_group` is stored, not used: `CrystalFieldParameters` accepts any (l, m), allowed or not; `allowed` has no relations between parameters | Decide what point-group support is (ROADMAP.md) |
 | A17 | 2.0 (examples) | rule | `ruff check .` fails: 21 errors, all in the maintainer's older scripts `examples/fit_cef_mock.py` and `examples/CePdAl3/CePdAl3-analysis*.py` (they use `mikibox`) | Exclude them from ruff, move them out of `examples/`, or update them to v2 |
 | T3 | soon | suggestion | `tests/cft/test_pycrystalfield_references.py` imports the private `_levels` (CLAUDE.md 6.2 prefers the public entry point, `get_degeneracies`); the crosscheck run prints 1142 of our own odd-rank warnings, from the parameter sets that include odd ranks on purpose | Use the public name; mark the warnings as expected in those tests |
 | A19 | soon | rule | `IonData.name` is public in the code but not in ADR-0013's register (a public name enters the register by an ADR; `NAMING.md`, Open) | Add it with the next ADR that changes the register, or make it private |
@@ -134,7 +131,7 @@ Each script states its reference, status and `OPEN:` points.
 5. `examples/` against the real API: `obs-signatures.py` is still a
    mock-up of the observables; A17.
 6. A pinned release (review L4); `nox` is green.
-7. The data with sources: P13, P14, H6 (a branch about the tables).
+7. Done (`5a83b55`): the data with sources, P13, P14, H6.
 8. 1.3.1, the last v1 release: an import warning and `BUGS.md`, the known bugs of 1.3.0.
 
 The order of the branches is in `PLAN.md`; the findings marked **2.0** in
@@ -146,13 +143,13 @@ Every item of the previous audit and of the independent review
 (`AUDIT_GPT.md`), with where it stands in v2. **Open** items are in
 sections 3 and 4; **settled** ones are done in v2 by the decision named;
 **v1** ones end when `qespace_cef` is removed at 2.0 (section 5). The code
-still cites P13, P14, P21 and H6.
+still cites P13, P14, P21 and H6, settled now.
 
 | ID | Finding of the v1 audit | In v2 |
 |---|---|---|
 | P4 | g depends on the basis inside the ground doublet | open: C7, section 4 |
-| P13 | Ce form factor is Ce²⁺'s | open: section 3.1 |
-| P14 | the ion table has no sources | open: section 3.1 |
+| P13 | Ce form factor is Ce²⁺'s | settled: Ce³⁺ from Lisher and Forsyth (1971) (`5a83b55`); v1 |
+| P14 | the ion table has no sources | settled: sources in `tables`, checked by tests; Nd α and the γ of Tb, Ho, Er corrected to Hutchings (`5a83b55`); v1 |
 | P17 | `abs()` in the g-tensor | open: C7, section 4 |
 | P21 | v1's moment-parallel Zeeman sign | settled: `Ion` follows CONV-0006; v2 at B equals v1 at −B; v1 |
 | P22 | v1's χ at zero field in any field | settled: CONV-0016 (draft); v1 |
@@ -172,14 +169,14 @@ still cites P13, P14, P21 and H6.
 | Q2 | no naming rule | settled: ADR-0013; v1 names mapped in `NAMING.md` |
 | Q11 | which draft next | replaced by section 4 (CONV-0016, C7, mean field) |
 | Q32, Q33, Q34 | IDs; sine-type labels; `enforced_by` | open: section 4 |
-| H6 | point-group table (C2, Ci) | open: section 3.1 |
+| H6 | point-group table (C2, Ci) | settled: McPhase Table 7, C2, Cs and C2h without m = ±3, Ci added (`5a83b55`); v1 |
 | H7, H8 | v2 names and meanings | settled: ADR-0010 to ADR-0013, CONV-0014 |
 | M1 | v1 stores eigenvectors as rows | settled: columns (CONV-0002); v1 |
 | M2 | what `notation` covers | settled: Stevens only (ADR-0012) |
 | M3 | temperature arrays | settled: temperature as rows (ADR-0011) |
 | M4 | inputs mutable after solving | settled: immutable inputs (ADR-0012) |
 | M7 | the fitting sketch doesn't run | open: A17, section 5 |
-| M9 | Ce²⁺ form factor, Stevens-factor sources | open: P13, P14 |
+| M9 | Ce²⁺ form factor, Stevens-factor sources | settled: P13, P14 |
 | M10 | exports, return structures | settled: `__all__`, the named tuple of `thermodynamics` (ADR-0012) |
 | L3 | references to superseded decisions | open again: D5 |
 | L4 | results need the commit | open: section 5 |

@@ -6,106 +6,72 @@ The step being worked on now, in the form of CLAUDE.md 2.3. It borrows from
 tracking, not a rule (ADR-0004). Ideas for later are in
 [`ROADMAP.md`](ROADMAP.md).
 
-## Now: `fix/tables-and-sources` (2.0, step 2 of 7; AUDIT P13, P14, H6)
+## Now: `fix/v1.3.1` (2.0, step 3 of 7; Q153, Q156)
 
-**Goal.** Every value in `qespace_cft`'s tables has its source next to it,
-and the two known errors are corrected from a cited source: the Ce form
-factor (P13) and the point-group table (H6). Values are never invented: a
-value whose source can't be found is reported as missing, and a value that
-disagrees with its source is reported, not silently changed (CLAUDE.md
-3.2). The step 1 branch is merged (`befb44f`): the tests compare with v1
-frozen, so where v2 now departs from v1 on purpose, that test says so.
+**Goal.** 1.3.1, the last v1 release: 1.3.0 unchanged, except that
+`import qespace_cef` says it has known bugs, where they are listed, and
+that the package moves to `qespace_cft` 2.0. No bug is fixed in it: the 45
+v1 commits on `main` since `v1.3.0` include 14 breaking ones, which reach
+users with 2.0, not in a 1.x release.
 
-**Steps.** Branch `fix/tables-and-sources`, one commit each:
+**The branch** is cut from the tag `v1.3.0`, not from `main`, and is never
+merged into `main`. Its checkout holds 1.3.0's own `CLAUDE.md`; the rules
+are `main`'s (`git show main:CLAUDE.md`, `main:decisions/`).
 
-1. `docs(tables): sources of the ion table (P14)`. Next to the values of
-   `tables._IONS`: J and gJ (Hund's rules, the Landé formula), the Stevens
-   factors α, β, γ (Stevens 1952, Hutchings 1964, or the source the
-   values agree with), and the form-factor coefficients of ⟨j₀⟩ and ⟨j₂⟩
-   from the transcribed references in `tests/data/` (merged in
-   `567ae98`): `itc_form_factors.json` (International Tables for
-   Crystallography (2006), Vol. C, section 4.4.5, P. J. Brown) for the
-   trivalent ions it prints, `ndb_form_factors.json` (Brown's Neutron Data
-   Booklet, section 2.5) for Pr³⁺, which ITC lacks. Where the two
-   disagree, ITC is the reference, except ten sign cells of ⟨j₄⟩ and ⟨j₆⟩
-   where the booklet is (the maintainer, 2026-12-07; the files' notes say
-   which and why); for the ⟨j₀⟩ and ⟨j₂⟩ of the ten ions they agree. A test checks `_IONS` against these files, so
-   the citation is checked, not only written. Each other value is checked
-   against its source: the report lists every one that disagrees beyond
-   the source's printed digits; nothing changes in this commit. A test
-   that γ, β, α carry the signs and orders of magnitude of their source
-   is optional.
-2. `fix(tables)!: the form factor of Ce³⁺ (P13)`. Neither ITC nor the
-   booklet prints Ce³⁺ (only Ce²⁺, which `_IONS` holds today). Decided
-   (Q159, 2026-12-07): Ce³⁺ from Lisher & Forsyth, Acta Cryst. A 27,
-   545 (1971), doi:10.1107/S0567739471001219, the coefficients Sunny uses
-   too. Their fit has two Gaussians and a constant, A e^(−a s²) +
-   B e^(−b s²) + C for ⟨j₀⟩ and the same times s² for ⟨j₂⟩; in our
-   three-term form A, a, B, b are theirs, C = 0 and c = 0, and our D is
-   their C (the maintainer, 2026-12-07), and the docstring says so. Their
-   ⟨j₀⟩ is in their Table 1, p. 545 (the page image is in `tmp/`); their
-   ⟨j₂⟩ table is on a later page, needed from the maintainer as well
-   (OPEN: a page image of it, under `tmp/`). The strict `xfail` of
-   `tests/cft/test_sunny_references.py` turns into a passing test. The
-   comparisons with v1 that involve Ce's form factor (in `test_ion_data.py`,
-   `test_tables.py`, and the cross sections of `test_observables.py`, if
-   any use Ce at Q > 0) become explicit, documented differences from v1
-   with the size of each change, not loosened tolerances. `BREAKING
-   CHANGE:` with the change of F² over the Q range of the tables.
-3. `fix(tables)!: the point-group table (H6)`. C2 doesn't allow m = ±3,
-   and Ci is added, both from a cited table of allowed parameters per
-   point group (e.g. Walter 1984, or another published source with DOI).
-   The rest of `_ALLOWED` is checked against the same source; every other
-   difference is reported, not changed. Tests: the allowed (l, m) of C2
-   and Ci against the source, and a sample of other groups.
-   `BREAKING CHANGE:` for what `allowed` returns.
-4. `docs: the tables and their sources`. `ARCHITECTURE.md`, `CHANGELOG.md`,
-   and the docstrings of `IonData` and `allowed` where they cite P13, P14
-   or H6.
+**Steps.** One commit each:
 
-**Files.** `qespace_cft/tables.py`, `qespace_cft/ion_data.py` and
-`qespace_cft/parameters.py` (docstrings only), `tests/cft/test_tables.py`,
-`tests/cft/test_ion_data.py`, `tests/cft/test_parameters.py`,
-`tests/cft/test_sunny_references.py`, `tests/cft/test_observables.py`
-(only the Ce comparisons with v1), `ARCHITECTURE.md`, `CHANGELOG.md`. Not
-`qespace_cef/` (v1 keeps its table; 1.3.1's `BUGS.md` will name P13), the
-frozen data in `tests/data/`, or `tests/reference/`.
+1. `docs: the known bugs of 1.3.0`. A new `BUGS.md`. Each bug: the
+   functions it affects, what is wrong and how large, a workaround if
+   there is one, and whether `qespace_cft` 2.0 fixes it (with the AUDIT
+   ID). Sources: the fixes on `main` since the tag (`git log
+   v1.3.0..main -- qespace_cef`, `main:CHANGELOG.md`), the audit of v1
+   (`git show b6c4996:AUDIT.md`), `main:AUDIT_GPT.md`, and the tables
+   branch (merged in `5a83b55`):
+   - Ce's form factor is Ce²⁺'s (P13);
+   - Nd α and the γ of Tb, Ho, Er are wrong (P14; the right values in
+     `main:qespace_cft/tables.py`);
+   - the point groups C2, Cs and C2h allow m = ±3, and Ci is missing (H6);
+   - `qespace_cef/atoms-form-factors.txt` has Er²⁺ ⟨j₂⟩ C = 0.8679, the
+     booklet 0.8579, its only difference from the booklet
+     (`main:tests/data/check_ndb_form_factors.py`); a bug only if 1.3.0
+     reads that file.
 
-**Risks.** A source may be missing for some value, or two sources may
-disagree; the report says so and the maintainer decides. Changing Ce's
-form factor changes Ce cross sections by up to 3 % at 2.9 Å⁻¹.
+   Every bug is checked on 1.3.0 itself, run on the branch, not assumed
+   from `main`: a bug that doesn't show at 1.3.0 is left out and
+   reported. Sizes are measured, not estimated.
+2. `feat: warn on import of the known bugs and the move to qespace_cft`.
+   `import qespace_cef` warns once with a `FutureWarning` (shown by
+   default, unlike `DeprecationWarning`): 1.3.x has known bugs, listed at
+   `https://github.com/qespace/qespace_cef/blob/v1.3.1/BUGS.md`, and the
+   package moves to `qespace_cft` 2.0. A test checks the warning, its
+   category and the URL.
+3. `chore: release 1.3.1`. `uv version 1.3.1` (it updates `uv.lock`) and a
+   1.3.1 entry in `CHANGELOG.md`: the warning and `BUGS.md`.
 
-**The report** gives each source with its DOI, every value that disagrees
-with its source, the size of each changed result, and which comparisons
-with v1 now differ on purpose.
+The maintainer tags `v1.3.1` on the branch and pushes it; the URL works
+from then on. Afterwards, on the maintainer's word, a one-commit branch
+from `main`: `docs: 1.3.1 in the changelog`, an entry in `main`'s
+`CHANGELOG.md` pointing to the tag.
 
-**Tests.** pytest (1798 passed, 21 xfailed on `main`; one xfail fewer
-after step 2), `nox`, ruff.
+**Files.** On `fix/v1.3.1`: `BUGS.md` (new), `qespace_cef/__init__.py`,
+`tests/test_init.py` (new), `pyproject.toml`, `uv.lock`, `CHANGELOG.md`.
+Nothing else of 1.3.0 changes. On `main` afterwards: `CHANGELOG.md` only.
+
+**Risks.** A bug of the audits may not show at 1.3.0, or show differently
+there; the report says so. A warning at import shows in every v1 user's
+scripts and tests once per process, which is its purpose.
+
+**The report** lists every bug with how it was checked at 1.3.0 and its
+size, and the ones left out with the reason.
+
+**Tests.** 1.3.0's suite (`tests/`) passes with the new test; ruff on the
+changed files with `main`'s settings.
 
 ## After that: the rest of 2.0
 
 Each a branch of its own, in this order; the maintainer's decisions of
 2026-12-06 (Q151 to Q154) are folded in.
 
-3. **1.3.1: the last v1 release, with a warning and `BUGS.md`** (Q153,
-   Q156). A branch `fix/v1.3.1` cut from the tag `v1.3.0`, not from
-   `main`, and never merged into it: the 40 v1 changes on `main` since
-   1.3.0 include 14 breaking ones (API and results), which a 1.x release
-   must not bring; they reach users with 2.0. On the branch:
-   - `BUGS.md`: the known bugs of 1.3.0, each with the functions it
-     affects, what is wrong and how large, a workaround if there is one,
-     and whether `qespace_cft` 2.0 fixes it. Its sources: the fixes on
-     `main` since `v1.3.0` (`git log v1.3.0..main -- qespace_cef`,
-     `CHANGELOG.md`), the audit of v1 (`git show b6c4996:AUDIT.md`) and
-     `AUDIT_GPT.md`;
-   - `import qespace_cef` warns once, with a `FutureWarning` (shown by
-     default, unlike `DeprecationWarning`), that 1.3.x has known bugs, at
-     `https://github.com/qespace/qespace_cef/blob/v1.3.1/BUGS.md`, and that
-     the package moves to `qespace_cft` 2.0; a test for the warning;
-   - version 1.3.1 (`uv version`) and a 1.3.1 entry in `CHANGELOG.md`.
-
-   The maintainer tags `v1.3.1` on the branch; `main` gets a 1.3.1 entry
-   in its `CHANGELOG.md` pointing to the branch.
 4. **`refactor!: remove qespace_cef`.** `qespace_cef/` and v1's own tests
    (`tests/test_*.py`), `tests/reference/` where nothing of v2 uses it
    (AUDIT D7), v1's files without a use (A9), the v1 parts of
