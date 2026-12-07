@@ -118,7 +118,7 @@ def check_against_itc(booklet: dict, itc: dict) -> None:
                     differs += 1
                     print(
                         f"  {label} {ion} {coeff}: booklet {first}  ITC {second}"
-                        f"  (limit {rounding_limit(first, second):g}){note}"
+                        f"  (limit {rounding_limit(first, second):g}){note}  reference: ITC"
                     )
     print(f"  compared {compared} ion rows; {differs} coefficients differ beyond the rounding")
 

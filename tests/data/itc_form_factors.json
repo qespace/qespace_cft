@@ -22,7 +22,8 @@
   "notes": [
     "Text on p. 460 assigns Tables 4.4.5.1-4.4.5.8 to ⟨j0⟩ and 4.4.5.9-4.4.5.14 to ⟨j2⟩, ⟨j4⟩, ⟨j6⟩. The titles of Tables 4.4.5.5-4.4.5.8 print ⟨j2⟩. Each table's form here follows its own title.",
     "The column headed e is not defined on the pages supplied.",
-    "The rare-earth ⟨j0⟩ table prints the Ce ion as Ce2+ only, and Pr is not printed."
+    "The rare-earth ⟨j0⟩ table prints the Ce ion as Ce2+ only, and Pr is not printed.",
+    "Where ITC 2006 (itc_form_factors.json) and the Neutron Data Booklet (ndb_form_factors.json) disagree, the maintainer takes ITC's value as the reference (2026-12-07); ions only in the booklet take its values."
   ],
   "uncertain": [],
   "series": {

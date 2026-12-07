@@ -32,7 +32,8 @@
     "Table 10 (⟨j4⟩, rare earths) prints Nd2 on two rows, with A = −0.5744 and A = −0.5416. Both are kept, as 'Nd2 (row 1)' and 'Nd2 (row 2)'.",
     "The sign of A in the rare-earth ⟨j6⟩ table (Table 12) is printed as a minus for Nd3, Sm2, Er2, Tm2 and Tm3 (see the check for the ITC comparison).",
     "The sign of A in the actinide ⟨j4⟩ table (Table 11) is printed as a minus for Np3, Np6 and Am3. The ITC print of the same rows has a plus; the file keeps the booklet's minus.",
-    "Table 7 (actinide ⟨j2⟩) and Table 11 (actinide ⟨j4⟩) were first read at 4x; where a cell was then re-read at 12x to 16x, the re-read value is the one kept, and both readings are listed under 'uncertain'."
+    "Table 7 (actinide ⟨j2⟩) and Table 11 (actinide ⟨j4⟩) were first read at 4x; where a cell was then re-read at 12x to 16x, the re-read value is the one kept, and both readings are listed under 'uncertain'.",
+    "Where this booklet and ITC 2006 (itc_form_factors.json) disagree, the maintainer takes ITC's value as the reference (2026-12-07); ions only in the booklet take its values."
   ],
   "uncertain": [
     {
