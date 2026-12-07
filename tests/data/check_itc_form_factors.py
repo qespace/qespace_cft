@@ -6,8 +6,12 @@ Reads the transcription ``itc_form_factors.json`` next to this script and prints
 
 1. for every <j0> entry, A + B + C + D, and every entry outside 1 ± 0.003;
 2. for the rare earths of ``qespace_cft`` (Ce, Pr, Nd, Sm, Tb, Dy, Ho, Er, Tm, Yb):
-   every coefficient that differs from ``qespace_cft.tables._IONS`` and from v1's
-   file ``qespace_cef/atoms-form-factors.txt``, beyond the rounding of the printed value.
+   every coefficient that differs from ``qespace_cft.tables._IONS`` (the trivalent
+   entry, or the divalent one where only 2+ is printed), beyond the rounding of the
+   printed value;
+3. for the same ions, every charge state printed against v1's file
+   ``qespace_cef/atoms-form-factors.txt`` (the v1 line that agrees best, where v1
+   repeats an ion), beyond the rounding of the printed value.
 
 ``_IONS`` is read from the source text with ``ast``; it is not imported. The
 comparison files are only read, never changed.
@@ -95,14 +99,30 @@ def check_sums(data: dict) -> tuple[int, list]:
 
 
 def itc_rare_earth_key(table: dict, element: str) -> tuple[str | None, str]:
+    """The trivalent key of the element, or its divalent key when no 3+ is printed."""
     for charge, note in (("3", ""), ("2", " (3+ not printed; 2+ used)")):
         if f"{element}{charge}" in table["ions"]:
             return f"{element}{charge}", note
     return None, ""
 
 
+def itc_rare_earth_keys(table: dict, element: str) -> list[str]:
+    """Every charge state of the element printed in the table, e.g. ['Nd2', 'Nd3']."""
+    pattern = re.compile(rf"^{element}\d$")
+    return [key for key in table["ions"] if pattern.match(key)]
+
+
 def coefficient_values(table: dict, ion: str) -> dict:
     return dict(zip(table["columns"], table["ions"][ion]))
+
+
+def v1_mismatches(printed: dict, entry: dict) -> int:
+    """Number of coefficients of a v1 line that differ from the printed ITC values."""
+    return sum(
+        1
+        for coeff in COEFFS
+        if coeff in entry and not within_rounding(printed[coeff], to_float(entry[coeff]))
+    )
 
 
 def main() -> int:
@@ -132,6 +152,8 @@ def main() -> int:
                 print(f"  {element} {table_key}: not printed")
                 continue
             if element in ions and table_key in ions[element]:
+                if note:
+                    print(f"  {element} {table_key}: compared with ITC {key}{note}")
                 row = ions[element][table_key]
                 printed = coefficient_values(table, key)
                 for coeff, value in zip(COEFFS, row):
@@ -146,22 +168,24 @@ def main() -> int:
                 print(f"  {element} {table_key}: no entry in _IONS")
     print(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
 
-    print("\n== rare earths against v1 (atoms-form-factors.txt)")
+    print("\n== rare earths against v1 (atoms-form-factors.txt), every charge state printed")
     compared = differs = 0
     for element in RARE_EARTHS:
         for table_key in ("j0", "j2", "j4", "j6"):
             table = rare.get(table_key)
             if table is None:
                 continue
-            key, note = itc_rare_earth_key(table, element)
-            if key is None:
-                continue
-            printed = coefficient_values(table, key)
-            v1_entries = v1.get((table_key, key), [])
-            if not v1_entries:
-                print(f"  {key} {table_key}: not in v1")
-                continue
-            for index, entry in enumerate(v1_entries):
+            for key in itc_rare_earth_keys(table, element):
+                printed = coefficient_values(table, key)
+                v1_entries = v1.get((table_key, key), [])
+                if not v1_entries:
+                    print(f"  {key} {table_key}: not in v1")
+                    continue
+                index = min(
+                    range(len(v1_entries)),
+                    key=lambda i: v1_mismatches(printed, v1_entries[i]),
+                )
+                entry = v1_entries[index]
                 occurrence = (
                     f" (v1 line {index + 1} of {len(v1_entries)})" if len(v1_entries) > 1 else ""
                 )
@@ -173,7 +197,7 @@ def main() -> int:
                     if not within_rounding(text, to_float(entry[coeff])):
                         differs += 1
                         print(
-                            f"  {key} {table_key} {coeff}: ITC {text}  v1 {entry[coeff]}{occurrence}{note}"
+                            f"  {key} {table_key} {coeff}: ITC {text}  v1 {entry[coeff]}{occurrence}"
                         )
     print(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
     return 0
