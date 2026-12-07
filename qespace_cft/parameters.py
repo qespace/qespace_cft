@@ -206,8 +206,9 @@ def _checked_values(values: ArrayLike, K: int) -> np.ndarray:
 def allowed(point_group: str | int) -> list[tuple[int, int]]:
     """The (l, m) of the Stevens parameters allowed (non-zero) in a point group.
 
-    From McPhase's table, with z along the main symmetry axis, as v1 has it;
-    relations between parameters (cubic B44 = 5 B40) are not included.
+    From Table 7 of the McPhase manual (M. Rotter, after Bauer and Rotter,
+    2009), with z along the main symmetry axis; relations between parameters
+    (cubic B44 = 5 B40) are not included.
 
     Parameters
     ----------
@@ -218,17 +219,13 @@ def allowed(point_group: str | int) -> list[tuple[int, int]]:
     Returns
     -------
     list of (int, int)
-        For C1, every implemented (l, m), odd ranks included.
+        Ranks 2, 4, 6, as the table gives them; for C1 also l = 0 and the
+        odd ranks, kept from v1 (the table doesn't cover them).
 
     Raises
     ------
     ValueError
         If the point group is unknown.
-
-    Warnings
-    --------
-    Known errors of the table (AUDIT_GPT H6): C2 allows m = ±3, which a
-    twofold axis along z forbids, and Ci is missing.
 
     Examples
     --------

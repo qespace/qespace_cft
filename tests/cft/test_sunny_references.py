@@ -128,20 +128,7 @@ def test_single_crystal_cross_section(case):
     assert _compare_ssf(case, "ssf_perp", with_form_factor=False) <= 1e-9
 
 
-def _form_factor_case(case):
-    if case["ion"] == "Ce":
-        return pytest.param(
-            case,
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="AUDIT P13: our Ce3+ form factor uses the Ce2+ coefficients; Sunny's "
-                "Ce3+ differs by 3 % in F^2 at 2.9 1/A (ours 0.6422, Sunny 0.6623)",
-            ),
-        )
-    return case
-
-
-@pytest.mark.parametrize("case", [_form_factor_case(c) for c in CASES], ids=IDS)
+@pytest.mark.parametrize("case", CASES, ids=IDS)
 def test_single_crystal_cross_section_with_form_factor(case):
     """The same with form factors: ours (dipole, <j0> + (2 - gJ)/gJ <j2>) against Sunny's
     FormFactor(ion3; j2_weight = :free_ion), to 1e-9. Sunny's default form factor is <j0>

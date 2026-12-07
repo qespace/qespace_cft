@@ -1,29 +1,49 @@
 """Private lookup tables of qespace_cft: the free ions and the point groups.
 
 Ported from v1 (``qespace_cef.ion``, ``qespace_cef.data_containers``,
-``CEFpars.allowed_Bpars``) with the same values. Not API: the
-public classes read them (ADR-0013, ``tables``: private lookups).
+``CEFpars.allowed_Bpars``) with the same values, except Ce's form factor
+(AUDIT P13), four Stevens factors (AUDIT P14), the monoclinic groups and Ci
+(AUDIT H6). Not API: the public classes read them (ADR-0013, ``tables``:
+private lookups).
 
-Known problems (AUDIT.md): P14, the values of the ion table have no source
-next to them; P13, the form-factor coefficients of Ce are those of Ce2+, the
-only Ce entry in the ILL table (J. Brown); H6, the point-group table allows
-m = ±3 for C2 and has no Ci.
+The values of the ion table and of the point-group table are checked against
+their sources, cited below, by tests/cft/test_tables.py.
 """
 
 __all__: list[str] = []
 
 # Free trivalent ions: J, gJ, the Stevens factors alpha, beta, gamma
 # (dimensionless), and the coefficients (A, a, B, b, C, c, D) of <j0> and <j2>
-# of the dipole form factor, with a, b, c in Å². AUDIT P14: no source.
+# of the dipole form factor, with a, b, c in Å². Sources (AUDIT P14):
+#
+# - J: Hund's rules for the 4f^n ground multiplet; gJ: the Landé formula
+#   3/2 + (S(S+1) - L(L+1)) / 2J(J+1). Both equal M. T. Hutchings, Solid State
+#   Physics 16, 227 (1964), doi:10.1016/S0081-1947(08)60517-2, Table VI, p. 252.
+# - alpha, beta, gamma: the same Table VI ("Stevens' multiplicative factors for
+#   rare-earth ions", after R. J. Elliott and K. W. H. Stevens, Proc. Roy. Soc.
+#   A218, 553 (1953)), printed as exact fractions; the values here are their
+#   decimals to 11 significant digits. Nd alpha and the gamma of Tb, Ho and Er
+#   were wrong in v1 and are set to the table (AUDIT P14).
+# - <j0>, <j2>: P. J. Brown, International Tables for Crystallography (2006),
+#   Vol. C, section 4.4.5, Tables 4.4.5.3 and 4.4.5.7, for the trivalent ions it
+#   prints (its a, b, c to three decimals); and P. J. Brown, Neutron Data
+#   Booklet, 2nd ed. (ILL, 2003), section 2.5, Tables 3 and 6, whose four
+#   decimals are the values here, and the only print of Pr3+. Transcribed in
+#   tests/data/itc_form_factors.json and ndb_form_factors.json; for <j0> and
+#   <j2> of these ions the two agree. Both print only Ce2+: Ce's are below.
 _IONS = {
-    "Ce": {  # AUDIT P13: the form-factor coefficients are Ce2+, not Ce3+.
+    # Ce: <j0> and <j2> of Ce3+ from E. J. Lisher and J. B. Forsyth, Acta Cryst. A 27,
+    # 545 (1971), doi:10.1107/S0567739471001219, Tables 1 and 2 (AUDIT P13; the books
+    # above print only Ce2+). Their fit A exp(-a s^2) + B exp(-b s^2) + C (times s^2
+    # for <j2>) is ours with A, a, B, b theirs, C = c = 0 and our D their C.
+    "Ce": {
         "J": 2.5,
         "gJ": 0.8571428571428571,
         "alpha": -0.057142857143,
         "beta": 0.0063492063492,
         "gamma": 0.0,
-        "j0": (0.2953, 17.6846, 0.2923, 6.7329, 0.4313, 5.3827, -0.0194),
-        "j2": (0.9809, 18.063, 1.8413, 7.7688, 0.9905, 2.8452, 0.012),
+        "j0": (0.2291, 18.18, 0.7897, 5.807, 0.0, 0.0, -0.0191),
+        "j2": (2.1284, 8.9174, 1.1229, 2.8371, 0.0, 0.0, 0.01108),
     },
     "Pr": {
         "J": 4.0,
@@ -37,7 +57,7 @@ _IONS = {
     "Nd": {
         "J": 4.5,
         "gJ": 0.7272727272727273,
-        "alpha": 0.0064279155188,
+        "alpha": -0.0064279155188,  # -7/(3^2 11^2), Hutchings
         "beta": -0.00029110772912,
         "gamma": -3.7987959158e-05,
         "j0": (0.054, 25.0293, 0.3101, 12.102, 0.6575, 4.7223, -0.0216),
@@ -57,7 +77,7 @@ _IONS = {
         "gJ": 1.5,
         "alpha": -0.010101010101,
         "beta": 0.00012243648607,
-        "gamma": 1.1212132424e-06,
+        "gamma": -1.1212132424e-06,  # -1/(3^4 7 11^2 13), Hutchings
         "j0": (0.0177, 25.5095, 0.2921, 10.5769, 0.7133, 3.5122, -0.0231),
         "j2": (0.2892, 18.4973, 1.1678, 6.7972, 0.9437, 2.2573, 0.0232),
     },
@@ -75,7 +95,7 @@ _IONS = {
         "gJ": 1.25,
         "alpha": -0.0022222222222,
         "beta": -3.33000333e-05,
-        "gamma": -9.9515968263e-08,
+        "gamma": -1.2937075874e-06,  # -5/(3^3 7 11^2 13^2), Hutchings
         "j0": (0.0566, 18.3176, 0.3365, 7.688, 0.6317, 2.9427, -0.0248),
         "j2": (0.2188, 18.5157, 1.024, 6.707, 0.9251, 2.1614, 0.0268),
     },
@@ -84,7 +104,7 @@ _IONS = {
         "gJ": 1.2,
         "alpha": 0.0025396825397,
         "beta": 4.44000444e-05,
-        "gamma": 2.6909117818e-05,
+        "gamma": 2.0699321399e-06,  # 2^3/(3^3 7 11^2 13^2), Hutchings
         "j0": (0.0586, 17.9802, 0.354, 7.0964, 0.6126, 2.7482, -0.0251),
         "j2": (0.171, 18.5337, 0.9879, 6.6246, 0.9044, 2.1004, 0.0278),
     },
@@ -108,11 +128,12 @@ _IONS = {
     },
 }
 
-# The 32 crystallographic point groups as v1 lists them (31 rows; Ci is
-# missing, AUDIT_GPT H6): Hermann-Mauguin and Schoenflies symbols, a lattice
-# name and an id shared by the groups of one lattice name.
+# The 32 crystallographic point groups: v1's 31 rows and Ci (AUDIT H6), with
+# Hermann-Mauguin and Schoenflies symbols, a lattice name and an id shared by
+# the groups of one lattice name. A lattice name or id gives the first row.
 _POINT_GROUPS = (
     ("1", "C1", "triclinic", 0),
+    ("-1", "Ci", "triclinic", 0),
     ("2", "C2", "monoclinic", 1),
     ("m", "Cs", "monoclinic", 1),
     ("2/m", "C2h", "monoclinic", 1),
@@ -146,10 +167,17 @@ _POINT_GROUPS = (
 )
 
 # Allowed (non-zero) Stevens parameters (l, m) per Schoenflies symbol, z along
-# the main symmetry axis, from the McPhase manual,
-# https://www2.cpfs.mpg.de/~rotter/homepage_mcphase/manual/node133.html.
-# Relations between parameters (cubic B44 = 5 B40) are not included. C1 lists
-# every implemented operator. AUDIT_GPT H6: C2 should not allow m = ±3.
+# the main symmetry axis. Source: M. Rotter, McPhase manual, Table 7,
+# "Symmetry considerations for Crystal Field Parameters",
+# https://www2.cpfs.mpg.de/~rotter/homepage_mcphase/manual/node133.html (page
+# dated 2013-09-19), which cites E. Bauer and M. Rotter, "Magnetism of Complex
+# Metallic Alloys: Crystalline Electric Field effects", in Book Series on
+# Complex Metallic Alloys Vol. 2, ed. E. Belin-Ferré, World Scientific (2009) 1.
+# The table gives ranks 2, 4, 6 only; "+" in it is m >= 0 alone, "±" both
+# signs of m. Not covered by it, kept from v1: l = 0 and the odd ranks of C1.
+# Relations between parameters (cubic B44 = 5 B40) are not included.
+# AUDIT H6: C2, Cs and C2h without m = ±3, as the table's monoclinic row; J is
+# axial, so a mirror perpendicular to z acts on the operators as C2 about z.
 _ALLOWED = {
     "C1": (
         (0, 0),
@@ -202,6 +230,12 @@ _ALLOWED = {
         (6, -1),
         (6, 0),
     ),
+    # The table's ranks only: it puts Ci with C1 and says nothing of l = 0 or odd l.
+    "Ci": (
+        *((2, m) for m in (-2, -1, 0, 1, 2)),
+        *((4, m) for m in (-4, -3, -2, -1, 0, 1, 2, 3, 4)),
+        *((6, m) for m in (6, -6, 5, -5, 4, -4, 3, -3, 2, -2, 1, -1, 0)),
+    ),
     "C2": (
         (2, 0),
         (2, 2),
@@ -209,15 +243,11 @@ _ALLOWED = {
         (4, 0),
         (4, 2),
         (4, -2),
-        (4, 3),
-        (4, -3),
         (4, 4),
         (4, -4),
         (6, 0),
         (6, 2),
         (6, -2),
-        (6, 3),
-        (6, -3),
         (6, 4),
         (6, -4),
         (6, 6),
@@ -230,15 +260,11 @@ _ALLOWED = {
         (4, 0),
         (4, 2),
         (4, -2),
-        (4, 3),
-        (4, -3),
         (4, 4),
         (4, -4),
         (6, 0),
         (6, 2),
         (6, -2),
-        (6, 3),
-        (6, -3),
         (6, 4),
         (6, -4),
         (6, 6),
@@ -251,15 +277,11 @@ _ALLOWED = {
         (4, 0),
         (4, 2),
         (4, -2),
-        (4, 3),
-        (4, -3),
         (4, 4),
         (4, -4),
         (6, 0),
         (6, 2),
         (6, -2),
-        (6, 3),
-        (6, -3),
         (6, 4),
         (6, -4),
         (6, 6),

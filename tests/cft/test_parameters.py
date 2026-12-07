@@ -141,7 +141,7 @@ def test_bad_indices_and_values_raise(indices, values):
 
 
 @pytest.mark.parametrize(
-    ("units", "point_group"), [("eV", "C1"), ("cm-1", "C1"), ("meV", "Ci"), ("meV", "D5")]
+    ("units", "point_group"), [("eV", "C1"), ("cm-1", "C1"), ("meV", "Ih"), ("meV", "D5")]
 )
 def test_unknown_units_or_point_group_raise(units, point_group):
     with pytest.raises(ValueError):
@@ -166,29 +166,32 @@ def _every_point_group_name():
     names = set()
     for row in tables._POINT_GROUPS:
         names |= set(row)
-    return sorted(names, key=str)
+    return sorted(names - {"-1", "Ci"}, key=str)  # v1 doesn't know Ci (AUDIT H6)
 
 
 @pytest.mark.parametrize("name", _every_point_group_name())
 def test_allowed_and_point_group_equal_v1(name):
-    """For every name v1 knows: allowed() equals v1's allowed_Bpars as (l, m), and the stored point group v1's."""
+    """For every name v1 knows: allowed() equals v1's allowed_Bpars as (l, m), and the stored
+    point group v1's; for C2, Cs, C2h without v1's m = +-3 (AUDIT H6, on purpose)."""
     expected = [
         (int(b[1]), -int(b[3:]) if b[2] == "m" else int(b[2:]))
         for b in v1.CEFpars.allowed_Bpars(name)
     ]
+    if tables._point_group(name) in ("C2", "Cs", "C2h"):  # by any of their names
+        expected = [lm for lm in expected if abs(lm[1]) != 3]
     assert allowed(name) == expected
     p = cft.CrystalFieldParameters([(2, 0)], [1.0], point_group=name)
     assert p.point_group == v1.CEFpars({"B20": 1.0}, pointGroup=name).symmetry["Sch"]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUDIT_GPT H6: the table allows m = +-3 for C2, which a twofold axis along z "
-    "forbids (only even m), and has no Ci; the crystallography symmetry API replaces it",
-)
 def test_allowed_c2_even_m_and_ci_known():
-    assert all(m % 2 == 0 for _, m in allowed("C2"))
-    allowed("Ci")
+    """AUDIT H6, after McPhase's Table 7: C2, Cs, C2h only even m; Ci known, ranks 2, 4, 6."""
+    for group in ("C2", "Cs", "C2h"):
+        assert all(m % 2 == 0 for _, m in allowed(group))
+    assert allowed("-1") == allowed("Ci")
+    assert sorted(allowed("Ci")) == [(r, m) for r in (2, 4, 6) for m in range(-r, r + 1)]
+    p = cft.CrystalFieldParameters([(2, 0)], [1.0], point_group="-1")
+    assert p.point_group == "Ci"
 
 
 def test_allowed_rejects_unknown_point_group():
