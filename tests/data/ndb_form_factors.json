@@ -109,6 +109,26 @@
       "series": "actinides", "table": "Table 11", "ion": "Pu5", "coefficient": "a",
       "value": "16.3601", "alternative": "16.3801",
       "reason": "The 4x read is 16.3801. The 14x zoom reads 16.3?01; the ITC print reads 16.360."
+    },
+    {
+      "series": "transition_metals_3d", "table": "Table 5", "ion": "Fe", "coefficient": "B",
+      "value": "1.9565", "alternative": "1.9566",
+      "reason": "The last digit is 5 or 6 at page resolution; the zoom did not reach it. The ITC print reads 1.9566."
+    },
+    {
+      "series": "transition_metals_3d", "table": "Table 8", "ion": "Cr2", "coefficient": "B",
+      "value": "0.5593", "alternative": "0.5590",
+      "reason": "The last digit is 0 or 3 at 4x and 8x zoom. The ITC print reads 0.5590 (legible at 6x)."
+    },
+    {
+      "series": "transition_metals_3d", "table": "Table 8", "ion": "Cr3", "coefficient": "b",
+      "value": "5.8741", "alternative": "5.6741",
+      "reason": "The 4x read is 5.8741 and the 8x zoom reads 5.87. The ITC print reads 5.674 (legible at 6x on ITC page 458). The two sources disagree beyond the rounding; not resolved here, the page should be checked at print resolution."
+    },
+    {
+      "series": "rare_earths", "table": "Table 6", "ion": "Er2", "coefficient": "C",
+      "value": "0.8579", "alternative": "0.8679",
+      "reason": "The 4x read is 0.8579. A 16x zoom does not settle the third digit. v1 and the ITC print read 0.8679."
     }
   ],
   "series": {
@@ -174,7 +194,7 @@
         "columns": ["A", "a", "B", "b", "C", "c", "D"],
         "ions": {
           "Ce2": ["−0.6468", "10.5331", "0.4052", "5.6243", "0.3412", "1.5346", "0.0080"],
-          "Nd2 (row 1)": ["−0.5744", "10.9304", "0.4210", "5.1052", "0.3124", "1.4654", "0.0081"],
+          "Nd2 (row 1)": ["−0.5744", "10.9304", "0.4210", "6.1052", "0.3124", "1.4654", "0.0081"],
           "Nd2 (row 2)": ["−0.5416", "12.2043", "0.3571", "6.1695", "0.3154", "1.4847", "0.0098"],
           "Nd3": ["−0.4053", "14.0141", "0.0329", "7.0046", "0.3759", "1.7074", "0.0209"],
           "Sm2": ["−0.4150", "14.0570", "0.1368", "7.0317", "0.3272", "1.5825", "0.0192"],
