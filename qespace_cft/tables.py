@@ -124,11 +124,12 @@ _IONS = {
     },
 }
 
-# The 32 crystallographic point groups as v1 lists them (31 rows; Ci is
-# missing, AUDIT_GPT H6): Hermann-Mauguin and Schoenflies symbols, a lattice
-# name and an id shared by the groups of one lattice name.
+# The 32 crystallographic point groups: v1's 31 rows and Ci (AUDIT H6), with
+# Hermann-Mauguin and Schoenflies symbols, a lattice name and an id shared by
+# the groups of one lattice name. A lattice name or id gives the first row.
 _POINT_GROUPS = (
     ("1", "C1", "triclinic", 0),
+    ("-1", "Ci", "triclinic", 0),
     ("2", "C2", "monoclinic", 1),
     ("m", "Cs", "monoclinic", 1),
     ("2/m", "C2h", "monoclinic", 1),
@@ -162,10 +163,17 @@ _POINT_GROUPS = (
 )
 
 # Allowed (non-zero) Stevens parameters (l, m) per Schoenflies symbol, z along
-# the main symmetry axis, from the McPhase manual,
-# https://www2.cpfs.mpg.de/~rotter/homepage_mcphase/manual/node133.html.
-# Relations between parameters (cubic B44 = 5 B40) are not included. C1 lists
-# every implemented operator. AUDIT_GPT H6: C2 should not allow m = ±3.
+# the main symmetry axis. Source: M. Rotter, McPhase manual, Table 7,
+# "Symmetry considerations for Crystal Field Parameters",
+# https://www2.cpfs.mpg.de/~rotter/homepage_mcphase/manual/node133.html (page
+# dated 2013-09-19), which cites E. Bauer and M. Rotter, "Magnetism of Complex
+# Metallic Alloys: Crystalline Electric Field effects", in Book Series on
+# Complex Metallic Alloys Vol. 2, ed. E. Belin-Ferré, World Scientific (2009) 1.
+# The table gives ranks 2, 4, 6 only; "+" in it is m >= 0 alone, "±" both
+# signs of m. Not covered by it, kept from v1: l = 0 and the odd ranks of C1.
+# Relations between parameters (cubic B44 = 5 B40) are not included.
+# AUDIT H6: Cs and C2h still allow m = ±3, which the table's monoclinic row
+# (C2, Cs, C2h) doesn't; reported, not changed (tests/cft/test_tables.py).
 _ALLOWED = {
     "C1": (
         (0, 0),
@@ -218,6 +226,12 @@ _ALLOWED = {
         (6, -1),
         (6, 0),
     ),
+    # The table's ranks only: it puts Ci with C1 and says nothing of l = 0 or odd l.
+    "Ci": (
+        *((2, m) for m in (-2, -1, 0, 1, 2)),
+        *((4, m) for m in (-4, -3, -2, -1, 0, 1, 2, 3, 4)),
+        *((6, m) for m in (6, -6, 5, -5, 4, -4, 3, -3, 2, -2, 1, -1, 0)),
+    ),
     "C2": (
         (2, 0),
         (2, 2),
@@ -225,15 +239,11 @@ _ALLOWED = {
         (4, 0),
         (4, 2),
         (4, -2),
-        (4, 3),
-        (4, -3),
         (4, 4),
         (4, -4),
         (6, 0),
         (6, 2),
         (6, -2),
-        (6, 3),
-        (6, -3),
         (6, 4),
         (6, -4),
         (6, 6),
