@@ -14,6 +14,13 @@ transcription ``itc_form_factors.json`` for the cross-check. It prints:
    ``_IONS``, and the booklet's <j0> to <j6> against v1's file
    ``qespace_cef/atoms-form-factors.txt``, beyond the rounding of the printed value.
 
+5. for every <j4> and <j6> row of both books, the sum A + B + C + D (the s^2 coefficient
+   of the fit), printed for each table where it lies outside the table's median
+   plus or minus 5 times its median absolute deviation.
+
+Differences in part 2 are labelled "reference: booklet" for the ten sign disputes
+listed in ``ndb_form_factors.json`` (``reference_booklet``) and "reference: ITC" for the rest.
+
 Helpers are imported from ``check_itc_form_factors.py`` in the same folder.
 The comparison files are only read, never changed.
 """
@@ -22,6 +29,7 @@ from __future__ import annotations
 
 import json
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -134,6 +142,43 @@ def check_against_itc(booklet: dict, itc: dict) -> None:
     report(f"  compared {compared} ion rows; {differs} coefficients differ beyond the rounding")
 
 
+def s2_sum(table: dict, ion: str) -> float:
+    """A + B + C + D: the s^2 coefficient of the fit of a <j_l> row (l = 4 or 6)."""
+    values = coefficient_values(table, ion)
+    return sum(to_float(values[c]) for c in ("A", "B", "C", "D"))
+
+
+def check_s2(booklet: dict, itc: dict) -> None:
+    """Flag <j4> and <j6> rows whose s^2 sum is far from the rest of their table.
+
+    The range is the table's median plus or minus 5 times its median absolute deviation
+    (MAD), over all rows of the table, duplicated ions included.
+    """
+    report("\n== s2 sums A + B + C + D of the <j4> and <j6> rows: median +/- 5 MAD of each table")
+    disputes = {(c["series"], c["table"], c["ion"]) for c in booklet["reference_booklet"]}
+    for name, source in (("booklet", booklet), ("ITC", itc)):
+        for series, tables in source["series"].items():
+            for table_key in ("j4", "j6"):
+                table = tables.get(table_key)
+                if table is None:
+                    continue
+                sums = {ion: s2_sum(table, ion) for ion in table["ions"]}
+                median = statistics.median(sums.values())
+                mad = statistics.median(abs(v - median) for v in sums.values())
+                outside = [(ion, v) for ion, v in sums.items() if abs(v - median) > 5 * mad]
+                report(
+                    f"  {name} {series} {table_key}: {len(sums)} rows, median {median:+.4f}, "
+                    f"range +/-{5 * mad:.4f}, {len(outside)} outside"
+                )
+                for ion, value in outside:
+                    tag = (
+                        " (one of the ten sign disputes)"
+                        if (series, table_key, ion) in disputes
+                        else ""
+                    )
+                    report(f"    {ion}: sum {value:+.4f}, off by {value - median:+.4f}{tag}")
+
+
 def check_rare_earths(booklet: dict) -> None:
     ions = load_ions()
     v1 = load_v1()
@@ -204,6 +249,7 @@ def main() -> int:
     itc = json.loads((HERE / "itc_form_factors.json").read_text(encoding="utf-8"))
     check_sums_section(booklet)
     check_against_itc(booklet, itc)
+    check_s2(booklet, itc)
     check_rare_earths(booklet)
     return 0
 
