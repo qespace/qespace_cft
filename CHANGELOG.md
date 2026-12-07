@@ -21,8 +21,9 @@
   0.033 in absolute terms; Ce cross sections at |Q| > 0 change with it.
   It now agrees with Sunny's.
 - **Breaking** (`qespace_cft`): `allowed("C2")` no longer lists (4, ±3)
-  and (6, ±3); Ci (`"-1"`) is known, with the ranks 2, 4, 6 of C1. Cs and
-  C2h still list m = ±3 against the table (AUDIT H6, to decide).
+  and (6, ±3); Ci (`"-1"`) is known, with the ranks 2, 4, 6 of C1.
+- **Breaking** (`qespace_cft`): `allowed` for Cs and C2h no longer lists
+  (4, ±3) and (6, ±3) either, as Table 7's monoclinic row (AUDIT H6).
 
 - `qespace_cft` gets the neutron observables, each at the `Ion`'s field
   (drafts ADR-0011 and ADR-0012): `scattering_weights(ion, temperature)`,

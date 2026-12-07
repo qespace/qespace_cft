@@ -227,11 +227,6 @@ def allowed(point_group: str | int) -> list[tuple[int, int]]:
     ValueError
         If the point group is unknown.
 
-    Warnings
-    --------
-    Cs and C2h allow m = ±3, which the table's monoclinic row doesn't
-    (AUDIT H6); kept until the maintainer decides. C2 follows the table.
-
     Examples
     --------
     >>> from qespace_cft.parameters import allowed

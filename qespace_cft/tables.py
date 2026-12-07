@@ -175,8 +175,8 @@ _POINT_GROUPS = (
 # The table gives ranks 2, 4, 6 only; "+" in it is m >= 0 alone, "±" both
 # signs of m. Not covered by it, kept from v1: l = 0 and the odd ranks of C1.
 # Relations between parameters (cubic B44 = 5 B40) are not included.
-# AUDIT H6: Cs and C2h still allow m = ±3, which the table's monoclinic row
-# (C2, Cs, C2h) doesn't; reported, not changed (tests/cft/test_tables.py).
+# AUDIT H6: C2, Cs and C2h without m = ±3, as the table's monoclinic row; J is
+# axial, so a mirror perpendicular to z acts on the operators as C2 about z.
 _ALLOWED = {
     "C1": (
         (0, 0),
@@ -259,15 +259,11 @@ _ALLOWED = {
         (4, 0),
         (4, 2),
         (4, -2),
-        (4, 3),
-        (4, -3),
         (4, 4),
         (4, -4),
         (6, 0),
         (6, 2),
         (6, -2),
-        (6, 3),
-        (6, -3),
         (6, 4),
         (6, -4),
         (6, 6),
@@ -280,15 +276,11 @@ _ALLOWED = {
         (4, 0),
         (4, 2),
         (4, -2),
-        (4, 3),
-        (4, -3),
         (4, 4),
         (4, -4),
         (6, 0),
         (6, 2),
         (6, -2),
-        (6, 3),
-        (6, -3),
         (6, 4),
         (6, -4),
         (6, 6),

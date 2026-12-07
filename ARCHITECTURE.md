@@ -213,14 +213,14 @@ tests/cft/
                         a bad J or (l, m); StevensOperators one per J,
                         read-only, each stack built once, shared by Ions
   test_tables.py        every ion entry, point-group row and allowed list
-                        equal to v1's, except Ce's form factor (P13), C2
-                        and Ci (H6); the lookups by any name as v1's; each
-                        value against its source: J, gJ by Hund's rules and
-                        Landé, the Stevens factors against Hutchings (four
-                        strict xfails, P14), the form factors against
-                        tests/data/ and Lisher and Forsyth, the allowed
-                        (l, m) against McPhase's Table 7 (Cs, C2h strict
-                        xfails, H6)
+                        equal to v1's, except Ce's form factor (P13), four
+                        Stevens factors (P14), the monoclinic groups and Ci
+                        (H6); the lookups by any name as v1's; each value
+                        against its source: J, gJ by Hund's rules and
+                        Landé, the Stevens factors against Hutchings, the
+                        form factors against tests/data/ and Lisher and
+                        Forsyth, the allowed (l, m) against McPhase's
+                        Table 7
   test_ion_data.py      every ion and its form factor (|Q| = 0 ... 12 1/A)
                         equal to v1's bit for bit, Ce's against Lisher and
                         Forsyth with its change from v1; immutability;

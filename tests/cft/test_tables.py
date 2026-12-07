@@ -59,9 +59,10 @@ def test_unknown_ion_raises(name):
         tables._ion(name)
 
 
-# Differences from v1 on purpose (AUDIT H6): Ci is added, and C2 doesn't allow m = +-3.
+# Differences from v1 on purpose (AUDIT H6): Ci is added, and C2, Cs, C2h don't allow m = +-3.
 CI_ROW = ("-1", "Ci", "triclinic", 0)
-C2_DROPPED = [(4, 3), (4, -3), (6, 3), (6, -3)]
+MONOCLINIC = ("C2", "Cs", "C2h")
+M3_DROPPED = [(4, 3), (4, -3), (6, 3), (6, -3)]
 
 
 def test_point_group_rows_equal_v1_and_ci():
@@ -101,11 +102,11 @@ def test_unknown_point_group_raises(name):
 @pytest.mark.parametrize("sch", [row[1] for row in tables._POINT_GROUPS if row[1] != "Ci"])
 def test_allowed_parameters_equal_v1(sch):
     """The allowed (l, m) of every point group equal v1's allowed_Bpars, in v1's order;
-    for C2 without v1's m = +-3 (AUDIT H6, the one change on purpose)."""
+    for C2, Cs and C2h without v1's m = +-3 (AUDIT H6, the change on purpose)."""
     expected = [_lm(b) for b in CEFpars.allowed_Bpars(sch)]
-    if sch == "C2":
-        assert [lm for lm in expected if lm in C2_DROPPED] == C2_DROPPED
-        expected = [lm for lm in expected if lm not in C2_DROPPED]
+    if sch in MONOCLINIC:
+        assert [lm for lm in expected if lm in M3_DROPPED] == M3_DROPPED
+        expected = [lm for lm in expected if lm not in M3_DROPPED]
     assert list(tables._ALLOWED[sch]) == expected
 
 
@@ -127,11 +128,6 @@ MCPHASE_TABLE_7 = {
     ("T", "Th"): "40+ 44+ 60+ 62+ 64+ 66+",
     ("Td", "O", "Oh"): "40+ 44+ 60+ 64+",
 }
-# The rows of _ALLOWED that disagree with the table (AUDIT H6), kept for the maintainer.
-ALLOWED_DISAGREE = {
-    "Cs": "_ALLOWED has (4, +-3), (6, +-3); the monoclinic row (C2, Cs, C2h) has no m = +-3",
-    "C2h": "_ALLOWED has (4, +-3), (6, +-3); the monoclinic row (C2, Cs, C2h) has no m = +-3",
-}
 
 
 def _table_7(sch):
@@ -147,9 +143,7 @@ def _table_7(sch):
 
 def _table_7_cases():
     for sch in (row[1] for row in tables._POINT_GROUPS):
-        reason = ALLOWED_DISAGREE.get(sch)
-        marks = [pytest.mark.xfail(strict=True, reason=f"AUDIT H6, {reason}")] if reason else []
-        yield pytest.param(sch, marks=marks, id=sch)
+        yield pytest.param(sch, id=sch)
 
 
 def test_table_7_covers_every_point_group():
