@@ -44,6 +44,11 @@ HERE = Path(__file__).resolve().parent
 ROW = re.compile(r"^(.+?) \(row (\d+)\)$")
 
 
+def report(line: str = "") -> None:
+    """Print one line as ASCII: the typographic minus and plus-minus become '-' and '+/-'."""
+    print(line.replace("−", "-").replace("±", "+/-"))
+
+
 def base_key(key: str) -> str:
     """'Nd2 (row 2)' -> 'Nd2'; other keys are returned unchanged."""
     match = ROW.match(key)
@@ -77,30 +82,30 @@ def best_row(keys: list[str], values: dict, reference: dict) -> str:
 
 
 def check_sums_section(booklet: dict) -> None:
-    print("== <j0> sums: A + B + C + D against 1 ± %g" % SUM_TOLERANCE)
+    report("== <j0> sums: A + B + C + D against 1 ± %g" % SUM_TOLERANCE)
     count, outside = check_sums(booklet)
-    print(f"checked {count} <j0> entries, {len(outside)} outside")
+    report(f"checked {count} <j0> entries, {len(outside)} outside")
     for series, table, ion, total in outside:
-        print(f"  {series} table {table} {ion}: sum = {total:.4f}, off by {total - 1:+.4f}")
+        report(f"  {series} table {table} {ion}: sum = {total:.4f}, off by {total - 1:+.4f}")
 
 
 def check_against_itc(booklet: dict, itc: dict) -> None:
-    print("\n== booklet against ITC 4.4.5, every series and table both print")
+    report("\n== booklet against ITC 4.4.5, every series and table both print")
     compared = differs = 0
     for series, tables in booklet["series"].items():
         for table_key, btable in tables.items():
             itable = itc["series"].get(series, {}).get(table_key)
             label = f"{series} {table_key}"
             if itable is None:
-                print(f"  {label}: printed only in the booklet ({btable['table']})")
+                report(f"  {label}: printed only in the booklet ({btable['table']})")
                 continue
             bkeys = list(btable["ions"])
             ikeys = list(itable["ions"])
             bases = {base_key(k) for k in bkeys}
             for ion in sorted(bases - set(ikeys)):
-                print(f"  {label}: {ion} printed only in the booklet")
+                report(f"  {label}: {ion} printed only in the booklet")
             for ion in sorted(set(ikeys) - bases):
-                print(f"  {label}: {ion} printed only in ITC")
+                report(f"  {label}: {ion} printed only in ITC")
             for ion in ikeys:
                 candidates = [k for k in bkeys if base_key(k) == ion]
                 if not candidates:
@@ -116,11 +121,11 @@ def check_against_itc(booklet: dict, itc: dict) -> None:
                 )
                 for coeff, first, second in differing(values, reference):
                     differs += 1
-                    print(
+                    report(
                         f"  {label} {ion} {coeff}: booklet {first}  ITC {second}"
                         f"  (limit {rounding_limit(first, second):g}){note}  reference: ITC"
                     )
-    print(f"  compared {compared} ion rows; {differs} coefficients differ beyond the rounding")
+    report(f"  compared {compared} ion rows; {differs} coefficients differ beyond the rounding")
 
 
 def check_rare_earths(booklet: dict) -> None:
@@ -128,32 +133,32 @@ def check_rare_earths(booklet: dict) -> None:
     v1 = load_v1()
     rare = booklet["series"]["rare_earths"]
 
-    print("\n== booklet rare earths against qespace_cft._IONS (<j0>, <j2>)")
+    report("\n== booklet rare earths against qespace_cft._IONS (<j0>, <j2>)")
     compared = differs = 0
     for element in RARE_EARTHS:
         for table_key in ("j0", "j2"):
             table = rare.get(table_key)
             key, note = itc_rare_earth_key(table, element) if table else (None, "")
             if key is None:
-                print(f"  {element} {table_key}: not printed in the booklet")
+                report(f"  {element} {table_key}: not printed in the booklet")
                 continue
             if element not in ions or table_key not in ions[element]:
-                print(f"  {element} {table_key}: no entry in _IONS")
+                report(f"  {element} {table_key}: no entry in _IONS")
                 continue
             if note:
-                print(f"  {element} {table_key}: compared with booklet {key}{note}")
+                report(f"  {element} {table_key}: compared with booklet {key}{note}")
             row = ions[element][table_key]
             printed = coefficient_values(table, key)
             for coeff, value in zip(COEFFS, row):
                 compared += 1
                 if not within_rounding(printed[coeff], value):
                     differs += 1
-                    print(
+                    report(
                         f"  {element} {table_key} {coeff}: booklet {key} {printed[coeff]}  _IONS {value}"
                     )
-    print(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
+    report(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
 
-    print("\n== booklet rare earths against v1 (atoms-form-factors.txt), every charge state")
+    report("\n== booklet rare earths against v1 (atoms-form-factors.txt), every charge state")
     compared = differs = 0
     for table_key in ("j0", "j2", "j4", "j6"):
         table = rare.get(table_key)
@@ -165,7 +170,7 @@ def check_rare_earths(booklet: dict) -> None:
                 printed = coefficient_values(table, key)
                 entries = v1.get((table_key, base_key(key)), [])
                 if not entries:
-                    print(f"  {key} {table_key}: not in v1")
+                    report(f"  {key} {table_key}: not in v1")
                     continue
                 row = row_number(key)
                 if row is not None and row <= len(entries):
@@ -182,10 +187,10 @@ def check_rare_earths(booklet: dict) -> None:
                     compared += 1
                     if not within_rounding(printed[coeff], to_float(entry[coeff])):
                         differs += 1
-                        print(
+                        report(
                             f"  {key} {table_key} {coeff}: booklet {printed[coeff]}  v1 {entry[coeff]}{occurrence}"
                         )
-    print(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
+    report(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
 
 
 def main() -> int:

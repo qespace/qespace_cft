@@ -32,6 +32,11 @@ RARE_EARTHS = ["Ce", "Pr", "Nd", "Sm", "Tb", "Dy", "Ho", "Er", "Tm", "Yb"]
 COEFFS = ["A", "a", "B", "b", "C", "c", "D"]
 
 
+def report(line: str = "") -> None:
+    """Print one line as ASCII: the typographic minus and plus-minus become '-' and '+/-'."""
+    print(line.replace("−", "-").replace("±", "+/-"))
+
+
 def to_float(text: str) -> float:
     return float(text.replace("−", "-"))
 
@@ -130,18 +135,18 @@ def main() -> int:
     ions = load_ions()
     v1 = load_v1()
 
-    print("== <j0> sums: A + B + C + D against 1 ± %g" % SUM_TOLERANCE)
+    report("== <j0> sums: A + B + C + D against 1 ± %g" % SUM_TOLERANCE)
     count, outside = check_sums(data)
-    print(f"checked {count} <j0> entries, {len(outside)} outside")
+    report(f"checked {count} <j0> entries, {len(outside)} outside")
     for series, table, ion, total in outside:
-        print(f"  {series} table {table} {ion}: sum = {total:.4f}, off by {total - 1:+.4f}")
+        report(f"  {series} table {table} {ion}: sum = {total:.4f}, off by {total - 1:+.4f}")
 
     rare = data["series"].get("rare_earths", {})
-    print("\n== rare earths against qespace_cft._IONS (trivalent entries, j0 and j2)")
+    report("\n== rare earths against qespace_cft._IONS (trivalent entries, j0 and j2)")
     compared = differs = 0
     for element in RARE_EARTHS:
         if element == "Pr" and "Pr3" not in rare.get("j0", {}).get("ions", {}):
-            print("  Pr: not printed in the ITC rare-earth tables")
+            report("  Pr: not printed in the ITC rare-earth tables")
             continue
         for table_key in ("j0", "j2"):
             table = rare.get(table_key)
@@ -149,11 +154,11 @@ def main() -> int:
                 continue
             key, note = itc_rare_earth_key(table, element)
             if key is None:
-                print(f"  {element} {table_key}: not printed")
+                report(f"  {element} {table_key}: not printed")
                 continue
             if element in ions and table_key in ions[element]:
                 if note:
-                    print(f"  {element} {table_key}: compared with ITC {key}{note}")
+                    report(f"  {element} {table_key}: compared with ITC {key}{note}")
                 row = ions[element][table_key]
                 printed = coefficient_values(table, key)
                 for coeff, value in zip(COEFFS, row):
@@ -161,14 +166,14 @@ def main() -> int:
                     text = printed[coeff]
                     if not within_rounding(text, value):
                         differs += 1
-                        print(
+                        report(
                             f"  {element} {table_key} {coeff}: ITC {key} {text}  _IONS {value}{note}"
                         )
             else:
-                print(f"  {element} {table_key}: no entry in _IONS")
-    print(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
+                report(f"  {element} {table_key}: no entry in _IONS")
+    report(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
 
-    print("\n== rare earths against v1 (atoms-form-factors.txt), every charge state printed")
+    report("\n== rare earths against v1 (atoms-form-factors.txt), every charge state printed")
     compared = differs = 0
     for element in RARE_EARTHS:
         for table_key in ("j0", "j2", "j4", "j6"):
@@ -179,7 +184,7 @@ def main() -> int:
                 printed = coefficient_values(table, key)
                 v1_entries = v1.get((table_key, key), [])
                 if not v1_entries:
-                    print(f"  {key} {table_key}: not in v1")
+                    report(f"  {key} {table_key}: not in v1")
                     continue
                 index = min(
                     range(len(v1_entries)),
@@ -196,10 +201,10 @@ def main() -> int:
                     text = printed[coeff]
                     if not within_rounding(text, to_float(entry[coeff])):
                         differs += 1
-                        print(
+                        report(
                             f"  {key} {table_key} {coeff}: ITC {text}  v1 {entry[coeff]}{occurrence}"
                         )
-    print(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
+    report(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
     return 0
 
 
