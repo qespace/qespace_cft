@@ -2,8 +2,9 @@
 
 Ported from v1 (``qespace_cef.ion``, ``qespace_cef.data_containers``,
 ``CEFpars.allowed_Bpars``) with the same values, except Ce's form factor
-(AUDIT P13), C2 and Ci (AUDIT H6). Not API: the
-public classes read them (ADR-0013, ``tables``: private lookups).
+(AUDIT P13), four Stevens factors (AUDIT P14), the monoclinic groups and Ci
+(AUDIT H6). Not API: the public classes read them (ADR-0013, ``tables``:
+private lookups).
 
 The values of the ion table and of the point-group table are checked against
 their sources, cited below, by tests/cft/test_tables.py.
