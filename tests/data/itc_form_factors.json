@@ -1,15 +1,17 @@
 {
   "source": {
-    "book": "International Tables for Crystallography, Vol. C (volume title, edition and year are not printed on the pages supplied)",
+    "book": "International Tables for Crystallography (2006). Vol. C, Chapter 4.4, pp. 430–487",
+    "chapter": "4.4. Neutron techniques",
+    "chapter_authors": "By I. S. Anderson, P. J. Brown, J. M. Carpenter, G. Lander, R. Pynn, J. M. Rowe, O. Schärpf, V. F. Sears and B. T. M. Willis",
     "section": "4.4.5. Magnetic form factors (By P. J. Brown)",
     "running_heads": ["4. PRODUCTION AND PROPERTIES OF RADIATIONS", "4.4. NEUTRON TECHNIQUES"],
     "authors": "By P. J. Brown",
     "edition": null,
-    "year": null,
+    "year": 2006,
     "doi": null,
     "printed_pages": "454-460",
     "tables": "4.4.5.1-4.4.5.14",
-    "read_from": "ITC-Vol.C.-Sec4.4-NeutronTechniques-MagneticFormFactors-msprint.pdf, pages 454-460 (PNG export of each page)"
+    "read_from": "ITC-Vol.C.-Sec4.4-NeutronTechniques-MagneticFormFactors-msprint.pdf, pages 454-460 (PNG export of each page); citation from the chapter title page"
   },
   "forms": {
     "j0": "⟨j0⟩(s) = A exp(−a s²) + B exp(−b s²) + C exp(−c s²) + D   (eq. 4.4.5.2)",
