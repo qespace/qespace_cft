@@ -219,10 +219,10 @@ The maintainer may work with two kinds of session. A session that is neither
    convention.
 2. An **implementer** carries out `PLAN.md`, section *Now*, and nothing else.
    It starts only on the maintainer's word, with that plan committed on
-   `main`, and works in its own git worktree on its own branch; a branch name
-   the tooling gives (e.g. `claude/<slug>-<suffix>`) stands in for the
-   `<type>/<topic>` of 1.3.2. The plan is the maintainer's OK to the branch
-   (1.3.1).
+   `main`, and works in its own git worktree, cut from `main`, on the branch
+   the plan names (`<type>/<topic>`, 1.3.2); a branch the tooling gives
+   (e.g. `claude/<slug>-<suffix>`) is renamed to it before the first commit.
+   The plan is the maintainer's OK to the branch (1.3.1).
 3. The implementer touches only the files the plan lists and decides no
    `OPEN:` item and no convention. If something outside the plan seems
    needed, it stops and reports. It reports as in 1.3.5 and stops.

@@ -40,7 +40,9 @@ and one sentence on what it will do. Then call `start_session` with:
 - `initiation`: `"user_asked"`; `context`: `"fresh"` (a `"fork"` only when the
   maintainer asks for it, or the step depends on discussion not written into
   PLAN.md or `decisions/`: say so);
-- `use_worktree`: `true`; `branch_name`: the slug of the branch in PLAN.md;
+- `use_worktree`: `true`; `source_branch`: `"main"` (the local `main`, which
+  holds the plan even when it isn't pushed); `branch_name`: the slug of the
+  branch in PLAN.md;
 - `name`: a short handle; `title`: "Implement <branch> (<findings, CONVs>)";
 - `wake_when_done`: `true`;
 - `prompt`: the brief below, with the placeholders filled in;
@@ -53,9 +55,11 @@ The brief:
 > (read it first, section 10 in particular, then the decisions in
 > `decisions/` that PLAN.md cites, then `ARCHITECTURE.md` and `DEV.md`).
 >
-> You are the implementer, in your own git worktree of `qespace_cft`, on your
-> own branch (its name, given by the app, stands in for `<branch>`; don't
-> rename it). The maintainer has approved this plan: commit on your branch
+> You are the implementer, in your own git worktree of `qespace_cft`. Before
+> your first commit, check that your `PLAN.md` has the section "Now:
+> `<branch>`" (else stop: the worktree isn't cut from `main`), and rename the
+> branch the app gave you to the plan's: `git branch -m <branch>` (CLAUDE.md
+> 10.2). The maintainer has approved this plan: commit on your branch
 > without asking (CLAUDE.md 1.3). Never commit on `main`, never merge, never
 > push, never rewrite history.
 >
