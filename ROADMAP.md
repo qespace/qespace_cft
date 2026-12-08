@@ -147,6 +147,15 @@ Done: PyCrystalField (levels, thermodynamics, M, χ, powder spectra) and Sunny
 - The published compounds of `examples/` against PyCrystalField and Sunny,
   not only against the papers.
 
+## Documentation online
+
+The Sphinx pages on GitHub Pages, `https://qespace.github.io/qespace_cft/`
+(the repository is public, Q185): a GitHub Actions workflow builds `docs/`
+with `-W` and publishes it; the maintainer switches Pages to "GitHub
+Actions" once. Not the wiki: it doesn't run Sphinx, so the API pages
+from the docstrings would be lost. Open: the docs of `main` or of the
+latest tag (Q186).
+
 ## How the work is done
 
 Set aside on 2026-11-30 until after 2.0 (Q132), open now: ways to keep helper
