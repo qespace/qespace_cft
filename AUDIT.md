@@ -45,7 +45,7 @@ decision comes.
 | A6 | later | suggestion | `StevensOperators` builds its 49 operators from hand-written formulas | Generate them from one closed formula later; keep the table as a test fixture |
 | A7 | later | suggestion | `point_group` is stored, not used: `CrystalFieldParameters` accepts any (l, m), allowed or not; `allowed` has no relations between parameters | Decide what point-group support is (ROADMAP.md) |
 | T3 | soon | suggestion | `tests/cft/test_pycrystalfield_references.py` imports the private `_levels` (CLAUDE.md 6.2 prefers the public entry point, `get_degeneracies`); the crosscheck run prints 1142 of our own odd-rank warnings, from the parameter sets that include odd ranks on purpose | Use the public name; mark the warnings as expected in those tests |
-| A19 | soon | rule | `IonData.name` is public in the code but not in ADR-0013's register (a public name enters the register by an ADR; `NAMING.md`, Open) | Add it with the next ADR that changes the register, or make it private |
+| A19 | soon | rule | `IonData.name` is public in the code but not in ADR-0013's register (a public name enters the register by an ADR) | Add it with the next ADR that changes the register, or make it private |
 | T4 | soon | suggestion | `tests/data/check_itc_form_factors.py` and `check_ndb_form_factors.py` compare Ce with the tables' Ce²⁺ rows, while `_IONS` holds Ce³⁺ from Lisher and Forsyth since `5a83b55`: all 14 differences each script reports are Ce's, so a real one elsewhere would be hard to see | Compare Ce with Lisher and Forsyth, as `tests/cft/test_tables.py` does, or report it as skipped |
 
 ## 2. Open decisions

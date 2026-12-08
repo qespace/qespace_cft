@@ -74,4 +74,5 @@ names them.
 A new public name follows the rules, enters this register by a new ADR, and
 a review checks it. Signatures and argument orders are in the docstrings
 and `ARCHITECTURE.md`, and change without a new ADR as long as the names
-do not. `NAMING.md` keeps the map from the v1 names.
+do not. The migration guide, `docs/source/migration.rst`, keeps the map
+from the v1 names.

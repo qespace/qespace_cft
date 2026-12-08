@@ -4,7 +4,8 @@ Ideas for features, written for people. Nothing here is decided or planned:
 an idea becomes work when it moves into [`PLAN.md`](PLAN.md), and a rule only
 when it becomes an ADR or a CONV in [`decisions/`](decisions/). Known
 problems and open decisions are in [`AUDIT.md`](AUDIT.md); what v2 holds
-today is in [`README.md`](README.md), the map from v1 [`NAMING.md`](NAMING.md).
+today is in [`README.md`](README.md), the map from v1 in the migration guide,
+[`docs/source/migration.rst`](docs/source/migration.rst).
 
 ## Symbolic calculations
 
