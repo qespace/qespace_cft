@@ -243,6 +243,16 @@
   for later. `get_degeneracies`, `magnetization` and `CEFpars.Bpars` give
   Python floats and ints instead of NumPy scalars.
 
+## 1.3.1
+
+Released from the tag `v1.3.1`, cut from `v1.3.0`; it is not in `main`'s
+history, and "Unreleased" above builds on 1.3.0, not on 1.3.1. 1.3.1 is
+1.3.0 with only two additions: `BUGS.md`, the known bugs of 1.3.x
+(https://github.com/qespace/qespace_cef/blob/v1.3.1/BUGS.md), and a
+`FutureWarning` on `import qespace_cef` pointing to it and to
+`qespace_cft` 2.0. The release's own entry is in the tag's `CHANGELOG.md`
+(https://github.com/qespace/qespace_cef/blob/v1.3.1/CHANGELOG.md).
+
 ## 1.3.0
 
 - Rename the package from `crysfipy` to `qespace_cef`, part of the qespace
