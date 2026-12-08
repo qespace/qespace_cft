@@ -1,4 +1,4 @@
-# Developing qespace_cef
+# Developing qespace_cft
 
 Commands for working on the package. The rules for agents are in
 [`CLAUDE.md`](CLAUDE.md) and the decisions in [`decisions/`](decisions/)

@@ -2,18 +2,18 @@
 
 `qespace_cef` continues `crysfipy`; its history and version numbers carry on.
 
-## Unreleased
+## 2.0.0
 
 - **Breaking**: the package is `qespace_cft`, version 2, used as
   `import qespace_cft as cft`; v1 scripts fail at the first call. The
   migration guide, `docs/source/migration.rst`, maps v1's names and says
   what a v1 script meets first. The README, the Sphinx pages and the
-  docstrings describe `qespace_cft`; the version changes at the release.
+  docstrings describe `qespace_cft`.
 - **Breaking**: v1, the package `qespace_cef`, is removed with its tests,
   its documentation pages and its experimental `sympy` scripts
   (`qespace_cef/symbolic/`, and with them the dependency group `symbolic`);
   `import qespace_cef` fails. Both live on as 1.3.1, at the tag `v1.3.1`.
-  The distribution keeps the name `qespace_cef` until the release.
+  The distribution is renamed `qespace_cft`; `qespace_cef` stays at 1.3.1.
 - `qespace_cft`'s tables cite their sources and are tested against them
   (AUDIT P13, P14, H6). J and gJ: Hund's rules and the Landé formula. The
   Stevens factors: Hutchings, Solid State Physics 16, 227 (1964), Table VI.
@@ -99,6 +99,21 @@
   `get_degeneracies()`, `summary()`. Its Zeeman term is `+gJ μB J·B` and
   the moment `−gJ μB J` (CONV-0006), the opposite of v1 (AUDIT P21): v2 in
   a field B equals v1 at −B, and v1 keeps its sign until 2.0.
+- Decisions are recorded in `decisions/`: design choices as ADRs, physics
+  conventions as CONVs. The CEF parameters and the Stevens operators follow
+  McPhase (CONV-0001), checked by tests against its table, signs included.
+  No change to the code or its results.
+- The numpy floor is 1.26 (it was 2.4.4); numpy 1 and 2 are tested on
+  Python 3.12–3.14 with `nox`. `DEV.md` lists the commands.
+- **Breaking:** the only runtime dependency is `numpy`. `scipy` and
+  `matplotlib` are dropped; `sympy` moves to the dependency group
+  `symbolic`, for the experimental scripts.
+
+### v1 on `main` after 1.3.0, never released
+
+These changes to `qespace_cef` were made on `main` after 1.3.0. v1 was
+removed before 2.0.0, so no release has them; 1.3.1 doesn't either.
+
 - **Breaking:** `susceptibility(method='perturbation')` of an ion solved in
   a field gives the zero-field susceptibility (CONV-0013): free Ce³⁺ solved
   at 10 T gave χ_zz = 1.485 instead of the Curie value 0.720 μB/T at 2 K
@@ -228,15 +243,6 @@
   Vleck term over every pair of levels in both orders (CONV-0009); it
   was half as large (AUDIT P1). Ce³⁺ with `B20=0.5, B40=0.01, B44=0.1`
   along z: +3 %, +11 %, +18 % at 5, 20, 100 K.
-- Decisions are recorded in `decisions/`: design choices as ADRs, physics
-  conventions as CONVs. The CEF parameters and the Stevens operators follow
-  McPhase (CONV-0001), checked by tests against its table, signs included.
-  No change to the code or its results.
-- The numpy floor is 1.26 (it was 2.4.4); numpy 1 and 2 are tested on
-  Python 3.12–3.14 with `nox`. `DEV.md` lists the commands.
-- **Breaking:** the only runtime dependency is `numpy`. `scipy` and
-  `matplotlib` are dropped; `sympy` moves to the dependency group
-  `symbolic`, for the experimental scripts.
 - **Breaking:** `CEFion.diagonalize` uses `numpy.linalg.eigh` instead of
   `scipy.linalg.schur`. Energies and basis-independent results are
   unchanged; inside degenerate levels the eigenvectors, and what depends on
@@ -256,7 +262,7 @@
 ## 1.3.1
 
 Released from the tag `v1.3.1`, cut from `v1.3.0`; it is not in `main`'s
-history, and "Unreleased" above builds on 1.3.0, not on 1.3.1. 1.3.1 is
+history, and 2.0.0 above builds on 1.3.0, not on 1.3.1. 1.3.1 is
 1.3.0 with only two additions: `BUGS.md`, the known bugs of 1.3.x
 (https://github.com/qespace/qespace_cef/blob/v1.3.1/BUGS.md), and a
 `FutureWarning` on `import qespace_cef` pointing to it and to

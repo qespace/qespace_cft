@@ -13,18 +13,17 @@ DOI: [10.1093/oso/9780198862314.001.0001](https://doi.org/10.1093/oso/9780198862
 
 ## Installation
 
-Until the release of 2.0 the distribution is still named `qespace_cef` and
-installed from this repository. With [`uv`](https://docs.astral.sh/uv/),
+Installed from this repository. With [`uv`](https://docs.astral.sh/uv/),
 from GitHub:
 
 ```bash
-uv add git+https://github.com/qespace/qespace_cef@main
+uv add git+https://github.com/qespace/qespace_cft@main
 ```
 
 or from a local checkout, editable:
 
 ```bash
-uv add --editable path/to/qespace_cef
+uv add --editable path/to/qespace_cft
 ```
 
 Requires Python ≥ 3.12 and `numpy` ≥ 1.26; numpy 1 and 2 are both tested.
@@ -88,10 +87,9 @@ ADRs in [`decisions/adr/`](decisions/adr/). In force:
 - CONV-0006: the Zeeman term `+gJ μB J·B` and the moment `−gJ⟨J⟩`;
 - CONV-0007: the neutron scattering function and cross section;
 - CONV-0011: the canonical basis inside a degenerate level;
-- CONV-0013: the single-ion susceptibility at zero field;
 - CONV-0014: energies, excitation energies and spectral weights;
 - CONV-0015: degenerate levels;
-- the susceptibility in a field follows the draft CONV-0016.
+- CONV-0016: the single-ion susceptibility, at zero field and in a field.
 
 ## Documentation
 

@@ -24,9 +24,8 @@ autodoc_mock_imports = ["numpy"]
 
 project = "qespace_cft"
 
-# The full version, read from the installed distribution (set in pyproject.toml),
-# still named qespace_cef until the release of 2.0.
-release = _version("qespace_cef")
+# The full version, read from the installed distribution (set in pyproject.toml).
+release = _version("qespace_cft")
 
 
 # -- General configuration ---------------------------------------------------

@@ -40,6 +40,6 @@ __all__ = [
     "cross_section_powder",
 ]
 
-# The version is set in pyproject.toml only; the distribution is still qespace_cef.
-__version__ = _version("qespace_cef")
+# The version is set in pyproject.toml only.
+__version__ = _version("qespace_cft")
 del _version

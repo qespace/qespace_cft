@@ -34,17 +34,17 @@ section 3, relative to the scale of the quantity:
 | ln Z | 4.9e-14 | 1e-12 |
 | heat capacity | 4.6e-14 | 1e-12 |
 | magnetisation | 3.0e-13 | 1e-12 |
-| χ along the field: PyCrystalField's five-point dM/dB against the formula of the draft CONV-0016 | 1.3e-9 | 1e-8 |
+| χ along the field: PyCrystalField's five-point dM/dB against the formula of CONV-0016 | 1.3e-9 | 1e-8 |
 | powder χ in 1 T, the same | 4.3e-11 | 1e-8 |
-| perturbative powder χ at B = 0 (CONV-0013), non-Kramers ions, even ranks | 2.2e-14 | 1e-12 |
+| perturbative powder χ at B = 0 (CONV-0016), non-Kramers ions, even ranks | 2.2e-14 | 1e-12 |
 | transition intensities, summed over each pair of levels (real Hamiltonians) | 1.0e-13 | 1e-12 |
 | powder spectrum as δ-peaks: k_f/k_i and the 2/3 of the powder | below 1e-12 | 1e-12 |
 | form factor F², nine ions, \|Q\| = 0 to 12 Å⁻¹ | 1.3e-15 | 1e-14 |
 
 χ is the only quantity at 1e-9: PyCrystalField differentiates numerically
 (step 1e-3 T), so the deviation is the error of its difference. Its
-agreement in a field checks the term −⟨J_α⟩⟨J_β⟩/k_BT of the draft
-CONV-0016 independently of the formula.
+agreement in a field checks the term −⟨J_α⟩⟨J_β⟩/k_BT of CONV-0016
+independently of the formula.
 
 ## 3. Convention differences
 
@@ -85,9 +85,9 @@ None of these is an error of either code; each is a choice, mapped in
    J/(K mol) written in it; ours is in k_B per ion.
 10. **Eigensolver.** See bug 1: the tests use PyCrystalField's
     `diagonalize(old=True)`.
-11. **Perturbative susceptibility.** `susceptibilityPert` is CONV-0013's
-    formula, the powder average at zero field, without the term in ⟨J⟩ of
-    the draft CONV-0016. With parameters of odd rank ⟨J⟩ ≠ 0 at B = 0, and
+11. **Perturbative susceptibility.** `susceptibilityPert` is the formula
+    of the superseded CONV-0013, the powder average at zero field, without
+    the term in ⟨J⟩ of CONV-0016. With parameters of odd rank ⟨J⟩ ≠ 0 at B = 0, and
     it differs from ours by gJ² μB |⟨J⟩|²/(3 k_BT), to 1e-10; with even ranks
     they agree. (Its failure for degenerate levels is bug 3.)
 12. **Ce³⁺ form factor.** See bug 4.
@@ -168,7 +168,7 @@ field, the quotient is 0/0:
   cancellation of p_j − p_i (Ce³⁺, Sm³⁺, Dy³⁺; up to 11 % for Sm³⁺ at 300 K).
 
 The limit of the quotient as the gap closes is p_i/k_BT, the Curie term of
-the pair, which CONV-0013 takes for E_m = E_n.
+the pair, which CONV-0016 takes for E_m = E_n.
 
 Affected: every Kramers ion at zero field, and any accidental degeneracy.
 
@@ -224,9 +224,9 @@ Test: `test_pcf_neutron.py::test_debye_waller_factor_of_the_2d_spectrum_has_the_
 
 - No bug of `qespace_cft` was found: every difference is a convention
   (section 3) or a bug of PyCrystalField (section 4).
-- The draft CONV-0016 has an independent numerical check in a field, its
-  term in ⟨J⟩ included; with parameters of odd rank the term stays at B = 0,
-  as the draft now says.
+- CONV-0016 has an independent numerical check in a field, its term in
+  ⟨J⟩ included; with parameters of odd rank the term stays at B = 0, as
+  CONV-0016 says.
 - `cross_section_crystal` still has no independent check (AUDIT T2, P23).
 - Where PyCrystalField is wrong (complex eigenvectors, Kramers ions in
   `susceptibilityPert`, Ce³⁺), the comparison is restricted, and each

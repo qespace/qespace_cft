@@ -10,8 +10,8 @@ PACKAGE = pathlib.Path(cft.__file__).parent
 
 
 def test_version_is_that_of_the_distribution():
-    """qespace_cft's version is that of the distribution, qespace_cef, as v1's was."""
-    assert cft.__version__ == importlib.metadata.version("qespace_cef")
+    """qespace_cft's version is that of its distribution, qespace_cft."""
+    assert cft.__version__ == importlib.metadata.version("qespace_cft")
 
 
 def test_public_names_are_listed():
