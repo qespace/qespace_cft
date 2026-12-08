@@ -39,8 +39,9 @@ from the code under test.
 
 ## Documentation
 
-`docs/` is a Sphinx project, `index.rst` without pages until v2's are
-written (`PLAN.md`), built with `uv run python docs/build.py` into
+`docs/` is a Sphinx project: `index.rst`, one page per part of the public
+API in `source/` (autodoc, the docstrings not copied) and the migration
+guide from v1, `source/migration.rst`, built with `uv run python docs/build.py` into
 `docs/_build/html`. The docstrings are in NumPy style (napoleon), with units
 and array shapes. Their examples are doctests, run with
 `uv run pytest --doctest-modules qespace_cft`
