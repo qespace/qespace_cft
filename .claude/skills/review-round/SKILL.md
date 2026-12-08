@@ -42,7 +42,7 @@ repository untouched:
 Then, in that folder, one after another:
 
 1. `uv run --no-project --isolated --with-editable . --with pytest pytest -q -p no:cacheprovider`
-2. the doctests: the same with `--doctest-modules qespace_cef --ignore=qespace_cef/symbolic`
+2. the doctests: the same with `--doctest-modules qespace_cft`
 3. `uv run --no-project --isolated --with ruff ruff check . --exclude examples`
    and `ruff format --check . --exclude examples`
 4. the step-specific checks of PLAN.md against your own data, e.g. the
