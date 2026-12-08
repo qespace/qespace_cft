@@ -6,7 +6,7 @@ The step being worked on now, in the form of CLAUDE.md 2.3. It borrows from
 tracking, not a rule (ADR-0004). Ideas for later are in
 [`ROADMAP.md`](ROADMAP.md).
 
-## Now: `refactor/remove-qespace-cef` (2.0, step 4 of 7; Q151, A5, A9, D7)
+## Now: `refactor/remove-v1` (2.0, step 4 of 7; Q168, Q169, A5, A9, D7)
 
 **Goal.** v1 leaves `main`: the package `qespace_cef/`, its tests, its
 documentation pages and the configuration that names it. Nothing of
@@ -15,19 +15,18 @@ documentation pages and the configuration that names it. Nothing of
 The distribution keeps the name `qespace_cef` until the release (step 7),
 so `importlib.metadata.version("qespace_cef")` stays as it is.
 
+The maintainer's sympy trials in `qespace_cef/symbolic/` go with v1
+(Q168, superseding Q151): they are not a candidate for a subpackage; they
+stay in the history at `v1.3.1`, and the maintainer keeps a copy outside
+the repository. A symbolic subpackage is an idea in `ROADMAP.md`. This
+branch replaces `refactor/remove-qespace-cef` (not merged), which moved
+them into `qespace_cft`; that branch is deleted on the maintainer's OK.
+
 **Steps.** One commit each:
 
-1. `refactor: move the symbolic scripts to qespace_cft/symbolic` (Q151,
-   A5). `git mv qespace_cef/symbolic qespace_cft/symbolic`, with its own
-   `cefmatrices.py`; the scripts are not changed. No `__init__.py`: nothing
-   of `qespace_cft` imports it and `import qespace_cft` loads neither it
-   nor sympy (CLAUDE.md 5.1; a test checks both). Its `README.md` says
-   so, and that it is experimental. In `pyproject.toml` the comment of the
-   group `symbolic` and ruff's `extend-exclude`; in `noxfile.py` the
-   doctests' `--ignore`.
-2. `refactor!: remove qespace_cef`. Deleted:
+1. `refactor!: remove qespace_cef`. Deleted:
    - `qespace_cef/` (with `atoms-form-factors.txt` and
-     `thermodynamics-magnetism.png`, A9);
+     `thermodynamics-magnetism.png`, A9, and `symbolic/`, A5, Q168);
    - v1's tests: `tests/test_cefion.py`, `test_cefmatrices.py`,
      `test_cefpars.py`, `test_constants.py`, `test_ion.py`,
      `test_observables.py`, `test_performance.py`;
@@ -41,8 +40,11 @@ so `importlib.metadata.version("qespace_cef")` stays as it is.
      `docs/index.rst` (Q166); the v2 pages come with step 5.
 
    Changed: `pyproject.toml` (`module-name = ["qespace_cft"]`, the
-   per-file ignore of `qespace_cef/__init__.py`; the perf marker if
-   nothing else uses it), `noxfile.py` (doctests of `qespace_cft` only),
+   per-file ignore of `qespace_cef/__init__.py`, ruff's exclusion of
+   `qespace_cef/symbolic`, the dependency group `symbolic` (Q169); the
+   perf marker if nothing else uses it), `uv.lock` (`uv lock` after the
+   group goes), `noxfile.py` (doctests of `qespace_cft` only, no
+   `--ignore`),
    `tests/data/check_itc_form_factors.py` and `check_ndb_form_factors.py`
    without their comparison with v1's file (Q165; its result, one
    difference, Er²⁺ ⟨j₂⟩ C, stays in their docstrings), the docstrings of
@@ -50,34 +52,31 @@ so `importlib.metadata.version("qespace_cef")` stays as it is.
    v1 as present, and the sentence on `tests/reference/` in
    `tests/crosscheck/pycrystalfield/AUDIT_PCF.md`. `BREAKING CHANGE:`
    `import qespace_cef` fails; v1 is 1.3.1, at the tag.
-3. `docs: v2 only in ARCHITECTURE.md, DEV.md and CHANGELOG.md`. The v1
+2. `docs: v2 only in ARCHITECTURE.md, DEV.md and CHANGELOG.md`. The v1
    parts of `ARCHITECTURE.md` (module map, test tree, Operators) and
    `DEV.md` go; an "Unreleased" entry in `CHANGELOG.md` says that
-   `qespace_cef` is removed, where v1 lives (`v1.3.1`), and where the
-   symbolic scripts went. `README.md` waits for step 5 (D1).
+   `qespace_cef` is removed, with its symbolic scripts, and that both
+   live on at `v1.3.1`. `README.md` waits for step 5 (D1).
 
-**Files.** `qespace_cef/` (deleted), `qespace_cft/symbolic/` (moved in),
+**Files.** `qespace_cef/` (deleted),
 `qespace_cft/__init__.py` (docstring), `tests/test_*.py` of v1 and
 `tests/write_v1_references.py` (deleted), `tests/reference/old_stevens.py`
 and `pycrystalfield.py` (deleted), `tests/cft/_v1_frozen.py` (docstring),
-`tests/cft/test_init.py` (the test of step 1),
 `tests/data/check_itc_form_factors.py`, `check_ndb_form_factors.py`,
 `tests/crosscheck/pycrystalfield/AUDIT_PCF.md`, `docs/index.rst`,
-`docs/source/` (deleted), `pyproject.toml`, `noxfile.py`, `uv.lock` (only
-if `uv lock` changes it), `ARCHITECTURE.md`, `DEV.md`, `CHANGELOG.md`. Not
+`docs/source/` (deleted), `pyproject.toml`, `uv.lock`, `noxfile.py`,
+`ARCHITECTURE.md`, `DEV.md`, `CHANGELOG.md`. Not
 `tests/data/*.json`, `examples/` (step 6), `README.md` (step 5).
 
 **Risks.** A v2 file that still reads a v1 file shows only when v1 is
-gone: run the suite, the doctests and both check scripts after step 2.
-`uv_build` packs `qespace_cft/symbolic/` into the wheel with the rest;
-that is intended (Q167).
+gone: run the suite, the doctests and both check scripts after step 1.
 
 **The report** compares the node IDs of `tests/cft` and
 `tests/crosscheck` before and after: the same set, the same outcome.
 
 **Tests.** On `main` at `2933cdb`: 1909 passed, 19 xfailed, of which v1's
 tests are 611 passed and 19 xfailed, `tests/cft` 1298 passed. After step
-2: 1298 passed, 0 xfailed, and 14 doctests (v1's 7 go); the crosscheck
+1: 1298 passed, 0 xfailed, and 14 doctests (v1's 7 go); the crosscheck
 session unchanged (208 passed); ruff on the whole repository except
 `examples/`; `nox`.
 

@@ -24,12 +24,12 @@ only (AUDIT D1), and `CHANGELOG.md` says that `qespace_cef` is removed at
 
 ## Symbolic calculations
 
-The maintainer's experiments in `qespace_cef/symbolic/` diagonalise the
-Hamiltonian with sympy; untested, not part of the API, `sympy` in the
-dependency group `symbolic`. Decided (Q151): they move into a subpackage
-`qespace_cft.symbolic` at 2.0, uncoupled from the rest of the package
-(nothing imports it, `import qespace_cft` doesn't load it or sympy), and
-stay experimental there. As an API of its own later:
+The maintainer's trials of diagonalising the Hamiltonian with sympy leave
+the repository with v1 (Q168, superseding Q151): they live on in the
+history at `v1.3.1` (`qespace_cef/symbolic/`). A subpackage
+`qespace_cft.symbolic`, built on `qespace_cft`'s operators with tests of
+its own and sympy as an optional extra, is an idea, to be researched with
+Q163:
 
 - The Hamiltonian in terms of the parameters B_lm, in the conventions of
   CONV-0001 and CONV-0005; its agreement with `qespace_cft` shown by tests,
