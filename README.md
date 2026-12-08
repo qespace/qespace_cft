@@ -7,14 +7,26 @@ magnetisation, susceptibility, neutron cross sections). Used as
 `import qespace_cft as cft`. Version 2 of `qespace_cef`; v1 scripts move with
 the [migration guide](docs/source/migration.rst).
 
-The theory follows A. T. Boothroyd, *Principles of Neutron Scattering from
-Condensed Matter* (Oxford University Press, 2020),
+The theory follows J. Jensen and A. R. Mackintosh, *Rare Earth Magnetism:
+Structures and Excitations* (Clarendon Press, Oxford, 1991), chapters 2
+and 4, against which the conventions are checked
+([`decisions/conventions/REFERENCES.md`](decisions/conventions/REFERENCES.md));
+the author offers the chapters free, e.g.
+[chapter 4](https://www.fys.ku.dk/~jjensen/Book/echap4.pdf). Further
+reading: A. T. Boothroyd, *Principles of Neutron Scattering from Condensed
+Matter* (Oxford University Press, 2020),
 DOI: [10.1093/oso/9780198862314.001.0001](https://doi.org/10.1093/oso/9780198862314.001.0001).
 
 ## Installation
 
 Installed from this repository. With [`uv`](https://docs.astral.sh/uv/),
-from GitHub:
+a release from GitHub, by its tag:
+
+```bash
+uv add git+https://github.com/qespace/qespace_cft@v2.0.1
+```
+
+the development version:
 
 ```bash
 uv add git+https://github.com/qespace/qespace_cft@main
@@ -101,18 +113,22 @@ The reference is built with Sphinx from the docstrings; the sources, with the
 uv run python docs/build.py
 ```
 
-## Development
+## The repository
 
-```bash
-uv sync
-```
-
-```bash
-uv run pytest
-```
+| File | What it holds |
+|---|---|
+| [`CHANGELOG.md`](CHANGELOG.md) | The changes of each version |
+| [`docs/`](docs/) | The Sphinx sources of the reference and the migration guide |
+| [`decisions/`](decisions/) | The rules: physics conventions (CONVs) and design decisions (ADRs) |
+| [`DEV.md`](DEV.md) | The commands for development, checks and releases |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | How the package and its tests are built |
+| [`AUDIT.md`](AUDIT.md), [`PLAN.md`](PLAN.md), [`ROADMAP.md`](ROADMAP.md) | Known problems, the next step and feature ideas |
+| [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) | The instructions for coding agents |
+| [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md) | The history of the project and how agentic coding was used |
 
 ## Authors and licence
 
-Michal Stekiel and Petr Čermák, based on earlier code by Petr Čermák, Jan
-Zubáč and Karel Pajskr (2014–2018), distributed under the GNU General Public
-License, version 3 or later.
+Michal Stekiel. `qespace_cft` descends from `crysfipy` by Petr Čermák, Jan
+Zubáč and Karel Pajskr (2014–2018); the history is in
+[`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md). Distributed under the GNU
+General Public License, version 3 or later ([`LICENSE`](LICENSE)).
