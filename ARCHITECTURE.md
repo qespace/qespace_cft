@@ -50,27 +50,19 @@ code as `# AUDIT Pn:` and in Warnings sections of the docstrings; the
 findings themselves are in [`AUDIT.md`](AUDIT.md).
 
 `docs/` documents the implementation; the decisions are kept apart in
-`decisions/` (ADR-0004): design choices in `decisions/adr/` (`ADR-xxxx`),
-physics conventions in `decisions/conventions/` (`CONV-xxxx`), one file per
-decision, each from the `_template.md` in its folder. They are not part of
-the Sphinx build. `AUDIT.md`, `PLAN.md` and `ROADMAP.md` track the work.
+`decisions/`, as ADR-0004 says, and are not part of the Sphinx build.
 
-## qespace_cft (v2, in progress)
+## qespace_cft
 
-The v2 package (ADR-0010), used as `import qespace_cft as cft`, with the
-names of ADR-0013 and the layout of ADR-0011
-(ADR-0010 to ADR-0013, all accepted).
-Built branch by branch (`PLAN.md`); so far the operators, the inputs, the
-`Ion` in its crystal field and a field, and the thermal observables,
-`boltzmann_population`, `thermodynamics`, `magnetization` and
-`susceptibility`, and the neutron observables, `scattering_weights`,
-`cross_section_crystal` and `cross_section_powder`, each at the `Ion`'s
-field (ADR-0012). The parameter values or the field may have rows
-(ADR-0010), one of the two, which give the `Ion` an axis N: every array of
-an `Ion` is `[N] + core`, every observable's result `[N] + [M] + core`, M
-the rows of its conditions (ADR-0011). Every value equals v1's, checked by its tests,
-except the Zeeman sign, which v2 takes from CONV-0006 and v1 doesn't
-(AUDIT P21): v2 at B equals v1 at −B.
+The package (ADR-0010), used as `import qespace_cft as cft`, with the
+names of ADR-0013 and the layout of ADR-0011: the operators, the inputs,
+the `Ion` in its crystal field and a field, and the thermal and neutron
+observables, each at the `Ion`'s field (ADR-0012). The parameter values or
+the field may have rows (ADR-0010), one of the two, which give the `Ion` an
+axis N: every array of an `Ion` is `[N] + core`, every observable's result
+`[N] + [M] + core`, M the rows of its conditions (ADR-0011). The values
+equal v1's, checked by the tests, but for the changes the tests name below
+and the Zeeman sign of CONV-0006 (AUDIT P21): v2 at B equals v1 at −B.
 
 | Module | Contents | Depends on |
 |---|---|---|
@@ -154,7 +146,7 @@ tests/cft/
                         an axis, the powder as the crystal averaged over
                         directions, rows paired, settings one value, NaN
                         above E_incident without a warning
-  test_logging.py       the trial of ADR-0009: log_level None lets no
+  test_logging.py       ADR-0009: log_level None lets no
                         message out (stderr, caplog, a user's handler); a
                         level name or number lets that level and above
                         through; a change acts at the next message; an
@@ -179,14 +171,10 @@ tests/cft/
                         (P13); Sunny's conventions mapped in its docstring
 ```
 
-"Equal to v1's" above means equal to the results of v1 at commit 8d671d1
-(its version string 1.3.0, but 45 commits to `qespace_cef/` after the release
-v1.3.0, 14 of them breaking), frozen in `tests/data/v1_references.json` and
-read through `_v1_frozen.py`: no test of
-`tests/cft` imports `qespace_cef`, so removing v1 lost nothing they check.
-The file's writer, `tests/write_v1_references.py`, went with v1; it can be
-read and run at commit 63a0fe6. The mappings to v1's conventions (v2 at B against v1 at −B,
-kets as rows, the moment +gJ⟨J⟩) stay in the tests.
+"Equal to v1's" above means equal to v1 at commit 8d671d1, frozen in
+`tests/data/v1_references.json` and read through `_v1_frozen.py`; its
+writer, `tests/write_v1_references.py`, runs at commit 63a0fe6. The tests
+keep the mappings to v1's conventions (v1 at −B, kets as rows, +gJ⟨J⟩).
 
 `tests/crosscheck/` and `tests/data/` mirror no module. The crosscheck tests
 compare `qespace_cft` with PyCrystalField, an independent code (the
