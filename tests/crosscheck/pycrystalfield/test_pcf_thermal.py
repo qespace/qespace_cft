@@ -4,7 +4,7 @@ PyCrystalField offers: ``partition_func`` and ``Cp_from_CEF`` of the shifted
 energies; ``CFLevels.magnetization`` (+gJ <J>, the moment of the other sign,
 CONV-0006); ``susceptibility``, a five-point numerical dM/dB along the field
 or a powder average of it; ``susceptibilityPert``, the powder susceptibility
-at zero field (CONV-0013). Compared in its definitions, mapped by ``_pcf``
+at zero field (CONV-0016). Compared in its definitions, mapped by ``_pcf``
 (differences 5, 6, 9, 11). Opt-in: ``uv run --group crosscheck pytest -m crosscheck``.
 """
 
@@ -64,7 +64,7 @@ def test_magnetization_is_minus_ours(name, B_pcf):
 @pytest.mark.parametrize("name", list(_pcf.IONS))
 def test_susceptibility_in_a_field_is_minus_ours_along_the_field(name, B_pcf):
     """PyCrystalField's susceptibility with a field vector: dM_pcf/dB along B, by a five-point
-    difference (dB = 1e-3 T); ours the formula of the draft CONV-0016, term in <J>
+    difference (dB = 1e-3 T); ours the formula of CONV-0016, term in <J>
     included: dM_pcf/dB = -(chi @ B_hat) * dB_ours/dB_pcf, to 1e-8 of the largest element
     (the error of the difference, delta^4 and rounding over delta)."""
     cf, ion = _both(name)
@@ -94,7 +94,7 @@ def test_powder_susceptibility_in_a_field(name):
 
 def _even(name):
     """(CFLevels, diagonalised; our Ion) of the even ranks of the ion's set: B = 0 is then
-    even under time reversal, <J> = 0 (CONV-0013)."""
+    even under time reversal, <J> = 0 (CONV-0016)."""
     values = [v for (l, _), v in zip(_pcf.COMMON_LM, SETS[name][0]) if l % 2 == 0]  # noqa: E741
     cf = _pcf.levels(name, _pcf.EVEN_LM, values)
     cf.diagonalize()
@@ -109,7 +109,7 @@ def _powder(ion, T_pcf):
 
 @pytest.mark.parametrize("name", [n for n in _pcf.IONS if n not in _pcf.KRAMERS])
 def test_perturbative_susceptibility_at_zero_field(name):
-    """susceptibilityPert: the powder susceptibility at zero field (CONV-0013), Tr chi / 3;
+    """susceptibilityPert: the powder susceptibility at zero field (CONV-0016), Tr chi / 3;
     non-Kramers ions, even ranks, no degenerate level: to 1e-12 of the largest value."""
     cf, ion = _even(name)
     assert all(d == 1 for _, d in ion.get_degeneracies())
@@ -135,8 +135,8 @@ def test_perturbative_susceptibility_fails_for_kramers_ions(name):
 @pytest.mark.parametrize("name", [n for n in _pcf.IONS if n not in _pcf.KRAMERS])
 def test_odd_ranks_give_a_moment_at_zero_field(name):
     """With parameters of odd rank (odd under time reversal) <J> != 0 at B = 0, and the term
-    -gJ^2 muB <J_a><J_b> / k_B T of the draft CONV-0016 doesn't vanish; susceptibilityPert,
-    CONV-0013's formula, leaves it out. So susceptibilityPert = Tr chi / 3 + gJ^2 muB
+    -gJ^2 muB <J_a><J_b> / k_B T of CONV-0016 doesn't vanish; susceptibilityPert, the
+    formula of the superseded CONV-0013, leaves it out. So susceptibilityPert = Tr chi / 3 + gJ^2 muB
     |<J>|^2 / (3 k_B T), <J> = -M / gJ from our magnetization, to 1e-10."""
     cf, ion = _both(name)
     assert all(d == 1 for _, d in ion.get_degeneracies())

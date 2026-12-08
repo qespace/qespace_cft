@@ -83,7 +83,7 @@ def test_magnetization(name):
 
 @pytest.mark.parametrize("name", list(CASES))
 def test_susceptibility_along_the_field(name):
-    """Its five-point dM/dB along B is -(chi @ B_hat) * R_MU (draft CONV-0016), to 1e-8."""
+    """Its five-point dM/dB along B is -(chi @ B_hat) * R_MU (CONV-0016), to 1e-8."""
     case = CASES[name]
     ion = _ions(case)
     chi = cft.susceptibility(ion, _temperature(case["temperatures_K"]))  # (fields, T, 3, 3)
@@ -100,7 +100,7 @@ def test_susceptibility_along_the_field(name):
     "name", [n for n, c in CASES.items() if "susceptibility_pert_powder_muB_per_T" in c]
 )
 def test_perturbative_powder_susceptibility(name):
-    """At zero field (row 0): Tr chi / 3 * R_MU (CONV-0013), to 1e-12."""
+    """At zero field (row 0): Tr chi / 3 * R_MU (CONV-0016 at B = 0), to 1e-12."""
     case = CASES[name]
     ion = _ions(case)
     assert case["fields_T"][0] == [0.0, 0.0, 0.0]

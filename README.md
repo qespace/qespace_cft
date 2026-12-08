@@ -88,10 +88,9 @@ ADRs in [`decisions/adr/`](decisions/adr/). In force:
 - CONV-0006: the Zeeman term `+gJ μB J·B` and the moment `−gJ⟨J⟩`;
 - CONV-0007: the neutron scattering function and cross section;
 - CONV-0011: the canonical basis inside a degenerate level;
-- CONV-0013: the single-ion susceptibility at zero field;
 - CONV-0014: energies, excitation energies and spectral weights;
 - CONV-0015: degenerate levels;
-- the susceptibility in a field follows the draft CONV-0016.
+- CONV-0016: the single-ion susceptibility, at zero field and in a field.
 
 ## Documentation
 

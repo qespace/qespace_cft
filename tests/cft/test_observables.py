@@ -409,7 +409,7 @@ def test_magnetization_bad_temperature_raises(temperature):
         cft.magnetization("Ce", 10.0)
 
 
-# --- susceptibility (draft CONV-0016; CONV-0013 at B = 0) ---------------------------------
+# --- susceptibility (CONV-0016) ---------------------------------------------------------
 
 TETRAGONAL = ("Yb", {(2, 0): 0.4, (4, 0): 0.02, (4, 4): 0.1, (6, 0): 1e-4, (6, 4): 2e-4})  # meV
 
@@ -428,7 +428,7 @@ def _chi_by_difference(ion, T, h=1e-4):
 
 @pytest.mark.parametrize(("name", "pars"), CASES)
 def test_conv_0016_at_zero_field_equals_v1(name, pars):
-    """B = 0: CONV-0013, equal to v1's susceptibility, to 1e-12 of the largest element."""
+    """B = 0: CONV-0016, equal to v1's susceptibility, to 1e-12 of the largest element."""
     T = np.array([1.0, 5.0, 50.0, 300.0])
     chi = cft.susceptibility(_ion(name, pars), T)
     old = v1.susceptibility(_v1(name, pars, (0.0, 0.0, 0.0)), T)
@@ -437,7 +437,7 @@ def test_conv_0016_at_zero_field_equals_v1(name, pars):
 
 @pytest.mark.parametrize("name", ["Ce", "Ho", "Yb"])
 def test_conv_0016_free_ion_at_zero_field_is_curie(name):
-    """CONV-0013: chi = delta_ab gJ^2 muB J(J+1) / 3 k_B T for H_CEF = 0, B = 0."""
+    """CONV-0016 at B = 0: chi = delta_ab gJ^2 muB J(J+1) / 3 k_B T for H_CEF = 0, B = 0."""
     ion = _ion(name, {})
     J, gJ = ion.ion_data.J, ion.ion_data.gJ
     T = np.array([0.5, 5.0, 300.0])
@@ -448,7 +448,7 @@ def test_conv_0016_free_ion_at_zero_field_is_curie(name):
 
 @pytest.mark.parametrize(("name", "pars"), CASES)
 def test_conv_0016_high_temperature_approaches_curie(name, pars):
-    """CONV-0013: Tr chi / 3 -> the free-ion Curie law as T grows; 1e-3 at 3000 K here."""
+    """CONV-0016 at B = 0: Tr chi / 3 -> the free-ion Curie law as T grows; 1e-3 at 3000 K here."""
     ion = _ion(name, pars)
     J, gJ = ion.ion_data.J, ion.ion_data.gJ
     T = np.array([30.0, 300.0, 3000.0])

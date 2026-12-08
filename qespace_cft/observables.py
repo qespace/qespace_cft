@@ -322,7 +322,7 @@ def magnetization(ion: Ion, temperature: ArrayLike) -> NDArray[np.float64]:
 
 
 def susceptibility(ion: Ion, temperature: ArrayLike) -> NDArray[np.float64]:
-    r"""The single-ion susceptibility at the Ion's field, in μB/T (draft CONV-0016).
+    r"""The single-ion susceptibility at the Ion's field, in μB/T (CONV-0016).
 
     The isothermal, differential response :math:`\chi_{\alpha\beta} =
     \partial M_\alpha / \partial B_\beta` at the field of each Hamiltonian:
@@ -347,10 +347,9 @@ def susceptibility(ion: Ion, temperature: ArrayLike) -> NDArray[np.float64]:
     n = m and the term in :math:`\langle J\rangle` are summed together, as
     the same sum :math:`\sum_n p_n (J_{\alpha,nn} - \langle J_\alpha\rangle)
     (J_{\beta,nn} - \langle J_\beta\rangle) / k_B T` (the populations sum to
-    1), so they don't cancel at low T in a field. At B = 0,
-    :math:`\langle J\rangle = 0` and this is CONV-0013's. It is dM/dB,
-    not M/B. CONV-0016 is a draft: its term in :math:`\langle J\rangle` is
-    still to be checked against Jensen and Mackintosh, Eq. (2.1.18).
+    1), so they don't cancel at low T in a field. At B = 0 without
+    parameters of odd rank, :math:`\langle J\rangle = 0`. It is dM/dB,
+    not M/B.
 
     Along a unit vector n, ``n @ chi @ n``; the powder average
     ``np.trace(chi, axis1=-2, axis2=-1) / 3``.

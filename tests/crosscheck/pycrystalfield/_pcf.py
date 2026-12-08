@@ -50,8 +50,8 @@ named here, with the CONV it touches and PyCrystalField's own definition:
     included: NaN where their energies are bit-equal, and a value up to
     10 % off where they differ by rounding (the quotient cancels). Its
     Curie term is that of the diagonal i = j only. Compared where no level
-    is degenerate. It is CONV-0013's formula, without the term in <J> of
-    the draft CONV-0016, which isn't zero at B = 0 if parameters of odd
+    is degenerate. It is the formula of the superseded CONV-0013, without
+    the term in <J> of CONV-0016, which isn't zero at B = 0 if parameters of odd
     rank are given.
 12. The form factor of Ce3+. ``pcf_lib/RE_formfactors.pck`` has Ce2+ but
     no Ce3+, and ``RE_FormFactor(Q, "Ce3+")`` raises IndexError; for the
