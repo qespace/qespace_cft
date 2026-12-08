@@ -1,4 +1,4 @@
-"""Tests of the logging of qespace_cft (draft ADR-0009, a trial).
+"""Tests of the logging of qespace_cft (ADR-0009).
 
 ``config.log_level`` gates every message at its source: ``None`` lets none
 leave the package, a level lets that level and above through. The messages

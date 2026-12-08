@@ -1,4 +1,4 @@
-# Architecture of qespace_cef
+# Architecture of qespace_cft
 
 How the package is built today. Known problems are in
 [`AUDIT.md`](AUDIT.md), the next step in [`PLAN.md`](PLAN.md); this file
@@ -58,9 +58,8 @@ the Sphinx build. `AUDIT.md`, `PLAN.md` and `ROADMAP.md` track the work.
 ## qespace_cft (v2, in progress)
 
 The v2 package (ADR-0010), used as `import qespace_cft as cft`, with the
-names of ADR-0013 and the layout of ADR-0007 and ADR-0011
-(ADR-0010 and ADR-0013 accepted; the drafts ADR-0011 and ADR-0012 tried
-by the observables).
+names of ADR-0013 and the layout of ADR-0011
+(ADR-0010 to ADR-0013, all accepted).
 Built branch by branch (`PLAN.md`); so far the operators, the inputs, the
 `Ion` in its crystal field and a field, and the thermal observables,
 `boltzmann_population`, `thermodynamics`, `magnetization` and
@@ -78,7 +77,7 @@ except the Zeeman sign, which v2 takes from CONV-0006 and v1 doesn't
 | `__init__.py` | Imports `config`, `constants`, `operators`, `parameters`, the classes `IonData`, `CrystalFieldParameters`, `Ion`, `StevensOperators` and the functions `boltzmann_population`, `thermodynamics`, `magnetization`, `susceptibility`, `scattering_weights`, `cross_section_crystal` and `cross_section_powder` explicitly and lists them in `__all__`; `__version__` read from the distribution, `qespace_cft` | all below |
 | `constants.py` | CODATA 2022, cited: `mu_B` (meV/T), `k_B` (meV/K), `invcm2meV`, `gamma_n`, `r0` (m), `gamma_r0_sq` ((γr₀)² in barn); the SI values private (ADR-0013, rule 9) | – |
 | `config.py` | `rtol = 1e-10` and `E_floor = 1` meV of CONV-0015, and `log_level = None` (which messages leave the package: `None` none, a level name or number that level and above), read at call time | – |
-| `_logging.py` | Private (draft ADR-0009, on trial): `get_logger(name)` gives each module its logger with the gate, a filter reading `config.log_level` at every message (`ValueError` for an invalid value); the package's handler on the `qespace_cft` logger (at `DEBUG`), printing `module \| level \| message` on the current stderr only while the root logger has no handler, so it steps back once the user or pytest has configured logging | `config` |
+| `_logging.py` | Private (ADR-0009): `get_logger(name)` gives each module its logger with the gate, a filter reading `config.log_level` at every message (`ValueError` for an invalid value); the package's handler on the `qespace_cft` logger (at `DEBUG`), printing `module \| level \| message` on the current stderr only while the root logger has no handler, so it steps back once the user or pytest has configured logging | `config` |
 | `operators.py` | `J_x`, `J_y`, `J_z`, `J_p`, `J_m` (CONV-0005), and `StevensOperators(J)`, one instance per J (ADR-0010): `J`; `ops[l, m]`, O_lm for l = 0 ... 6, m = −l ... l, m < 0 the sine type (CONV-0001), from a private table of one function per (l, m), built once, read-only; `stack(indices)`, (K, 2J+1, 2J+1) complex, built once per tuple of indices, read-only; `ValueError` for any other index (a list, a number, (7, 0)) or a J that is not a non-negative multiple of ½ | numpy |
 | `tables.py` | Private (ADR-0013): `_IONS` (J, gJ, Stevens factors, form-factor coefficients of the ten ions, each with its source: Hutchings 1964, ITC 2006 and the Neutron Data Booklet 2003, Lisher and Forsyth 1971 for Ce3+; P13, P14), `_POINT_GROUPS` (v1's 31 rows and Ci), `_ALLOWED` (allowed (l, m) per Schoenflies symbol, from Table 7 of the McPhase manual; H6), `_ion(name)`, `_point_group(name)` | – |
 | `ion_data.py` | `IonData(name)` (v1 `Ion`): `name`, `J`, `gJ`, `alpha`, `beta`, `gamma`, `form_factor_coefficients` (read-only), `form_factor(Qnorm)` (dipole, v1's formula); immutable; `ValueError` for an unknown ion | `tables`, numpy |
