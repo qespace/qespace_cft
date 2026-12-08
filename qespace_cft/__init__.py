@@ -1,8 +1,8 @@
 """qespace_cft: crystal-field theory of one rare-earth ion, version 2 of qespace_cef.
 
-Built next to the unchanged ``qespace_cef`` (ADR-0010), used as
-``import qespace_cft as cft``; ``qespace_cef`` is removed at 2.0. The
-package imports nothing from ``qespace_cef``.
+Used as ``import qespace_cft as cft`` (ADR-0010). v1, the package
+``qespace_cef``, is no longer in this repository: it is 1.3.1, at the tag
+``v1.3.1``.
 """
 
 from importlib.metadata import version as _version

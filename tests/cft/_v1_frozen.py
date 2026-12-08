@@ -11,9 +11,10 @@ arguments, in v1's own conventions (as the file's ``definitions`` say): the
 mappings to v2's conventions stay in the tests. Nothing here imports
 ``qespace_cef``.
 
-``tests/write_v1_references.py`` writes the file while v1 still exists: it
-sets ``RECORDER``, which computes each value with v1 instead of reading it,
-and runs the tests of ``tests/cft``, so the file holds what they ask, no more.
+v1 and the writer of the file, ``tests/write_v1_references.py``, are removed;
+both can be read and run at commit 63a0fe6. The writer sets ``RECORDER``, which
+computes each value with v1 instead of reading it, and runs the tests of
+``tests/cft``, so the file holds what they ask, no more.
 """
 
 import base64

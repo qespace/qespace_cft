@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+- **Breaking**: v1, the package `qespace_cef`, is removed with its tests,
+  its documentation pages and its experimental `sympy` scripts
+  (`qespace_cef/symbolic/`, and with them the dependency group `symbolic`);
+  `import qespace_cef` fails. Both live on as 1.3.1, at the tag `v1.3.1`.
+  The distribution keeps the name `qespace_cef` until the release.
 - `qespace_cft`'s tables cite their sources and are tested against them
   (AUDIT P13, P14, H6). J and gJ: Hund's rules and the Landé formula. The
   Stevens factors: Hutchings, Solid State Physics 16, 227 (1964), Table VI.

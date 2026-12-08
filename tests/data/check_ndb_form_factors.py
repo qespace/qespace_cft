@@ -11,8 +11,7 @@ transcription ``itc_form_factors.json`` for the cross-check. It prints:
    the booklet prints twice (Nd2) is compared with the ITC row it agrees with best;
 3. ions and tables that only one of the two sources prints;
 4. for the rare earths of ``qespace_cft``: the booklet's <j0> and <j2> against
-   ``_IONS``, and the booklet's <j0> to <j6> against v1's file
-   ``qespace_cef/atoms-form-factors.txt``, beyond the rounding of the printed value.
+   ``_IONS``, beyond the rounding of the printed value.
 
 5. for every <j4> and <j6> row of both books, the sum A + B + C + D (the s^2 coefficient
    of the fit), printed for each table where it lies outside the table's median
@@ -23,6 +22,11 @@ listed in ``ndb_form_factors.json`` (``reference_booklet``) and "reference: ITC"
 
 Helpers are imported from ``check_itc_form_factors.py`` in the same folder.
 The comparison files are only read, never changed.
+
+Up to commit 63a0fe6 part 4 also compared the booklet's <j0> to <j6>, every charge
+state, with v1's file ``qespace_cef/atoms-form-factors.txt``, removed with v1 (Q165).
+Its result there: of 511 coefficients, one differs beyond the printed rounding,
+Er2+ <j2> C (booklet 0.8579, v1 0.8679, as ITC).
 """
 
 from __future__ import annotations
@@ -42,9 +46,7 @@ from check_itc_form_factors import (
     decimals,
     itc_rare_earth_key,
     load_ions,
-    load_v1,
     to_float,
-    v1_mismatches,
     within_rounding,
 )
 
@@ -181,7 +183,6 @@ def check_s2(booklet: dict, itc: dict) -> None:
 
 def check_rare_earths(booklet: dict) -> None:
     ions = load_ions()
-    v1 = load_v1()
     rare = booklet["series"]["rare_earths"]
 
     report("\n== booklet rare earths against qespace_cft._IONS (<j0>, <j2>)")
@@ -207,40 +208,6 @@ def check_rare_earths(booklet: dict) -> None:
                     report(
                         f"  {element} {table_key} {coeff}: booklet {key} {printed[coeff]}  _IONS {value}"
                     )
-    report(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
-
-    report("\n== booklet rare earths against v1 (atoms-form-factors.txt), every charge state")
-    compared = differs = 0
-    for table_key in ("j0", "j2", "j4", "j6"):
-        table = rare.get(table_key)
-        if table is None:
-            continue
-        for element in RARE_EARTHS:
-            pattern = re.compile(rf"^{element}\d( \(row \d+\))?$")
-            for key in [k for k in table["ions"] if pattern.match(k)]:
-                printed = coefficient_values(table, key)
-                entries = v1.get((table_key, base_key(key)), [])
-                if not entries:
-                    report(f"  {key} {table_key}: not in v1")
-                    continue
-                row = row_number(key)
-                if row is not None and row <= len(entries):
-                    index = row - 1
-                else:
-                    index = min(
-                        range(len(entries)), key=lambda i: v1_mismatches(printed, entries[i])
-                    )
-                entry = entries[index]
-                occurrence = f" (v1 line {index + 1} of {len(entries)})" if len(entries) > 1 else ""
-                for coeff in COEFFS:
-                    if coeff not in entry:
-                        continue
-                    compared += 1
-                    if not within_rounding(printed[coeff], to_float(entry[coeff])):
-                        differs += 1
-                        report(
-                            f"  {key} {table_key} {coeff}: booklet {printed[coeff]}  v1 {entry[coeff]}{occurrence}"
-                        )
     report(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
 
 

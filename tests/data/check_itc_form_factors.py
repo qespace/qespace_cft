@@ -8,20 +8,21 @@ Reads the transcription ``itc_form_factors.json`` next to this script and prints
 2. for the rare earths of ``qespace_cft`` (Ce, Pr, Nd, Sm, Tb, Dy, Ho, Er, Tm, Yb):
    every coefficient that differs from ``qespace_cft.tables._IONS`` (the trivalent
    entry, or the divalent one where only 2+ is printed), beyond the rounding of the
-   printed value;
-3. for the same ions, every charge state printed against v1's file
-   ``qespace_cef/atoms-form-factors.txt`` (the v1 line that agrees best, where v1
-   repeats an ion), beyond the rounding of the printed value.
+   printed value.
 
 ``_IONS`` is read from the source text with ``ast``; it is not imported. The
 comparison files are only read, never changed.
+
+Up to commit 63a0fe6 the script also compared every charge state printed for these
+ions with v1's file ``qespace_cef/atoms-form-factors.txt``, removed with v1 (Q165).
+Its result there: of 476 coefficients, 5 differ beyond the printed rounding, the
+sign of <j6> A of Nd3+, Sm2+, Er2+, Tm2+ and Tm3+ (ITC positive, v1 negative).
 """
 
 from __future__ import annotations
 
 import ast
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -61,32 +62,6 @@ def load_ions() -> dict:
     raise SystemExit("_IONS not found in qespace_cft/tables.py")
 
 
-def load_v1() -> dict:
-    """Return {(table, key): [ {coeff: value_text}, ... ]} from v1's file, keys like 'Ce2'.
-
-    One list item per line of the file: v1 repeats some ions (e.g. Nd2 in <j4>).
-    """
-    entries: dict = {}
-    head = re.compile(r"^\{F ([A-Za-z]+)(\d)\s+\d\}\s*(.*)$")
-    token = re.compile(r"FFj(\d)([AaBbCcDd])=\s*(-?\d+\.\d+)")
-    lines = (
-        (ROOT / "qespace_cef" / "atoms-form-factors.txt").read_text(encoding="utf-8").splitlines()
-    )
-    for line in lines:
-        m = head.match(line)
-        if not m:
-            continue
-        key = m.group(1) + m.group(2)
-        line_values: dict = {}
-        table = None
-        for t in token.finditer(m.group(3)):
-            table = "j" + t.group(1)
-            line_values[t.group(2)] = t.group(3)
-        if table is not None:
-            entries.setdefault((table, key), []).append(line_values)
-    return entries
-
-
 def check_sums(data: dict) -> tuple[int, list]:
     outside = []
     count = 0
@@ -111,29 +86,13 @@ def itc_rare_earth_key(table: dict, element: str) -> tuple[str | None, str]:
     return None, ""
 
 
-def itc_rare_earth_keys(table: dict, element: str) -> list[str]:
-    """Every charge state of the element printed in the table, e.g. ['Nd2', 'Nd3']."""
-    pattern = re.compile(rf"^{element}\d$")
-    return [key for key in table["ions"] if pattern.match(key)]
-
-
 def coefficient_values(table: dict, ion: str) -> dict:
     return dict(zip(table["columns"], table["ions"][ion]))
-
-
-def v1_mismatches(printed: dict, entry: dict) -> int:
-    """Number of coefficients of a v1 line that differ from the printed ITC values."""
-    return sum(
-        1
-        for coeff in COEFFS
-        if coeff in entry and not within_rounding(printed[coeff], to_float(entry[coeff]))
-    )
 
 
 def main() -> int:
     data = json.loads((HERE / "itc_form_factors.json").read_text(encoding="utf-8"))
     ions = load_ions()
-    v1 = load_v1()
 
     report("== <j0> sums: A + B + C + D against 1 ± %g" % SUM_TOLERANCE)
     count, outside = check_sums(data)
@@ -171,39 +130,6 @@ def main() -> int:
                         )
             else:
                 report(f"  {element} {table_key}: no entry in _IONS")
-    report(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
-
-    report("\n== rare earths against v1 (atoms-form-factors.txt), every charge state printed")
-    compared = differs = 0
-    for element in RARE_EARTHS:
-        for table_key in ("j0", "j2", "j4", "j6"):
-            table = rare.get(table_key)
-            if table is None:
-                continue
-            for key in itc_rare_earth_keys(table, element):
-                printed = coefficient_values(table, key)
-                v1_entries = v1.get((table_key, key), [])
-                if not v1_entries:
-                    report(f"  {key} {table_key}: not in v1")
-                    continue
-                index = min(
-                    range(len(v1_entries)),
-                    key=lambda i: v1_mismatches(printed, v1_entries[i]),
-                )
-                entry = v1_entries[index]
-                occurrence = (
-                    f" (v1 line {index + 1} of {len(v1_entries)})" if len(v1_entries) > 1 else ""
-                )
-                for coeff in COEFFS:
-                    if coeff not in entry:
-                        continue
-                    compared += 1
-                    text = printed[coeff]
-                    if not within_rounding(text, to_float(entry[coeff])):
-                        differs += 1
-                        report(
-                            f"  {key} {table_key} {coeff}: ITC {text}  v1 {entry[coeff]}{occurrence}"
-                        )
     report(f"  compared {compared} coefficients, {differs} differ beyond the printed rounding")
     return 0
 

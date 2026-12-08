@@ -12,12 +12,11 @@ is not expected on the PATH.
 
 ```bash
 uv sync                      # the package and the dev group into .venv
-uv sync --group symbolic     # also sympy, for qespace_cef/symbolic
 uv sync --group crosscheck   # also PyCrystalField (pinned) and PyYAML, for tests/crosscheck
 ```
 
-Dependencies: `numpy>=1.26` at run time; the groups `dev` (pytest, ruff, nox,
-sphinx, furo) and `symbolic` (sympy) are for development only. After
+Dependencies: `numpy>=1.26` at run time; the group `dev` (pytest, ruff, nox,
+sphinx, furo) is for development only. After
 changing them, run `uv lock`; `uv.lock` is tracked. Ask the maintainer before
 adding a dependency (CLAUDE.md 4.2).
 
@@ -30,9 +29,8 @@ uv run --no-project --isolated --with-editable . --with pytest pytest
 ## Checks
 
 ```bash
-uv run pytest                     # tests; perf stubs and known problems excluded
-uv run pytest -m perf -s          # the performance stubs, with timings
-uv run pytest --doctest-modules qespace_cef qespace_cft --ignore=qespace_cef/symbolic
+uv run pytest                     # tests; the crosscheck excluded
+uv run pytest --doctest-modules qespace_cft
 uv run ruff check .
 uv run ruff format --check .      # `uv run ruff format .` to apply
 uv run nox                        # before a release: numpy x Python matrix and crosscheck
@@ -43,18 +41,9 @@ uv run nox                        # before a release: numpy x Python matrix and 
 The tests of `qespace_cft` (`tests/cft/`) compare with v1's results frozen
 in `tests/data/v1_references.json`: v1 at commit 8d671d1 (its version string 1.3.0; 45 commits to `qespace_cef/` after the release v1.3.0, 14 of them breaking), not
 the released 1.3.0. They are read through `tests/cft/_v1_frozen.py`;
-none imports `qespace_cef` (a test asserts it). The file is written while v1
-still exists, and only when v1 or the cases of those tests change
-(CLAUDE.md 6.7):
-
-```bash
-uv run python tests/write_v1_references.py
-```
-
-It runs the tests of `tests/cft` with a recorder that computes every value
-with v1, so the file holds exactly what they ask; they must pass, or nothing
-is written. Written twice, the file is bit-identical. After v1 is removed it
-can't be written again: a new comparison with v1 then needs another reference.
+none imports `qespace_cef` (a test asserts it). v1 and the file's writer,
+`tests/write_v1_references.py`, are removed; both can be read and run at
+commit 63a0fe6. A new comparison with v1 needs another reference.
 
 ### Against PyCrystalField
 
