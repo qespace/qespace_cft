@@ -3,7 +3,7 @@
 Every public name of v1 (`qespace_cef`) and what it is in v2
 (`qespace_cft`, `import qespace_cft as cft`), with the changes of
 behaviour a v1 script meets: the base of the migration guide of 2.0
-(AUDIT.md, section 5). This file tracks; it is not a rule (ADR-0004). The
+(`docs/source/migration.rst`). This file tracks; it is not a rule (ADR-0004). The
 naming rules and the register of v2's names are ADR-0013; what each
 quantity is, its unit and sign, the CONVs.
 

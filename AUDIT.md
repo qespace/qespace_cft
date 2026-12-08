@@ -1,97 +1,44 @@
-# Audit of qespace_cft before 2.0
+# Audit of qespace_cft
 
-The grand audit of 2026-11-30 (PLAN.md), on `main` at `6c0ebb5`. It
-replaces the audit of v1; that one is in the history (`git show
-b6c4996:AUDIT.md`). This file tracks; it is not a rule (ADR-0004). It cites
-the rules by ID; the step being worked on is in [`PLAN.md`](PLAN.md), ideas
-in [`ROADMAP.md`](ROADMAP.md). Remove an item when its change lands; IDs
-are never reused, new ones continue the old series.
+The open findings and open decisions after 2.0.0 (the tag `v2.0.0`,
+`0c527f4`). The grand audit before 2.0, with what v2 held, the
+reproducibility of the published examples and v1's audit item by item, is
+in the history (`git show v2.0.0:AUDIT.md`); the code and `CHANGELOG.md`
+still cite settled IDs from it (P13, P14, P21, H6), and the independent
+review of v1 is `git show v2.0.0:AUDIT_GPT.md`. This file tracks; it is not
+a rule (ADR-0004). It cites the rules by ID; the step being worked on is in
+[`PLAN.md`](PLAN.md), ideas in [`ROADMAP.md`](ROADMAP.md). Remove an item
+when its change lands; IDs are never reused, new ones continue the old
+series.
 
 Severity: **bug** = wrong result, run; **rule** = breaks a rule (CLAUDE.md,
 an ADR or a CONV); **docs** = the documentation is missing or wrong;
 **data** = a value without its source; **open** = not explained yet;
 **suggestion** = no rule broken.
 
-Importance: **2.0** = to settle before the release, in the branch named
-(PLAN.md); **soon** = after 2.0, before new features; **later** = when
-its feature or decision comes.
+Importance: **soon** = before new features; **later** = when its feature or
+decision comes.
 
-## 1. What v2 holds
+## 1. Open findings
 
-- **The package** `qespace_cft` (`import qespace_cft as cft`), alone
-  since v1 was removed (`fd04a41`; v1 is 1.3.1, at the tag `v1.3.1`): `IonData`, `CrystalFieldParameters`, `Ion` (with
-  `with_field`), `StevensOperators`; the observables
-  `boltzmann_population`, `thermodynamics`, `magnetization`,
-  `susceptibility`, `scattering_weights`, `cross_section_crystal`,
-  `cross_section_powder`; `constants`, `config`.
-- **Decided:** ADR-0004 and ADR-0009 to ADR-0013; CONV-0001 to CONV-0007,
-  CONV-0011, CONV-0014 to CONV-0016 accepted (CONV-0016 superseding
-  CONV-0013 on 2026-12-08).
-- **Checked:** pytest 1298 passed on `fd04a41`, the same outcomes as
-  before v1 was removed; 14 doctests; ruff on the whole repository but
-  `examples/`. Every
-  result of v2 equals v1's (in a field, v1's at −B), to `config.rtol` or
-  bit for bit.
-- **`nox`** on `42b3fd5` (`test/nox-green`, merged in `2979ba8`): every
-  session green. Python 3.12 with numpy 1.26.0, 2.0.2 and 2.5.5, 3.13 and
-  3.14 with 2.5.5: 1797 passed, 21 xfailed and 21 doctests (7 of
-  `qespace_cef`, 14 of `qespace_cft`) each; the crosscheck session 208
-  passed. The moments of near-degenerate levels are compared with a
-  tolerance from their gap.
-- **Against an independent code:** PyCrystalField (group `crosscheck`,
-  `de5abbf`; `tests/crosscheck/`, 208 tests, merged in `22dcffa`): for the
-  ten ions with random parameter sets, the energies to 2·10⁻¹⁵ of their
-  spread, the level projectors, ln Z, C and M to 10⁻¹², χ to 10⁻⁹, the
-  transition intensities and the powder spectrum to 10⁻¹², after the
-  convention differences named in `tests/crosscheck/pycrystalfield/_pcf.py`.
-  A frozen copy (`tests/data/`) is checked by the default suite without
-  PyCrystalField. The examples: the levels of NdPd5Al2, NdRhIn5 and LiHoF4
-  to 3·10⁻¹³ K, the powder intensity ratio of CePdAl3 exactly (1.407).
-- **Against Sunny** (0.9.2, installed by hand in `qespace/crosscheck/sunny/`;
-  `tests/crosscheck/sunny/`, merged in `b4512aa`): one isolated ion (Ce³⁺,
-  Pr³⁺ with sine-type parameters, Yb³⁺, at zero field and in fields), the
-  Stevens operators to 8·10⁻¹⁶, the energies to 10⁻⁹ of the spread (Sunny's
-  regularisation), and the single-crystal cross section at five Q
-  directions to 2.5·10⁻¹¹, at T → 0; the conventions in
-  `tests/crosscheck/sunny/AUDIT_SUNNY.md`. A frozen copy, reproduced bit
-  for bit by a cold rerun, is checked by the default suite without Julia.
-- **Not checked:** the Sphinx pages; the
-  single-crystal cross section at finite temperature against an independent
-  code (Sunny's starts from the ground state).
-
-## 2. Reproducibility of published results
-
-Four examples in `examples/`, written by an agent that read only the
-documentation (branch `test/published-examples`, merged in `6c0ebb5`).
-Each script states its reference, status and `OPEN:` points.
-
-| Compound | Reference | Reproduces | Doesn't |
-|---|---|---|---|
-| LiHoF4 | Phys. Rev. B 70, 144411 (2004) | the operators of Eq. (A1) exactly; the Zeeman diagram for B ∥ x to the accuracy of reading it (about 1 K) | – |
-| NdPd5Al2 | J. Phys.: Condens. Matter 30, 255801 (2018) | levels to 0.03 K, wave functions to the table's rounding; INS transitions at the paper's energies | χ with the molecular field (D3) |
-| NdRhIn5 | J. Phys. Soc. Jpn. (2007), Hieu et al. | levels to 0.05 K, wave functions to 0.0005; S → R ln 2 | λ, χ₀ and the magnetic order (not single-ion; D3) |
-| CePdAl3 | Phys. Rev. Research 6, 023117 (2024) | levels to 0.009 meV, wave functions to 0.003; the anisotropy of the 2.05 meV level (Fig. 9e) | P23, P24 |
-
-## 3. Open findings
-
-### 3.1 Physics and data
+### 1.1 Physics and data
 
 | ID | Importance | Severity | Where | Finding | Proposal |
 |---|---|---|---|---|
-| P4, P17 | later (C7) | bug (v1) | v1 `observables.gtensor` | g depends on the basis inside the ground doublet, and the `abs()` of P17 makes even g gᵀ wrong in a general basis; v2 has no g-tensor | The g-tensor of v2 with its convention (C7), as G or principal values; v1's goes at 2.0 |
+| P4, P17 | later (C7) | bug (v1) | v1 `observables.gtensor` | g depends on the basis inside the ground doublet, and the `abs()` of P17 makes even g gᵀ wrong in a general basis; v2 has no g-tensor | The g-tensor of v2 with its convention (C7), as G or principal values |
 | P23 | later | open | CePdAl3, Fig. 9(f) | The 7.05 meV level: h0h/k = 10.2 against about 2.3 in the figure, in both frames left by Q140. `cross_section_crystal` agrees with Sunny to 2.5·10⁻¹¹, so the difference is not in its formula | Check the paper's model curve (offset, background, integration window) |
 | P24 | later | open | CePdAl3, the S(E) panel (e) of the INS figure | The 2.05 meV peak comes out 1.4 (powder) to 1.8 (the (hkh) plane) times the one near 7 meV; the figure shows it weaker. PyCrystalField gives the same 1.407 | Check whether the panel shows S (k_f/k_i removed: powder 1.10), peak heights against areas with an energy-dependent resolution, and the Q range each energy covers |
 
-### 3.2 Documentation (from the reproducibility examples)
+### 1.2 Documentation (from the reproducibility examples)
 
 | ID | Importance | Severity | Finding | Proposal |
 |---|---|---|---|
 | D2 | soon | docs | `cft.constants` has no N_A, μ₀, k_B in J/K, μB in J/T or emu: every example converts to emu/mol, SI molar χ or J/(K mol) with its own CODATA values | Add them with their sources, or conversion helpers; decide with D1 |
-| D3 | later (a CONV) | docs | `magnetization_exchange` is in ADR-0013's register but not implemented; no mean-field χ | A CONV for the mean field, then the observable (section 4) |
+| D3 | later (a CONV) | docs | `magnetization_exchange` is in ADR-0013's register but not implemented; no mean-field χ | A CONV for the mean field, then the observable (section 2) |
 | D4 | soon | docs | The docstrings say what CONV-0004 fixes (`011f6e5`): one local frame, z the quantisation axis, x and y in the plane not fixed. `allowed` doesn't state the setting of x and y in which McPhase's Table 7 lists its (l, m), which CONV-0004 asks of each table (Consequences) | Read the setting from the McPhase manual or Bauer and Rotter (2009) and state it in `allowed`; the crystal frame with qespace's crystallography |
 | D6 | later | suggestion | No unit mK for parameters; no line shape for excitations (CONV-0014 leaves it to the user) | Leave, or add with D2 |
 
-### 3.3 Code, dependencies and tests
+### 1.3 Code, dependencies and tests
 
 | ID | Importance | Severity | Finding | Proposal |
 |---|---|---|---|
@@ -101,7 +48,7 @@ Each script states its reference, status and `OPEN:` points.
 | A19 | soon | rule | `IonData.name` is public in the code but not in ADR-0013's register (a public name enters the register by an ADR; `NAMING.md`, Open) | Add it with the next ADR that changes the register, or make it private |
 | T4 | soon | suggestion | `tests/data/check_itc_form_factors.py` and `check_ndb_form_factors.py` compare Ce with the tables' Ce²⁺ rows, while `_IONS` holds Ce³⁺ from Lisher and Forsyth since `5a83b55`: all 14 differences each script reports are Ce's, so a real one elsewhere would be hard to see | Compare Ce with Lisher and Forsyth, as `tests/cft/test_tables.py` does, or report it as skipped |
 
-## 4. Open decisions
+## 2. Open decisions
 
 | ID | Question | Waits for |
 |---|---|---|
@@ -112,71 +59,3 @@ Each script states its reference, status and `OPEN:` points.
 | Q32 | IDs: our ADR/CONV numbers and copies of suite ADRs can collide; prefix ours, or keep copies apart? | the maintainer |
 | Q33 | Sine-type labels: CONV-0001 writes `B4m3`, McPhase `B43S`; v2 indexes by `(l, m)`; matters only when McPhase files are read | the maintainer |
 | Q34 | CONV-0001 has no `enforced_by` line; leave it (tests name the CONV) or supersede with one? | the maintainer |
-
-## 5. What 2.0 needs
-
-1. Done (`fd04a41`): `qespace_cef/` removed with its tests, documentation
-   pages and the maintainer's sympy trials (Q168, superseding Q151); v1's
-   items of section 6 have ended.
-2. Done (`befb44f`): the tests of `tests/cft/` compare with v1's results
-   frozen in `tests/data/v1_references.json` (v1 at commit `8d671d1`) and
-   import no `qespace_cef`; they pass with v1 unavailable. Beside them the
-   frozen references of PyCrystalField and Sunny.
-3. The repository renamed `qespace_cft` (the maintainer); the distribution
-   name and `__version__` follow.
-4. Done (`011f6e5`): the README, the Sphinx pages and the migration guide
-   (`docs/source/migration.rst`) for v2; D1, D5.
-5. Done (`8e5d657`): every script in `examples/` runs against `qespace_cft`,
-   and ruff passes on the whole repository; A17.
-6. A pinned release (review L4); `nox` is green.
-7. Done (`5a83b55`): the data with sources, P13, P14, H6.
-8. Done: 1.3.1, the last v1 release, at the tag `v1.3.1` (`ad977de`): an
-   import warning and `BUGS.md`, the known bugs of 1.3.0; recorded on `main`
-   in `2933cdb`.
-
-The order of the branches is in `PLAN.md`; the findings marked **2.0** in
-section 3 are the ones these items settle.
-
-## 6. The audit of v1, item by item
-
-Every item of the previous audit and of the independent review
-(`AUDIT_GPT.md`), with where it stands in v2. **Open** items are in
-sections 3 and 4; **settled** ones are done in v2 by the decision named;
-**v1** ones ended with the removal of `qespace_cef` (`fd04a41`). The code
-still cites P13, P14, P21 and H6, settled now.
-
-| ID | Finding of the v1 audit | In v2 |
-|---|---|---|
-| P4 | g depends on the basis inside the ground doublet | open: C7, section 4 |
-| P13 | Ce form factor is Ce²⁺'s | settled: Ce³⁺ from Lisher and Forsyth (1971) (`5a83b55`); v1 |
-| P14 | the ion table has no sources | settled: sources in `tables`, checked by tests; Nd α and the γ of Tb, Ho, Er corrected to Hutchings (`5a83b55`); v1 |
-| P17 | `abs()` in the g-tensor | open: C7, section 4 |
-| P21 | v1's moment-parallel Zeeman sign | settled: `Ion` follows CONV-0006; v2 at B equals v1 at −B; v1 |
-| P22 | v1's χ at zero field in any field | settled: CONV-0016; v1 |
-| A2 | `CEFion` is stateful | settled: `Ion` immutable, computed on first access (ADR-0010) |
-| A3 | the field in two places | settled: the field is the `Ion`'s only (ADR-0010, ADR-0012) |
-| A4 | no `__all__` | settled: every module, tested (ADR-0013, rule 10) |
-| A5 | a second, sympy construction of the J matrices in `symbolic/` | settled: v2 builds everything from `operators.J_*` (CONV-0005); `symbolic/` removed with v1 (Q168) |
-| A6 | 49 hand-written operators | open: section 3.3 |
-| A7 | point group stored, not used | open: section 3.3 |
-| A8 | ion data rebuilt in `Ion.__init__` | settled: one private module `tables` |
-| A9 | files shipped without a use | settled: removed with v1 (`fd04a41`) |
-| A10 | bare `Exception`, `NameError`, `KeyError`; absolute Hermiticity check | settled: `TypeError`, `ValueError`, `NotImplementedError` at the boundary (run: unknown ion, point group, notation); no Hamiltonian taken as input |
-| A11 | tolerances outside `config` | settled: `config.rtol`, `config.E_floor` only; no other tolerance in `qespace_cft` (grep) |
-| A14 | two access paths to the operators | settled: `StevensOperators(J)[l, m]` (ADR-0010) |
-| A15 | one point per call | settled: rows of sets or fields, one batched solve (ADR-0010, ADR-0011) |
-| A16 | excitations as flat entries | settled: pairs `[..., i, f]` (ADR-0011, CONV-0014) |
-| Q2 | no naming rule | settled: ADR-0013; v1 names mapped in `NAMING.md` |
-| Q11 | which draft next | replaced by section 4 (CONV-0016, C7, mean field) |
-| Q32, Q33, Q34 | IDs; sine-type labels; `enforced_by` | open: section 4 |
-| H6 | point-group table (C2, Ci) | settled: McPhase Table 7, C2, Cs and C2h without m = ±3, Ci added (`5a83b55`); v1 |
-| H7, H8 | v2 names and meanings | settled: ADR-0010 to ADR-0013, CONV-0014 |
-| M1 | v1 stores eigenvectors as rows | settled: columns (CONV-0002); v1 |
-| M2 | what `notation` covers | settled: Stevens only (ADR-0012) |
-| M3 | temperature arrays | settled: temperature as rows (ADR-0011) |
-| M4 | inputs mutable after solving | settled: immutable inputs (ADR-0012) |
-| M7 | the fitting sketch doesn't run | settled: `examples/fit_cef.py` runs on the v2 API (`8e5d657`) |
-| M9 | Ce²⁺ form factor, Stevens-factor sources | settled: P13, P14 |
-| M10 | exports, return structures | settled: `__all__`, the named tuple of `thermodynamics` (ADR-0012) |
-| L3 | references to superseded decisions | open again: D5 |
-| L4 | results need the commit | open: section 5 |

@@ -4,23 +4,7 @@ Ideas for features, written for people. Nothing here is decided or planned:
 an idea becomes work when it moves into [`PLAN.md`](PLAN.md), and a rule only
 when it becomes an ADR or a CONV in [`decisions/`](decisions/). Known
 problems and open decisions are in [`AUDIT.md`](AUDIT.md); what v2 holds
-today is its section 1, the map from v1 [`NAMING.md`](NAMING.md).
-
-## Version 2.0: the new name
-
-Decided in ADR-0010: at 2.0 `qespace_cef` is removed and the package, the
-distribution and the repository become `qespace_cft` (crystal field
-theory). It isn't announced to users yet: `README.md` still describes v1
-only (AUDIT D1), and `CHANGELOG.md` says that `qespace_cef` is removed at
-2.0 but not that the distribution and repository are renamed.
-
-- A 2.0 entry in `CHANGELOG.md` that says it first: the new name, `import
-  qespace_cft as cft`, and that v1 scripts fail at the first call.
-- `README.md` rewritten for v2, with the new name in its title and install
-  line.
-- The migration guide, from `NAMING.md`.
-- 1.3.1, the last v1 release, whose import warns of its known bugs (`BUGS.md`) and that the package moves to
-  `qespace_cft`, so v1 users hear it before 2.0 (decided, Q153; PLAN.md).
+today is in [`README.md`](README.md), the map from v1 [`NAMING.md`](NAMING.md).
 
 ## Symbolic calculations
 
@@ -41,7 +25,7 @@ Q163:
 
 ## Waiting for a decision
 
-Features whose physics isn't decided yet (AUDIT.md, section 4):
+Features whose physics isn't decided yet (AUDIT.md, section 2):
 
 - **A mean field:** `magnetization_exchange` and a mean-field χ, in ADR-0013's
   register but not in v2; they need a CONV for the molecular field (AUDIT
@@ -151,7 +135,7 @@ v2 API; as part of the package:
 
 Done: PyCrystalField (levels, thermodynamics, M, χ, powder spectra) and Sunny
 (the single-crystal cross section at T → 0), live and as frozen references
-(AUDIT.md, section 1). Still to compare:
+(`tests/crosscheck/`). Still to compare:
 
 - McPhase and Mantid CrystalField, the same way: each disagreement recorded
   as a strict `xfail` with the reason until the maintainer decides which
@@ -164,7 +148,7 @@ Done: PyCrystalField (levels, thermodynamics, M, χ, powder spectra) and Sunny
 
 ## How the work is done
 
-Set aside on 2026-11-30 until the grand audit (Q132): ways to keep helper
+Set aside on 2026-11-30 until after 2.0 (Q132), open now: ways to keep helper
 functions reused as the package grows.
 
 - A "Shared helpers" table in `ARCHITECTURE.md`: what each private helper
