@@ -267,7 +267,7 @@ class Ion:
     def eigenvectors(self) -> NDArray[np.complex128]:
         """The eigenvectors as columns, shape [N] + (2J+1, 2J+1), read-only.
 
-        ``eigenvectors[..., m, n] = <m|n>`` (CONV-0002, ADR-0007): m the
+        ``eigenvectors[..., m, n] = <m|n>`` (CONV-0002, ADR-0011): m the
         free-ion basis of CONV-0005, n the eigenstate of ``energies[..., n]``;
         ``H U = U D``. Inside a degenerate level the basis is whatever the
         eigensolver returns.
@@ -401,7 +401,7 @@ class Ion:
         2. Half-integer J, zero field and no parameter of odd rank (a
            Hamiltonian even under time reversal): each state with <J_z> < 0
            gets the phase that makes its largest component real and positive,
-           and its partner is its time reverse, Θ|m> = (-1)^(J-m) |-m>
+           and its partner is its time reverse, ``Θ|m> = (-1)^(J-m) |-m>``
            followed by complex conjugation.
         3. Otherwise each state gets that phase on its own.
 

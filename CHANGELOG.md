@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+- **Breaking**: the package is `qespace_cft`, version 2, used as
+  `import qespace_cft as cft`; v1 scripts fail at the first call. The
+  migration guide, `docs/source/migration.rst`, maps v1's names and says
+  what a v1 script meets first. The README, the Sphinx pages and the
+  docstrings describe `qespace_cft`; the version changes at the release.
 - **Breaking**: v1, the package `qespace_cef`, is removed with its tests,
   its documentation pages and its experimental `sympy` scripts
   (`qespace_cef/symbolic/`, and with them the dependency group `symbolic`);

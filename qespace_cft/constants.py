@@ -31,7 +31,7 @@ invcm2meV = 1e3 * 100 * _h * _c / _e
 """Energy of 1 cm⁻¹ in meV, h c."""
 
 gamma_n = 1.91304276
-"""|μ_n / μ_N|, the neutron's magnetic moment in nuclear magnetons, a magnitude
+"""``|μ_n / μ_N|``, the neutron's magnetic moment in nuclear magnetons, a magnitude
 (CODATA 2022: −1.913 042 76(45))."""
 
 r0 = 2.8179403205e-15

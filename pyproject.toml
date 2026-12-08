@@ -55,5 +55,4 @@ pythonpath = ["tests"]
 markers = [
     "crosscheck: comparisons with PyCrystalField (run with -m crosscheck)"
     ]
-# importlib: test files of the same name in tests/ and tests/cft/ do not collide.
 addopts = "-m 'not crosscheck' --import-mode=importlib"

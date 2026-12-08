@@ -104,7 +104,7 @@ def test_unknown_ion_raises_value_error(name):
     "attribute", ["name", "J", "gJ", "alpha", "beta", "gamma", "form_factor_coefficients", "new"]
 )
 def test_attributes_cannot_be_assigned_or_deleted(attribute):
-    """IonData is immutable (ADR-0008)."""
+    """IonData is immutable (ADR-0012)."""
     ion = cft.IonData("Ce")
     with pytest.raises(AttributeError):
         setattr(ion, attribute, 1.0)
@@ -114,7 +114,7 @@ def test_attributes_cannot_be_assigned_or_deleted(attribute):
 
 @pytest.mark.parametrize("key", ["j0", "j2"])
 def test_form_factor_coefficients_are_read_only(key):
-    """The coefficient arrays are read-only, and the mapping cannot be changed (ADR-0008)."""
+    """The coefficient arrays are read-only, and the mapping cannot be changed (ADR-0012)."""
     ion = cft.IonData("Ce")
     with pytest.raises(ValueError):
         ion.form_factor_coefficients[key][0] = 0.0

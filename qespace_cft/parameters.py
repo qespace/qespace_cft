@@ -40,6 +40,14 @@ class CrystalFieldParameters:
     immutable. Whether there is a set axis follows the form of ``values``,
     never its length: ``(1, K)`` gives one set on a set axis (ADR-0011).
 
+    The parameters are given in the local Cartesian frame of CONV-0004, z
+    the quantisation axis; the J matrices, the field ``Bxyz`` of an
+    :class:`~qespace_cft.Ion` and the ``Qxyz`` of the observables are in
+    the same frame. CONV-0004 fixes no
+    direction of x and y in the plane, and the package does not relate the
+    frame to the crystal: the caller's choice of x and y is the one the
+    values are written in.
+
     Parameters
     ----------
     indices : sequence of (int, int), length K
@@ -208,7 +216,11 @@ def allowed(point_group: str | int) -> list[tuple[int, int]]:
 
     From Table 7 of the McPhase manual (M. Rotter, after Bauer and Rotter,
     2009), with z along the main symmetry axis; relations between parameters
-    (cubic B44 = 5 B40) are not included.
+    (cubic B44 = 5 B40) are not included. z is the quantisation axis of
+    CONV-0004. CONV-0004 fixes no direction of x and y in the plane, and
+    the table's setting of them is not stated here, so a pair (l, m), m ≠ 0,
+    is allowed in the table's setting, not necessarily in another choice of
+    x and y.
 
     Parameters
     ----------

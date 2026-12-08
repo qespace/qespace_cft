@@ -22,9 +22,10 @@ autodoc_mock_imports = ["numpy"]
 
 # -- Project information -----------------------------------------------------
 
-project = "qespace_cef"
+project = "qespace_cft"
 
-# The full version, read from the installed package (set in pyproject.toml)
+# The full version, read from the installed distribution (set in pyproject.toml),
+# still named qespace_cef until the release of 2.0.
 release = _version("qespace_cef")
 
 
@@ -39,6 +40,9 @@ extensions = [
     "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",
 ]
+# The Attributes sections as field lists: the properties they name are
+# documented once, by autodoc.
+napoleon_use_ivar = True
 
 # Add any paths that contain templates here, relative to this directory.
 
