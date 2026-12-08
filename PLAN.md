@@ -42,7 +42,8 @@ Then the maintainer, in this order: renames the GitHub repository
 `qespace/qespace_cef` to `qespace/qespace_cft` (GitHub redirects the old
 URLs, which the 1.3.1 warning's link to `BUGS.md` relies on: no new
 repository may take the old name), merges, tags `v2.0.0` on `main` and
-pushes. Publishing anywhere else is the maintainer's (Q177).
+pushes. No PyPI (Q177): a GitHub release from the tag, with release notes,
+sdist and wheel prepared by the advisor from the merged `main`.
 
 **Files.** `pyproject.toml`, `uv.lock`, `qespace_cft/__init__.py`,
 `tests/cft/test_init.py`, `docs/conf.py`, `DEV.md`, `README.md`,
@@ -62,8 +63,18 @@ frozen references.
 
 ## After 2.0
 
-The other open findings are not needed for 2.0; AUDIT.md marks each with
-its importance (Q154).
+First **a cleanup of the files**, scope to be agreed with the maintainer.
+Candidates: `CHANGELOG.md` (its header still says `qespace_cef`; the 2.0.0
+section keeps development-time lines now false: "drafts ADR-0010 to
+ADR-0013", "the draft CONV-0016", "removed at 2.0", and `sympy` moving to
+the group `symbolic`, which the same section says is removed);
+`AUDIT_GPT.md` (findings on v1 with links into deleted files; what is open
+moves to `AUDIT.md`); the name `qespace_cef` in `CLAUDE.md`, the skills
+and the title of `ARCHITECTURE.md`; merged branches and old worktrees; the
+folder `packages/qespace_cef` (the maintainer's).
+
+Then the other open findings, which 2.0 did not need; AUDIT.md marks each
+with its importance (Q154).
 
 Then **the g-tensor (C7)** and **the mean field (D3)**, each after its
 draft CONV.
