@@ -19,7 +19,7 @@ def _read_only(values) -> np.ndarray:
 class IonData:
     r"""The free trivalent rare-earth ion: its ground J multiplet and form factor.
 
-    Immutable (ADR-0008): the attributes cannot be assigned, and the arrays
+    Immutable (ADR-0012): the attributes cannot be assigned, and the arrays
     are read-only.
 
     Parameters
