@@ -7,7 +7,6 @@ license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [
         {name = 'Michal Stekiel', email = 'michal.stekiel@frm2.tum.de'},
-        {name = 'Petr Čermák'},
 ]
 requires-python = ">=3.12"
 dependencies = [
