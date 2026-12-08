@@ -6,81 +6,86 @@ The step being worked on now, in the form of CLAUDE.md 2.3. It borrows from
 tracking, not a rule (ADR-0004). Ideas for later are in
 [`ROADMAP.md`](ROADMAP.md).
 
-## Now: `fix/v1.3.1` (2.0, step 3 of 7; Q153, Q156)
+## Now: `refactor/remove-qespace-cef` (2.0, step 4 of 7; Q151, A5, A9, D7)
 
-**Goal.** 1.3.1, the last v1 release: 1.3.0 unchanged, except that
-`import qespace_cef` says it has known bugs, where they are listed, and
-that the package moves to `qespace_cft` 2.0. No bug is fixed in it: the 45
-v1 commits on `main` since `v1.3.0` include 14 breaking ones, which reach
-users with 2.0, not in a 1.x release.
-
-**The branch** is cut from the tag `v1.3.0`, not from `main`, and is never
-merged into `main`. Its checkout holds 1.3.0's own `CLAUDE.md`; the rules
-are `main`'s (`git show main:CLAUDE.md`, `main:decisions/`).
+**Goal.** v1 leaves `main`: the package `qespace_cef/`, its tests, its
+documentation pages and the configuration that names it. Nothing of
+`qespace_cft` changes: its tests stay the same tests with the same results.
+1.3.1 keeps v1 for its users, at the tag `v1.3.1` (merged `2933cdb`).
+The distribution keeps the name `qespace_cef` until the release (step 7),
+so `importlib.metadata.version("qespace_cef")` stays as it is.
 
 **Steps.** One commit each:
 
-1. `docs: the known bugs of 1.3.0`. A new `BUGS.md`. Each bug: the
-   functions it affects, what is wrong and how large, a workaround if
-   there is one, and whether `qespace_cft` 2.0 fixes it (with the AUDIT
-   ID). Sources: the fixes on `main` since the tag (`git log
-   v1.3.0..main -- qespace_cef`, `main:CHANGELOG.md`), the audit of v1
-   (`git show b6c4996:AUDIT.md`), `main:AUDIT_GPT.md`, and the tables
-   branch (merged in `5a83b55`):
-   - Ce's form factor is Ce²⁺'s (P13);
-   - Nd α and the γ of Tb, Ho, Er are wrong (P14; the right values in
-     `main:qespace_cft/tables.py`);
-   - the point groups C2, Cs and C2h allow m = ±3, and Ci is missing (H6);
-   - `qespace_cef/atoms-form-factors.txt` has Er²⁺ ⟨j₂⟩ C = 0.8679, the
-     booklet 0.8579, its only difference from the booklet
-     (`main:tests/data/check_ndb_form_factors.py`); a bug only if 1.3.0
-     reads that file.
+1. `refactor: move the symbolic scripts to qespace_cft/symbolic` (Q151,
+   A5). `git mv qespace_cef/symbolic qespace_cft/symbolic`, with its own
+   `cefmatrices.py`; the scripts are not changed. No `__init__.py`: nothing
+   of `qespace_cft` imports it and `import qespace_cft` loads neither it
+   nor sympy (CLAUDE.md 5.1; a test checks both). Its `README.md` says
+   so, and that it is experimental. In `pyproject.toml` the comment of the
+   group `symbolic` and ruff's `extend-exclude`; in `noxfile.py` the
+   doctests' `--ignore`.
+2. `refactor!: remove qespace_cef`. Deleted:
+   - `qespace_cef/` (with `atoms-form-factors.txt` and
+     `thermodynamics-magnetism.png`, A9);
+   - v1's tests: `tests/test_cefion.py`, `test_cefmatrices.py`,
+     `test_cefpars.py`, `test_constants.py`, `test_ion.py`,
+     `test_observables.py`, `test_performance.py`;
+   - `tests/write_v1_references.py` (Q164): the frozen file stays, and
+     `tests/cft/_v1_frozen.py` names the commit before this one where the
+     writer can be read and run;
+   - `tests/reference/old_stevens.py` and `pycrystalfield.py`, used only by
+     v1's tests (D7); `tests/reference/mcphase.py` stays
+     (`tests/cft/test_operators.py`);
+   - the four v1 pages of `docs/source/` and their lines in
+     `docs/index.rst` (Q166); the v2 pages come with step 5.
 
-   Every bug is checked on 1.3.0 itself, run on the branch, not assumed
-   from `main`: a bug that doesn't show at 1.3.0 is left out and
-   reported. Sizes are measured, not estimated.
-2. `feat: warn on import of the known bugs and the move to qespace_cft`.
-   `import qespace_cef` warns once with a `FutureWarning` (shown by
-   default, unlike `DeprecationWarning`): 1.3.x has known bugs, listed at
-   `https://github.com/qespace/qespace_cef/blob/v1.3.1/BUGS.md`, and the
-   package moves to `qespace_cft` 2.0. A test checks the warning, its
-   category and the URL.
-3. `chore: release 1.3.1`. `uv version 1.3.1` (it updates `uv.lock`) and a
-   1.3.1 entry in `CHANGELOG.md`: the warning and `BUGS.md`.
+   Changed: `pyproject.toml` (`module-name = ["qespace_cft"]`, the
+   per-file ignore of `qespace_cef/__init__.py`; the perf marker if
+   nothing else uses it), `noxfile.py` (doctests of `qespace_cft` only),
+   `tests/data/check_itc_form_factors.py` and `check_ndb_form_factors.py`
+   without their comparison with v1's file (Q165; its result, one
+   difference, Er²⁺ ⟨j₂⟩ C, stays in their docstrings), the docstrings of
+   `qespace_cft/__init__.py` and `tests/cft/_v1_frozen.py` that speak of
+   v1 as present, and the sentence on `tests/reference/` in
+   `tests/crosscheck/pycrystalfield/AUDIT_PCF.md`. `BREAKING CHANGE:`
+   `import qespace_cef` fails; v1 is 1.3.1, at the tag.
+3. `docs: v2 only in ARCHITECTURE.md, DEV.md and CHANGELOG.md`. The v1
+   parts of `ARCHITECTURE.md` (module map, test tree, Operators) and
+   `DEV.md` go; an "Unreleased" entry in `CHANGELOG.md` says that
+   `qespace_cef` is removed, where v1 lives (`v1.3.1`), and where the
+   symbolic scripts went. `README.md` waits for step 5 (D1).
 
-The maintainer tags `v1.3.1` on the branch and pushes it; the URL works
-from then on. Afterwards, on the maintainer's word, a one-commit branch
-from `main`: `docs: 1.3.1 in the changelog`, an entry in `main`'s
-`CHANGELOG.md` pointing to the tag.
+**Files.** `qespace_cef/` (deleted), `qespace_cft/symbolic/` (moved in),
+`qespace_cft/__init__.py` (docstring), `tests/test_*.py` of v1 and
+`tests/write_v1_references.py` (deleted), `tests/reference/old_stevens.py`
+and `pycrystalfield.py` (deleted), `tests/cft/_v1_frozen.py` (docstring),
+`tests/cft/test_init.py` (the test of step 1),
+`tests/data/check_itc_form_factors.py`, `check_ndb_form_factors.py`,
+`tests/crosscheck/pycrystalfield/AUDIT_PCF.md`, `docs/index.rst`,
+`docs/source/` (deleted), `pyproject.toml`, `noxfile.py`, `uv.lock` (only
+if `uv lock` changes it), `ARCHITECTURE.md`, `DEV.md`, `CHANGELOG.md`. Not
+`tests/data/*.json`, `examples/` (step 6), `README.md` (step 5).
 
-**Files.** On `fix/v1.3.1`: `BUGS.md` (new), `qespace_cef/__init__.py`,
-`tests/test_init.py` (new), `pyproject.toml`, `uv.lock`, `CHANGELOG.md`.
-Nothing else of 1.3.0 changes. On `main` afterwards: `CHANGELOG.md` only.
+**Risks.** A v2 file that still reads a v1 file shows only when v1 is
+gone: run the suite, the doctests and both check scripts after step 2.
+`uv_build` packs `qespace_cft/symbolic/` into the wheel with the rest;
+that is intended (Q167).
 
-**Risks.** A bug of the audits may not show at 1.3.0, or show differently
-there; the report says so. A warning at import shows in every v1 user's
-scripts and tests once per process, which is its purpose.
+**The report** compares the node IDs of `tests/cft` and
+`tests/crosscheck` before and after: the same set, the same outcome.
 
-**The report** lists every bug with how it was checked at 1.3.0 and its
-size, and the ones left out with the reason.
-
-**Tests.** 1.3.0's suite (`tests/`) passes with the new test; ruff on the
-changed files with `main`'s settings.
+**Tests.** On `main` at `2933cdb`: 1909 passed, 19 xfailed, of which v1's
+tests are 611 passed and 19 xfailed, `tests/cft` 1298 passed. After step
+2: 1298 passed, 0 xfailed, and 14 doctests (v1's 7 go); the crosscheck
+session unchanged (208 passed); ruff on the whole repository except
+`examples/`; `nox`.
 
 ## After that: the rest of 2.0
 
 Each a branch of its own, in this order; the maintainer's decisions of
 2026-12-06 (Q151 to Q154) are folded in.
 
-4. **`refactor!: remove qespace_cef`.** `qespace_cef/` and v1's own tests
-   (`tests/test_*.py`), `tests/reference/` where nothing of v2 uses it
-   (AUDIT D7), v1's files without a use (A9), the v1 parts of
-   `ARCHITECTURE.md`, `DEV.md` and `pyproject.toml` (`module-name`); v1's
-   findings of AUDIT.md section 6 close with it. `qespace_cef/symbolic/`
-   moves to a subpackage `qespace_cft.symbolic` (Q151), uncoupled from the
-   rest: nothing of `qespace_cft` imports it, `import qespace_cft` doesn't
-   load it or sympy (CLAUDE.md 5.1), and it stays experimental, as its
-   README says, until it becomes an API of its own (ROADMAP.md).
 5. **`docs: v2 documentation`.** `README.md` for v2 under the new name
    (D1); the Sphinx pages; the migration guide from `NAMING.md`; a 2.0
    entry in `CHANGELOG.md` that leads with the rename; the stale ADR

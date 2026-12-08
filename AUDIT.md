@@ -132,7 +132,9 @@ Each script states its reference, status and `OPEN:` points.
    mock-up of the observables; A17.
 6. A pinned release (review L4); `nox` is green.
 7. Done (`5a83b55`): the data with sources, P13, P14, H6.
-8. 1.3.1, the last v1 release: an import warning and `BUGS.md`, the known bugs of 1.3.0.
+8. Done: 1.3.1, the last v1 release, at the tag `v1.3.1` (`ad977de`): an
+   import warning and `BUGS.md`, the known bugs of 1.3.0; recorded on `main`
+   in `2933cdb`.
 
 The order of the branches is in `PLAN.md`; the findings marked **2.0** in
 section 3 are the ones these items settle.
