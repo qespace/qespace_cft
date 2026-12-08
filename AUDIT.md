@@ -18,17 +18,17 @@ its feature or decision comes.
 
 ## 1. What v2 holds
 
-- **The package** `qespace_cft` (`import qespace_cft as cft`), next to v1
-  until 2.0: `IonData`, `CrystalFieldParameters`, `Ion` (with
+- **The package** `qespace_cft` (`import qespace_cft as cft`), alone
+  since v1 was removed (`fd04a41`; v1 is 1.3.1, at the tag `v1.3.1`): `IonData`, `CrystalFieldParameters`, `Ion` (with
   `with_field`), `StevensOperators`; the observables
   `boltzmann_population`, `thermodynamics`, `magnetization`,
   `susceptibility`, `scattering_weights`, `cross_section_crystal`,
   `cross_section_powder`; `constants`, `config`.
 - **Decided:** ADR-0004 and ADR-0009 to ADR-0013; CONV-0001 to CONV-0007,
   CONV-0011, CONV-0013 to CONV-0015 accepted; CONV-0016 a draft (section 4).
-- **Checked:** pytest 1909 passed, 19 xfailed (v1's known problems) on
-  `5a83b55`;
-  doctests of both packages; ruff on `qespace_cft` and `tests`. Every
+- **Checked:** pytest 1298 passed on `fd04a41`, the same outcomes as
+  before v1 was removed; 14 doctests; ruff on the whole repository but
+  `examples/`. Every
   result of v2 equals v1's (in a field, v1's at −B), to `config.rtol` or
   bit for bit.
 - **`nox`** on `42b3fd5` (`test/nox-green`, merged in `2979ba8`): every
@@ -91,7 +91,6 @@ Each script states its reference, status and `OPEN:` points.
 | D4 | 2.0 (docs) | docs | Nothing says how the local frame relates to the crystal axes in the plane; `allowed()` says only "z along the main symmetry axis" (CONV-0004: the crystal frame later) | Say it in the docstrings now; the crystal frame with qespace's crystallography |
 | D5 | 2.0 (docs) | rule | References to superseded ADRs: `ion.py` (`eigenvectors`, ADR-0007), `ion_data.py` (ADR-0008), `tests/cft/test_ion_data.py` (ADR-0008, twice) | Point to ADR-0011 and ADR-0012 |
 | D6 | later | suggestion | No unit mK for parameters; no line shape for excitations (CONV-0014 leaves it to the user) | Leave, or add with D2 |
-| D7 | 2.0 (removal) | docs (v1) | v1's `ARCHITECTURE.md` (Operators) and the strict `xfail` in `tests/test_cefmatrices.py` say PyCrystalField's O_l^m have the opposite sign for l + m odd. That holds for the copy in `tests/reference/pycrystalfield.py` (run: exactly opposite for 16 operators), not for PyCrystalField at `de5abbf`, which equals CONV-0001 for every (l, m) with its basis reversed (`tests/crosscheck/`) | Say it of the copy, or drop the copy; with the removal of v1 at 2.0 |
 
 ### 3.3 Code, dependencies and tests
 
@@ -102,6 +101,7 @@ Each script states its reference, status and `OPEN:` points.
 | A17 | 2.0 (examples) | rule | `ruff check .` fails: 21 errors, all in the maintainer's older scripts `examples/fit_cef_mock.py` and `examples/CePdAl3/CePdAl3-analysis*.py` (they use `mikibox`) | Exclude them from ruff, move them out of `examples/`, or update them to v2 |
 | T3 | soon | suggestion | `tests/cft/test_pycrystalfield_references.py` imports the private `_levels` (CLAUDE.md 6.2 prefers the public entry point, `get_degeneracies`); the crosscheck run prints 1142 of our own odd-rank warnings, from the parameter sets that include odd ranks on purpose | Use the public name; mark the warnings as expected in those tests |
 | A19 | soon | rule | `IonData.name` is public in the code but not in ADR-0013's register (a public name enters the register by an ADR; `NAMING.md`, Open) | Add it with the next ADR that changes the register, or make it private |
+| T4 | soon | suggestion | `tests/data/check_itc_form_factors.py` and `check_ndb_form_factors.py` compare Ce with the tables' Ce²⁺ rows, while `_IONS` holds Ce³⁺ from Lisher and Forsyth since `5a83b55`: all 14 differences each script reports are Ce's, so a real one elsewhere would be hard to see | Compare Ce with Lisher and Forsyth, as `tests/cft/test_tables.py` does, or report it as skipped |
 
 ## 4. Open decisions
 
@@ -118,9 +118,9 @@ Each script states its reference, status and `OPEN:` points.
 
 ## 5. What 2.0 needs
 
-1. Remove `qespace_cef/` and the findings that go with it (section 6).
-   Decide where `qespace_cef/symbolic/` (the maintainer's experiments, A5)
-   and v1's files without a use (A9) go.
+1. Done (`fd04a41`): `qespace_cef/` removed with its tests, documentation
+   pages and the maintainer's sympy trials (Q168, superseding Q151); v1's
+   items of section 6 have ended.
 2. Done (`befb44f`): the tests of `tests/cft/` compare with v1's results
    frozen in `tests/data/v1_references.json` (v1 at commit `8d671d1`) and
    import no `qespace_cef`; they pass with v1 unavailable. Beside them the
@@ -144,7 +144,7 @@ section 3 are the ones these items settle.
 Every item of the previous audit and of the independent review
 (`AUDIT_GPT.md`), with where it stands in v2. **Open** items are in
 sections 3 and 4; **settled** ones are done in v2 by the decision named;
-**v1** ones end when `qespace_cef` is removed at 2.0 (section 5). The code
+**v1** ones ended with the removal of `qespace_cef` (`fd04a41`). The code
 still cites P13, P14, P21 and H6, settled now.
 
 | ID | Finding of the v1 audit | In v2 |
@@ -158,11 +158,11 @@ still cites P13, P14, P21 and H6, settled now.
 | A2 | `CEFion` is stateful | settled: `Ion` immutable, computed on first access (ADR-0010) |
 | A3 | the field in two places | settled: the field is the `Ion`'s only (ADR-0010, ADR-0012) |
 | A4 | no `__all__` | settled: every module, tested (ADR-0013, rule 10) |
-| A5 | a second, sympy construction of the J matrices in `symbolic/` | v2 builds everything from `operators.J_*` (CONV-0005); `symbolic/` is v1's, section 5 |
+| A5 | a second, sympy construction of the J matrices in `symbolic/` | settled: v2 builds everything from `operators.J_*` (CONV-0005); `symbolic/` removed with v1 (Q168) |
 | A6 | 49 hand-written operators | open: section 3.3 |
 | A7 | point group stored, not used | open: section 3.3 |
 | A8 | ion data rebuilt in `Ion.__init__` | settled: one private module `tables` |
-| A9 | files shipped without a use | v1: section 5 |
+| A9 | files shipped without a use | settled: removed with v1 (`fd04a41`) |
 | A10 | bare `Exception`, `NameError`, `KeyError`; absolute Hermiticity check | settled: `TypeError`, `ValueError`, `NotImplementedError` at the boundary (run: unknown ion, point group, notation); no Hamiltonian taken as input |
 | A11 | tolerances outside `config` | settled: `config.rtol`, `config.E_floor` only; no other tolerance in `qespace_cft` (grep) |
 | A14 | two access paths to the operators | settled: `StevensOperators(J)[l, m]` (ADR-0010) |
