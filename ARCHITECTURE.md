@@ -58,7 +58,7 @@ the Sphinx build. `AUDIT.md`, `PLAN.md` and `ROADMAP.md` track the work.
 ## qespace_cft (v2, in progress)
 
 The v2 package (ADR-0010), used as `import qespace_cft as cft`, with the
-names of ADR-0013 and the layout of ADR-0007 and ADR-0011
+names of ADR-0013 and the layout of ADR-0011
 (ADR-0010 to ADR-0013, all accepted).
 Built branch by branch (`PLAN.md`); so far the operators, the inputs, the
 `Ion` in its crystal field and a field, and the thermal observables,
