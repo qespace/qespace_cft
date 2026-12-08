@@ -19,7 +19,7 @@ and without the paper's molecular field (# WISH).
 CONVs: CONV-0001 (Stevens operators), CONV-0003 (units), CONV-0004 (local
 frame), CONV-0005 (basis), CONV-0006 (Zeeman term), CONV-0007 (cross
 section), CONV-0011 (basis inside a level), CONV-0014 (energies,
-excitations as pairs), CONV-0015 (levels), draft CONV-0016
+excitations as pairs), CONV-0015 (levels), CONV-0016
 (susceptibility in a field).
 """
 
@@ -170,7 +170,7 @@ print(
     f"  I->IV / I->III at 2 K, E_i = 13.7 meV: {s2[0, 3] / s2[0, 2]:.2f} (figure, peak heights: about 2.0)"
 )
 
-# --- Susceptibility in 1 T (draft CONV-0016) ----------------------------------
+# --- Susceptibility in 1 T (CONV-0016) ----------------------------------------
 # The paper's χ is measured in a field of 1 T; it is taken as M/B from the
 # magnetisation at 1 T, and dM/dB at 1 T (CONV-0016) is printed beside it.
 # OPEN: the figure doesn't say whether its χ is M/H or dM/dH; M/H is the

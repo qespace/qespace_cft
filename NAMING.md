@@ -37,7 +37,7 @@ bd310fc:NAMING.md`). `qespace_cef/symbolic/` and private names are left out.
    `CrystalFieldParameters([(2, 0), (4, -3)], [1.0, 0.1])`; values are
    stored in meV, whatever `units` they were given in.
 7. **χ in a field.** v1's `susceptibility` is the zero-field χ whatever
-   field the ion has; v2's is dM/dB at the ion's field (draft CONV-0016,
+   field the ion has; v2's is dM/dB at the ion's field (CONV-0016,
    AUDIT P22). At B = 0 they agree for a crystal field without odd ranks.
 
 ## Objects and modules

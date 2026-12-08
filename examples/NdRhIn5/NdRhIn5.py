@@ -17,8 +17,8 @@ the antiferromagnetic order (# WISH).
 
 CONVs: CONV-0001 (Stevens operators), CONV-0003 (units), CONV-0004 (local
 frame), CONV-0005 (basis), CONV-0006 (Zeeman term), CONV-0011 (basis
-inside a level), CONV-0013 (χ at zero field), CONV-0014 (energies),
-CONV-0015 (levels), draft CONV-0016 (χ in a field, not used here).
+inside a level), CONV-0014 (energies), CONV-0015 (levels), CONV-0016
+(χ, used here at zero field).
 """
 
 from pathlib import Path
@@ -112,9 +112,9 @@ R = N_A * K_B_SI  # J K^-1 mol^-1
 # χ in μB/T per ion -> emu mol^-1 (Oe^-1): N_A μB(emu) χ / (10^4 Oe per T)
 EMU_PER_MOL = N_A * MU_B_CGS / 1e4
 
-# --- Susceptibility at zero field (CONV-0013) ----------------------------------
+# --- Susceptibility at zero field (CONV-0016) ----------------------------------
 # OPEN: the figure doesn't give the measuring field; χ is taken at B = 0,
-# the linear response of CONV-0013.
+# the linear response of CONV-0016.
 # Frame: z along [001] (the fourfold axis), x along [100] (CONV-0004).
 # OPEN: the figure doesn't state the frame of the parameters; z along c is
 # the usual setting of the 4/mmm site.

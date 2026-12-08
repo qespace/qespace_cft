@@ -4,7 +4,7 @@ title: Single-ion magnetic susceptibility
 status: accepted
 owner: qespace_cef
 supersedes: CONV-0009
-superseded_by:
+superseded_by: CONV-0016
 ---
 
 ## Statement

@@ -1,7 +1,7 @@
 ---
 id: CONV-0016
 title: Single-ion magnetic susceptibility in a field
-status: draft
+status: accepted
 owner: qespace_cef
 supersedes: CONV-0013
 superseded_by:
@@ -93,9 +93,8 @@ References:
   p. 76.
 
 The maintainer checked the zero-field formula on 2026-11-20 against Van
-Vleck's 1932 book and Eq. (2.1.18) of Jensen and Mackintosh (CONV-0013).
-OPEN: the term `−<J_α><J_β>/(k_B T)` against Eq. (2.1.18), to be checked by
-the maintainer before acceptance.
+Vleck's 1932 book and Eq. (2.1.18) of Jensen and Mackintosh (CONV-0013),
+and the term `−<J_α><J_β>/(k_B T)` against Eq. (2.1.18) on 2026-12-08.
 
 ## Consequences
 
