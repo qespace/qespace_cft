@@ -1,6 +1,6 @@
 ---
 name: implementation-round
-description: Start an implementation round of qespace_cef from PLAN.md. Checks that the plan is ready, starts a fresh implementer session in its own worktree with the standard brief, opens it in split view, and hands over to review-round when it reports. Use only when the maintainer says to start the round ("start", "commit and start", "start a worker"), never on your own initiative.
+description: Start an implementation round of qespace_cft from PLAN.md. Checks that the plan is ready, starts a fresh implementer session in its own worktree with the standard brief, opens it in split view, and hands over to review-round when it reports. Use only when the maintainer says to start the round ("start", "commit and start", "start a worker"), never on your own initiative.
 ---
 
 # Implementation round
@@ -53,7 +53,7 @@ The brief:
 > (read it first, section 10 in particular, then the decisions in
 > `decisions/` that PLAN.md cites, then `ARCHITECTURE.md` and `DEV.md`).
 >
-> You are the implementer, in your own git worktree of `qespace_cef`, on your
+> You are the implementer, in your own git worktree of `qespace_cft`, on your
 > own branch (its name, given by the app, stands in for `<branch>`; don't
 > rename it). The maintainer has approved this plan: commit on your branch
 > without asking (CLAUDE.md 1.3). Never commit on `main`, never merge, never

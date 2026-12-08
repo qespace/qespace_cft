@@ -1,6 +1,6 @@
 ---
 name: review-round
-description: Review an implementer's branch of qespace_cef against PLAN.md, CLAUDE.md and the accepted ADRs and CONVs, independently of the implementer's own report, and report to the maintainer with numbers. Use when an implementer started by implementation-round reports done, or when the maintainer asks to review a branch.
+description: Review an implementer's branch of qespace_cft against PLAN.md, CLAUDE.md and the accepted ADRs and CONVs, independently of the implementer's own report, and report to the maintainer with numbers. Use when an implementer started by implementation-round reports done, or when the maintainer asks to review a branch.
 ---
 
 # Review round

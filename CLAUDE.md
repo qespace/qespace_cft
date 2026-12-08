@@ -1,6 +1,6 @@
-# qespace_cef: instructions for Claude Code
+# qespace_cft: instructions for Claude Code
 
-`qespace_cef` is scientific code for the problem of a magnetic ion in a crystal
+`qespace_cft` is scientific code for the problem of a magnetic ion in a crystal
 electric field (CEF): building the CEF Hamiltonian, diagonalising it, and
 computing the observables that follow from it. Results go into the maintainer's
 research, so **correctness and traceability come before speed and features.**
@@ -108,7 +108,7 @@ holds for subagents and worktrees.
       value;
    3. a value that is missing is reported as missing, not guessed.
 3. Every quantity in the API and in docstrings states its unit.
-4. `qespace_cef` is a package of the qespace suite. Suite ADRs and CONVs, and
+4. `qespace_cft` is a package of the qespace suite. Suite ADRs and CONVs, and
    decisions taken from elsewhere, reach this repository as copies in
    `decisions/`, which keep their ID and say where they came from. A copy is
    never edited here.
@@ -132,7 +132,7 @@ holds for subagents and worktrees.
 
 1. The core is computational and needs only `numpy`; no `scipy`.
    Plotting and other optional packages are extras, imported lazily inside
-   functions; `import qespace_cef` never imports them.
+   functions; `import qespace_cft` never imports them.
 2. Prefer the smallest change that works: plain functions, explicit code, no
    layers or abstractions before a feature needs them. When one is added,
    update `ARCHITECTURE.md` in the same change.
@@ -155,7 +155,7 @@ holds for subagents and worktrees.
 
 ## 6. Tests
 
-1. `tests/` mirrors the package: `qespace_cef/<pkg>/<module>.py` is tested in
+1. `tests/` mirrors the package: `qespace_cft/<pkg>/<module>.py` is tested in
    `tests/<pkg>/test_<module>.py`. Move and rename tests with their modules.
 2. Test behaviour through the public entry point and assert a result, not just
    that the code ran. Prefer `parametrize` or tables over copied tests.
