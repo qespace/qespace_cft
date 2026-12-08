@@ -36,15 +36,6 @@ uv run ruff format --check .      # `uv run ruff format .` to apply
 uv run nox                        # before a release: numpy x Python matrix and crosscheck
 ```
 
-### Against v1, frozen
-
-The tests of `qespace_cft` (`tests/cft/`) compare with v1's results frozen
-in `tests/data/v1_references.json`: v1 at commit 8d671d1 (its version string 1.3.0; 45 commits to `qespace_cef/` after the release v1.3.0, 14 of them breaking), not
-the released 1.3.0. They are read through `tests/cft/_v1_frozen.py`;
-none imports `qespace_cef` (a test asserts it). v1 and the file's writer,
-`tests/write_v1_references.py`, are removed; both can be read and run at
-commit 63a0fe6. A new comparison with v1 needs another reference.
-
 ### Against PyCrystalField
 
 `tests/crosscheck/` compares `qespace_cft` with PyCrystalField, pinned in
@@ -88,10 +79,6 @@ file is written by `write_references.jl`, cold, and regenerated only when
 Sunny's environment (`Manifest.toml`, whose hash the file holds) changes
 (CLAUDE.md 6.7). The conventions are in `tests/crosscheck/sunny/AUDIT_SUNNY.md`.
 
-`uv run pytest` reports the known problems from `AUDIT.md` as `xfailed`.
-They are strict: a fixed problem shows as a failure (XPASS) until its
-marker is removed.
-
 ### numpy and Python matrix
 
 `noxfile.py` runs the tests and the doctests in fresh uv environments:
@@ -121,9 +108,11 @@ uv run python docs/build.py       # Sphinx, into docs/_build/html
 ## Releases
 
 The version is set in `pyproject.toml` only, and `__version__` reads it from
-the package metadata. As done for 1.3.0:
+the package metadata. As done for 2.0.0:
 
-1. On a branch: `uv version --bump minor` (or `patch`, `major`), and the
-   `Unreleased` section of `CHANGELOG.md` renamed to the new version.
-2. After the maintainer's review, merged into `main`.
-3. The maintainer tags `main` as `vX.Y.Z` and pushes `main` and the tag.
+1. On a branch: `uv version X.Y.Z` (it updates `uv.lock`), the `Unreleased`
+   section of `CHANGELOG.md` renamed to the new version, and `uv run nox`.
+2. The maintainer merges it into `main`, tags `main` as `vX.Y.Z` and pushes
+   `main` and the tag.
+3. A GitHub release from the tag, with release notes and the sdist and wheel
+   of `uv build`; nothing goes to PyPI.
