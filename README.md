@@ -13,18 +13,17 @@ DOI: [10.1093/oso/9780198862314.001.0001](https://doi.org/10.1093/oso/9780198862
 
 ## Installation
 
-Until the release of 2.0 the distribution is still named `qespace_cef` and
-installed from this repository. With [`uv`](https://docs.astral.sh/uv/),
+Installed from this repository. With [`uv`](https://docs.astral.sh/uv/),
 from GitHub:
 
 ```bash
-uv add git+https://github.com/qespace/qespace_cef@main
+uv add git+https://github.com/qespace/qespace_cft@main
 ```
 
 or from a local checkout, editable:
 
 ```bash
-uv add --editable path/to/qespace_cef
+uv add --editable path/to/qespace_cft
 ```
 
 Requires Python ≥ 3.12 and `numpy` ≥ 1.26; numpy 1 and 2 are both tested.

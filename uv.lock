@@ -1185,7 +1185,7 @@ wheels = [
 ]
 
 [[package]]
-name = "qespace-cef"
+name = "qespace-cft"
 version = "1.3.0"
 source = { editable = "." }
 dependencies = [
