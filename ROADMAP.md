@@ -48,13 +48,11 @@ Features whose physics isn't decided yet (AUDIT.md, section 4):
   D3). The NdPd5Al2 and NdRhIn5 examples show what they would reproduce.
 - **The g-tensor** of the ground doublet, as G or its principal values and
   axes; non-Kramers doublets too (C7; v1's P4, P17).
-- **χ in a field** is in the code as the draft CONV-0016; it is accepted
-  after the maintainer's check of Eq. (2.1.18).
 
 ## Fitting
 
-Sketched in `examples/fit_cef_mock.py`, written on v1-era objects and no
-longer running (AUDIT A17).
+`examples/fit_cef.py` does the first two items below as a script, on the
+v2 API; as part of the package:
 
 - One `model(values)` for every data set (peak energies and intensities,
   χ(T), M(H)), built on `CrystalFieldParameters.with_values` and parameter

@@ -25,7 +25,8 @@ its feature or decision comes.
   `susceptibility`, `scattering_weights`, `cross_section_crystal`,
   `cross_section_powder`; `constants`, `config`.
 - **Decided:** ADR-0004 and ADR-0009 to ADR-0013; CONV-0001 to CONV-0007,
-  CONV-0011, CONV-0013 to CONV-0015 accepted; CONV-0016 a draft (section 4).
+  CONV-0011, CONV-0014 to CONV-0016 accepted (CONV-0016 superseding
+  CONV-0013 on 2026-12-08).
 - **Checked:** pytest 1298 passed on `fd04a41`, the same outcomes as
   before v1 was removed; 14 doctests; ruff on the whole repository but
   `examples/`. Every
@@ -96,7 +97,6 @@ Each script states its reference, status and `OPEN:` points.
 |---|---|---|---|
 | A6 | later | suggestion | `StevensOperators` builds its 49 operators from hand-written formulas | Generate them from one closed formula later; keep the table as a test fixture |
 | A7 | later | suggestion | `point_group` is stored, not used: `CrystalFieldParameters` accepts any (l, m), allowed or not; `allowed` has no relations between parameters | Decide what point-group support is (ROADMAP.md) |
-| A17 | 2.0 (examples) | rule | `ruff check .` fails: 21 errors, all in the maintainer's older scripts `examples/fit_cef_mock.py` and `examples/CePdAl3/CePdAl3-analysis*.py` (they use `mikibox`) | Exclude them from ruff, move them out of `examples/`, or update them to v2 |
 | T3 | soon | suggestion | `tests/cft/test_pycrystalfield_references.py` imports the private `_levels` (CLAUDE.md 6.2 prefers the public entry point, `get_degeneracies`); the crosscheck run prints 1142 of our own odd-rank warnings, from the parameter sets that include odd ranks on purpose | Use the public name; mark the warnings as expected in those tests |
 | A19 | soon | rule | `IonData.name` is public in the code but not in ADR-0013's register (a public name enters the register by an ADR; `NAMING.md`, Open) | Add it with the next ADR that changes the register, or make it private |
 | T4 | soon | suggestion | `tests/data/check_itc_form_factors.py` and `check_ndb_form_factors.py` compare Ce with the tables' Ce²⁺ rows, while `_IONS` holds Ce³⁺ from Lisher and Forsyth since `5a83b55`: all 14 differences each script reports are Ce's, so a real one elsewhere would be hard to see | Compare Ce with Lisher and Forsyth, as `tests/cft/test_tables.py` does, or report it as skipped |
@@ -105,7 +105,6 @@ Each script states its reference, status and `OPEN:` points.
 
 | ID | Question | Waits for |
 |---|---|---|
-| CONV-0016 | Its `OPEN:`: the term −⟨J_α⟩⟨J_β⟩/k_BT against Jensen and Mackintosh, Eq. (2.1.18). PyCrystalField's numerical dM/dB agrees with it to 10⁻⁹; with odd-rank parameters the term stays at B = 0 (now in the draft) | the maintainer's check; then acceptance |
 | C7 | The g-tensor: its definition from the ground doublet, what is returned, non-Kramers doublets | a draft CONV (P4, P17) |
 | Mean field | `magnetization_exchange` and a mean-field χ (D3) | a draft CONV |
 | Q140 | CePdAl3: is the parameters' z along a or c? The data fix y along b only | the maintainer |
@@ -127,8 +126,8 @@ Each script states its reference, status and `OPEN:` points.
    name and `__version__` follow.
 4. Done (`011f6e5`): the README, the Sphinx pages and the migration guide
    (`docs/source/migration.rst`) for v2; D1, D5.
-5. `examples/` against the real API: `obs-signatures.py` is still a
-   mock-up of the observables; A17.
+5. Done (`8e5d657`): every script in `examples/` runs against `qespace_cft`,
+   and ruff passes on the whole repository; A17.
 6. A pinned release (review L4); `nox` is green.
 7. Done (`5a83b55`): the data with sources, P13, P14, H6.
 8. Done: 1.3.1, the last v1 release, at the tag `v1.3.1` (`ad977de`): an
@@ -153,7 +152,7 @@ still cites P13, P14, P21 and H6, settled now.
 | P14 | the ion table has no sources | settled: sources in `tables`, checked by tests; Nd α and the γ of Tb, Ho, Er corrected to Hutchings (`5a83b55`); v1 |
 | P17 | `abs()` in the g-tensor | open: C7, section 4 |
 | P21 | v1's moment-parallel Zeeman sign | settled: `Ion` follows CONV-0006; v2 at B equals v1 at −B; v1 |
-| P22 | v1's χ at zero field in any field | settled: CONV-0016 (draft); v1 |
+| P22 | v1's χ at zero field in any field | settled: CONV-0016; v1 |
 | A2 | `CEFion` is stateful | settled: `Ion` immutable, computed on first access (ADR-0010) |
 | A3 | the field in two places | settled: the field is the `Ion`'s only (ADR-0010, ADR-0012) |
 | A4 | no `__all__` | settled: every module, tested (ADR-0013, rule 10) |
@@ -176,7 +175,7 @@ still cites P13, P14, P21 and H6, settled now.
 | M2 | what `notation` covers | settled: Stevens only (ADR-0012) |
 | M3 | temperature arrays | settled: temperature as rows (ADR-0011) |
 | M4 | inputs mutable after solving | settled: immutable inputs (ADR-0012) |
-| M7 | the fitting sketch doesn't run | open: A17, section 5 |
+| M7 | the fitting sketch doesn't run | settled: `examples/fit_cef.py` runs on the v2 API (`8e5d657`) |
 | M9 | Ce²⁺ form factor, Stevens-factor sources | settled: P13, P14 |
 | M10 | exports, return structures | settled: `__all__`, the named tuple of `thermodynamics` (ADR-0012) |
 | L3 | references to superseded decisions | open again: D5 |
