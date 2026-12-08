@@ -1,85 +1,20 @@
 # Architecture of qespace_cef
 
-How the package is built today (version 1.3.0). Known problems are in
+How the package is built today. Known problems are in
 [`AUDIT.md`](AUDIT.md), the next step in [`PLAN.md`](PLAN.md); this file
 describes the code as it is and is updated with every change that moves a
 module, a name or a convention (CLAUDE.md, section 7).
 
-One distribution, `qespace_cef`, holds two packages (ADR-0010): v1,
-`qespace_cef/`, described in the sections below, and v2, `qespace_cft/`,
-built next to it and described in the last section. `qespace_cft` imports
-nothing from `qespace_cef`, which is removed at 2.0.
-
-## Data flow
-
-```
-Ion('Ce')                 J, gJ, Stevens factors, form-factor coefficients
-   |
-CEFpars({'B20': ...})     CEF parameters B_lm, converted to meV
-   |
-CEFion(ion, cfp, Hfield)  H = sum B_lm O_lm  - muB gJ J.H     (2J+1 x 2J+1)
-   |  diagonalize()       energies (meV, eigenvalues of H, zero at the centre
-   |                      of gravity), excitation energies, eigenvectors,
-   |                      J operators rotated into the eigenbasis
-   v
-observables               populations, S(w) and cross sections as excitations,
-                          M(H, T), chi(T), g-tensor,
-                          Z, U, F, S, Cv
-```
-
-Every observable takes a diagonalised `CEFion`. Observables in a field
-(`magnetization`, `susceptibility(method='magnetization')`) build a new
-`CEFion` with that field from the same `Ion` and `CEFpars`;
-`susceptibility(method='magnetization')` builds three per temperature, one
-per field axis.
-
-## Module map
-
-| Module | Contents | Depends on |
-|---|---|---|
-| `__init__.py` | Public API: `Ion`, `CEFpars`, `CEFion`, the module `config` and `from .observables import *`; `__version__` read from the package metadata | all below |
-| `config.py` | The one config place for tolerances (A11), read at call time: `rtol = 1e-10` and `E_floor = 1` meV of CONV-0015 | – |
-| `constants.py` | Physical constants from CODATA 2022 (e, h, c, k exact; μB), cited in the module docstring, and the unit conversions derived from them: `K2meV` and `meV2K = 1 / K2meV` (meV/K, K/meV), `uB` (meV/T), `invcm2meV` (meV per cm⁻¹); for neutron scattering `gamma_n`, `r0` (m) and `gamma_r0_sq`, (γr₀)² in barn | – |
-| `cefmatrices.py` | Angular-momentum matrices `J_x`, `J_y`, `J_z`, `J_plus`, `J_minus`, the one construction of J (CONV-0005); class `StevensBase(J)`, which takes its `Jx`, `Jy`, `Jz`, `Jp`, `Jm` from these functions and gives the Stevens operators `O_lm` for l = 0 to 6, every m, as methods `O20()`, `O4m3()` and as `StevensBase(J)['20']` | numpy |
-| `ion.py` | `Ion(name)`: rare-earth ions Ce, Pr, Nd, Sm, Tb, Dy, Ho, Er, Tm, Yb (3+). J, `gJ`, Stevens factors α, β, γ, `<j0>` and `<j2>` coefficients, and `mff(Q)`, the dipole magnetic form factor | numpy |
-| `cefpars.py` | `CEFpars(Bdict, units, pointGroup)`: dictionary of `B_lm` in meV, checked against the operators `StevensBase` implements; `allowed_Bpars(pointGroup)`, a table of the non-zero parameters for each point group | `cefmatrices`, `constants`, `data_containers` |
-| `data_containers.py` | `point_group_synonyms` (Hermann–Mauguin, Schoenflies, lattice) | numpy |
-| `cefion.py` | `_degenerate_levels(energies)`: the levels of CONV-0015 as slices of the ascending energies. `CEFion`: builds the Hamiltonian, checks that it is Hermitian, diagonalises it with `numpy.linalg.eigh` (levels ascending), rotates `Jx`, `Jy`, `Jz` into the eigenbasis; `energies`, `excitation_energies`, `magnetic_moment`, `get_degeneracies` (levels by CONV-0015, mean energies), `summary` (the level scheme as text, levels by CONV-0015, states in the canonical basis of CONV-0011, Kramers pairs only for a time-even Hamiltonian) | `ion`, `cefpars`, `cefmatrices`, `config`, `constants`, numpy |
-| `observables.py` | `boltzman_population`, `scattering_function`, `cross_section_crystal`, `cross_section_powder` (one kernel, `_cross_section_unprojected`), `magnetization`, `magnetization_exchange`, `susceptibility`, `gtensor`, `thermodynamics` | `cefion`, `constants` |
-| `symbolic/` | Experimental `sympy` scripts and their own `cefmatrices.py`. Not imported, not tested, not API | sympy (dependency group `symbolic`) |
-| `atoms-form-factors.txt` | J. Brown's form-factor table (ILL), from which the ion table in `ion.py` was generated (the generator, `composeTables`, is in the history at 747c871) | – |
-| `thermodynamics-magnetism.png`, `README.md` (in the package) | A figure and the book reference. Neither is used by the code | – |
-
-Layering inside the package, from the bottom up: `config`, `constants` and
-`data_containers` → `cefmatrices` and `ion` → `cefpars` → `cefion` →
-`observables`. Nothing imports upward.
-
-## Conventions as implemented
-
-These are what the code does today. The conventions themselves are the CONVs
-in `decisions/conventions/`; no row here sets one.
-
-| Topic | Implemented as | Where |
-|---|---|---|
-| Energy | meV internally; `CEFpars` accepts `meV`, `K`, `invcm`. `energies` are the eigenvalues of H, not shifted: with `B00 = 0` they average to zero, the centre of gravity of the J multiplet. `excitation_energies` are measured from the ground state (CONV-0010, tested) | `cefpars`, `cefion.diagonalize` |
-| Temperature, field | K; T (a 3-vector in the frame of the J operators) | `observables`, `CEFion` |
-| Momentum transfer | \|Q\| in Å⁻¹ (assumed: the code computes s = Q/4π, as in the ILL tables) | `Ion.mff` |
-| Basis | Ground J multiplet, `\|J>, \|J-1>, ..., \|-J>` (the first vector component is m = +J), Condon–Shortley phases; the J matrices are built once, by the module functions, and every other matrix from them (CONV-0005, tested) | `cefmatrices` |
-| Operators | Stevens `O_lm`; m < 0 written `m`, e.g. `O4m3`, the sine-type operators. As in McPhase (CONV-0001), tested against its table; PyCrystalField has the opposite sign for l + m odd | `cefmatrices`, `tests/test_cefmatrices.py` |
-| Parameters | `B_lm` in the Stevens convention, `H = Σ B_lm O_lm`; named `B20`, `B4m3`, ... | `cefpars`, `cefion` |
-| Zeeman term | `H_Z = -μB gJ J·H`; the moment is `+gJ <J>` | `cefion` |
-| Neutron spectra | Excitations, not functions of energy (CONV-0012): n² entries (i, f), energies `E_f − E_i` > 0 for neutron energy loss. `scattering_function`: weights `p_i <i\|J_α\|f><f\|J_β\|i>`, no neutron factor. Cross sections: `(γr₀)² (k_f/k_i) [½ g_J F(Q)]² e^{−Q²u2/3} Σ P_αβ W^{αβ}` in barn sr⁻¹ per ion, `P = δ − Q̂Q̂` (crystal) or `(2/3) δ` (powder), `k_f/k_i` at fixed `Ei`, NaN above `Ei` (CONV-0007, tested) | `observables` |
-| Thermodynamics | U and F in meV per ion from the zero of CONV-0014, S and the heat capacity in k_B per ion (CONV-0003); Boltzmann factors of `E_n − E_min`, so nothing overflows at low T; Z may leave the float range (tested) | `observables.thermodynamics` |
-| Susceptibility | The tensor `χ_αβ` in μB/T per ion, shape `S + (3, 3)` for temperatures of shape `S`, from Van Vleck's formula or a finite difference, at zero field whatever field the ion was solved in (CONV-0013, tested) | `observables.susceptibility` |
-| Degenerate levels | Grouped by CONV-0015, `\|E_m − E_n\| ≤ rtol · max(max E − min E, E_floor)` between consecutive energies, in `susceptibility`, `gtensor`, `get_degeneracies` and `summary` (tested). `eigenvectors` inside a level are whatever `eigh` returns; `summary` prints the canonical basis of CONV-0011 (tested), except where no J component splits the level (the cubic Γ3 doublet, strict xfail) | `cefion.degenerate_levels`, `CEFion.summary` |
-| Tolerance | Relative, from `config` at call time: `rtol` and `E_floor` for levels (CONV-0015), `rtol · J` for the J_z degeneracy inside a level (CONV-0011). Not yet in `config`: `Eimag_precision` (decimals) in `diagonalize`, the coefficient threshold of `summary`, the field step and tolerance of the observables (A11) | `config`, `cefion`, `observables` |
+The distribution, still named `qespace_cef`, holds one package, v2,
+`qespace_cft/` (ADR-0010), described in the last section. v1, the package
+`qespace_cef`, is removed; it is 1.3.1, at the tag `v1.3.1`.
 
 ## Dependencies
 
 Runtime: `numpy>=1.26` only, tested with numpy 1.26.0, 2.0.2 and the newest
 on Python 3.12–3.14 (`noxfile.py`, see `DEV.md`). Dependency groups (not
-published): `dev` with `pytest`, `ruff`, `nox`, `sphinx`, `furo`; `symbolic`
-with `sympy`, for the scripts in `symbolic/`. Build: `uv_build`.
+published): `dev` with `pytest`, `ruff`, `nox`, `sphinx`, `furo`.
+Build: `uv_build`.
 
 ## Tests
 
@@ -88,55 +23,14 @@ tests/
   reference/
     mcphase.py          Stevens operators from the formulas and table in
                         CONV-0001 (even l), with its own J matrices
-    old_stevens.py      first implementation of the Stevens operators
-    pycrystalfield.py   PyCrystalField's StevensOp, with attribution
-  test_cefmatrices.py   the J matrices (CONV-0005: J_z, the Condon–Shortley
-                        J+, the commutator, J², the matrices StevensBase
-                        uses); Stevens matrices vs the three references
-                        (CONV-0001 for even l, signs included), Hermiticity,
-                        the StevensBase observations; J = 1/2 ... 8; strict
-                        xfail where PyCrystalField's sign differs
-  test_cefion.py        analytic limits: free ion, B20 alone, cubic, Kramers,
-                        Zeeman, ascending energies, orthonormality, H = U E
-                        U^dagger, eigenvectors paired with energies, the
-                        zero of energy (CONV-0014), the summary print,
-                        repeated diagonalisation; the levels (CONV-0015:
-                        Kramers doublets, free ion, perturbation, config
-                        at call time), get_degeneracies; the printed basis
-                        (CONV-0011: rotation inside a level, <J_z>, phases,
-                        time reversal), strict xfail for the cubic Γ3
-                        doublet
-  test_cefpars.py       unit conversion, point-group tables, the parameter
-                        labels of CONV-0001
-  test_constants.py     the conversions against CODATA 2022 (values written
-                        in the test), K2meV and meV2K reciprocal, uB
-                        against NIST's value in eV/T; gamma_n, r0 and
-                        (gamma r0)^2
-  test_ion.py           J and gJ from Hund's rules, form factor, str()
-  test_observables.py   susceptibility tensor against the exact formula and
-                        CONV-0013, continuity through the CONV-0015
-                        tolerance, the levels of χ and the ground doublet
-                        of the g-tensor by CONV-0015, thermodynamic
-                        identities, the scattering function (CONV-0012:
-                        sum rule, detailed balance, rotation inside levels,
-                        Hermitian weights), the cross sections (CONV-0007:
-                        absolute sum rule, NaN above Ei, powder as the
-                        average of the crystal, projector, Debye-Waller,
-                        loop shape), g values, the mean-field iteration;
-                        input validation; strict xfail for P17
-  test_performance.py   timing stubs, marker `perf`, deselected by default
   cft/                  the tests of qespace_cft, see below
   crosscheck/           qespace_cft against PyCrystalField, opt-in, see below
   data/                 frozen references, see below
-  write_v1_references.py
-                        writes tests/data/v1_references.json from v1, while
-                        v1 exists: the tests of tests/cft run with a
-                        recorder behind tests/cft/_v1_frozen.py
 ```
 
 `pyproject.toml` puts `tests/` on the path, so the tests import the
-references as `reference.*`, and runs pytest with `--import-mode=importlib`,
-so test files of the same name in `tests/` and `tests/cft/` don't collide. A known problem from AUDIT.md is a strict `xfail`
+reference as `reference.mcphase`, and runs pytest with
+`--import-mode=importlib`. A known problem from AUDIT.md is a strict `xfail`
 that names its ID; it fails (XPASS) once the problem is fixed, and the fix
 removes the marker. A test of a CONV names its ID (`test_conv_0001_*`); a
 reference code that disagrees with an accepted CONV is a strict `xfail`
@@ -145,11 +39,11 @@ from the code under test.
 
 ## Documentation
 
-`docs/` is a Sphinx project: `index.rst` and one page per public object
-(`source/*.rst`, autodoc), built with `uv run python docs/build.py` into
+`docs/` is a Sphinx project, `index.rst` without pages until v2's are
+written (`PLAN.md`), built with `uv run python docs/build.py` into
 `docs/_build/html`. The docstrings are in NumPy style (napoleon), with units
-and array shapes. Their examples are doctests, run for both packages with
-`uv run pytest --doctest-modules qespace_cef qespace_cft --ignore=qespace_cef/symbolic`
+and array shapes. Their examples are doctests, run with
+`uv run pytest --doctest-modules qespace_cft`
 (not part of the default `pytest` run). Known problems are marked in the
 code as `# AUDIT Pn:` and in Warnings sections of the docstrings; the
 findings themselves are in [`AUDIT.md`](AUDIT.md).
@@ -289,8 +183,9 @@ tests/cft/
 (its version string 1.3.0, but 45 commits to `qespace_cef/` after the release
 v1.3.0, 14 of them breaking), frozen in `tests/data/v1_references.json` and
 read through `_v1_frozen.py`: no test of
-`tests/cft` imports `qespace_cef`, so v1 can be removed (2.0) without losing
-what they check. The mappings to v1's conventions (v2 at B against v1 at −B,
+`tests/cft` imports `qespace_cef`, so removing v1 lost nothing they check.
+The file's writer, `tests/write_v1_references.py`, went with v1; it can be
+read and run at commit 63a0fe6. The mappings to v1's conventions (v2 at B against v1 at −B,
 kets as rows, the moment +gJ⟨J⟩) stay in the tests.
 
 `tests/crosscheck/` and `tests/data/` mirror no module. The crosscheck tests
