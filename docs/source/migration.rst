@@ -5,11 +5,12 @@ v1 is the package ``qespace_cef``, whose last release is 1.3.1, at the tag
 ``v1.3.1`` of the repository. v2 is ``qespace_cft``, used as
 ``import qespace_cft as cft``. A v1 script fails at the first call in v2,
 not silently: every object and most names changed. This page says what a v1
-script meets first, maps the names, and shows v1's quick start next to its
-v2 form. The complete map, name by name, is ``NAMING.md`` in the repository.
+script meets first, maps every public name of v1 to its v2 form, and shows
+v1's quick start next to its v2 form.
 
 The map is taken from v1's last state on ``main``, which went beyond the
-release 1.3.1. Where 1.3.1 differs, a note says so.
+release 1.3.1. Where 1.3.1 differs, a note says so. The experimental
+scripts of ``qespace_cef/symbolic/`` have no v2 form.
 
 
 What a v1 script meets first
@@ -63,12 +64,18 @@ Objects and modules
    * - ``CEFion(ion, cfp, Hfield, diagonalize=True)``, module ``cefion``
      - ``Ion(ion_data, parameters, Bxyz=(0, 0, 0))``, module ``ion``
      - immutable; ``with_field(Bxyz)``
-   * - ``StevensBase(J)``, ``.O4m3()``, module ``cefmatrices``
+   * - ``StevensBase(J)``, ``.O4m3()``, ``['4m3']``, ``implementedOps``, module ``cefmatrices``
      - ``StevensOperators(J)``, ``[4, -3]``, ``.stack(indices)``, module ``operators``
-     - one instance per J
+     - one instance per J; an index it doesn't implement raises ``ValueError``
    * - modules ``observables``, ``constants``, ``config``
      - the same names
      -
+   * - module ``data_containers``
+     - ``tables``
+     - private
+   * - ``from .x import *``; ``np``, ``C``, ``ArrayLike`` leaked
+     - ``__all__`` in every module, explicit imports
+     - ADR-0013, rule 10
 
 
 The free ion: ``Ion`` → ``IonData``
@@ -80,8 +87,8 @@ The free ion: ``Ion`` → ``IonData``
    * - v1
      - v2
      - Note
-   * - ``J``, ``gJ``
-     - ``J``, ``gJ``
+   * - ``name``, ``J``, ``gJ``
+     - ``name``, ``J``, ``gJ``
      -
    * - ``J2p1``
      - –
@@ -112,7 +119,7 @@ Parameters: ``CEFpars`` → ``CrystalFieldParameters``
    * - ``units``
      - ``units`` (argument only)
      - the values are stored in meV
-   * - ``pointGroup``
+   * - ``pointGroup``, ``symmetry``
      - ``point_group``
      - stored, not used to restrict the parameters
    * - ``allowed_Bpars(pointGroupName)`` → ``['B20', ...]``
@@ -135,15 +142,21 @@ The solved ion: ``CEFion`` → ``Ion``
    * - ``Hfield``
      - ``Bxyz``
      - B in T (CONV-0006); ``(3,)`` or ``(N, 3)``
+   * - –
+     - ``values``
+     - the parameter values of each row
    * - ``Jval``
      - ``ion_data.J``
      -
-   * - ``diagonalize()``
+   * - ``diagonalize(Eimag_precision)``
      - –
-     - nothing to call
+     - nothing to call; in 1.3.1 also ``sortWithE``, ``shiftToZero``
    * - ``hamiltonian``, ``energies``
      - ``hamiltonian``, ``energies``
      - ``energies`` not shifted (change 8)
+   * - ``excitation_energies``, E_n − E_0
+     - –
+     - in ``summary``; the name is now E_f − E_i; not in 1.3.1
    * - spectra's energies, E_f − E_i
      - ``excitation_energies``
      - ``[..., i, f]``
@@ -162,9 +175,29 @@ The solved ion: ``CEFion`` → ``Ion``
    * - ``get_degeneracies()``
      - ``get_degeneracies(index=None)``
      - ``index`` along N
-   * - ``summary()``
+   * - ``summary(evecs=True, precision=3)``
      - ``summary(index=None, show_eigenvectors=True, precision=3)``
-     - not in 1.3.1
+     - prints the row's values and field first; not in 1.3.1
+
+
+Operators: ``cefmatrices`` → ``operators``
+-------------------------------------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - v1
+     - v2
+     - Note
+   * - ``J_x``, ``J_y``, ``J_z``
+     - the same
+     - CONV-0005
+   * - ``J_plus``, ``J_minus``
+     - ``J_p``, ``J_m``
+     -
+   * - ``StevensBase(J).O4m3()``
+     - ``StevensOperators(J)[4, -3]``
+     - read-only
 
 
 Observables
@@ -190,28 +223,36 @@ rows), then the other conditions and settings; every one is taken at the
    * - ``magnetization(cefion, temperature, Hfield)``
      - ``magnetization(ion, temperature)``
      - the field is the ``Ion``'s
-   * - ``susceptibility(cefion, temperatures, method)``; in 1.3.1 also
-       ``Hfield_direction``
+   * - ``susceptibility(cefion, temperatures, method='perturbation')``; in
+       1.3.1 also ``Hfield_direction``
      - ``susceptibility(ion, temperature)``
      - the tensor, ``(3, 3)`` per row; no ``method``; dM/dB at the ion's
        field (change 7)
-   * - ``spectral_weight(cefion, temperature, Q, scheme, Ei, B_iso)`` in
-       1.3.1; ``scattering_function``, ``cross_section_crystal``,
-       ``cross_section_powder`` later in v1
-     - ``scattering_weights(ion, temperature)``,
-       ``cross_section_crystal(ion, temperature, Qxyz, E_incident, u2)``,
-       ``cross_section_powder(ion, temperature, Qnorm, E_incident, u2)``
-     - weights only (change 5); NaN out of the neutron's reach (ADR-0012)
-   * - ``magnetization_exchange``
+   * - ``spectral_weight(cefion, temperature, Q, scheme, Ei, B_iso)``, in
+       1.3.1 only
+     - ``scattering_weights``, ``cross_section_crystal``,
+       ``cross_section_powder``, below
+     - weights only (change 5)
+   * - ``scattering_function(cefion, temperature)`` → ``(energies, weights)``
+     - ``scattering_weights(ion, temperature)``
+     - weights only, ``(2J+1, 2J+1, 3, 3)`` per row (change 5); not in 1.3.1
+   * - ``cross_section_crystal(cefion, temperature, Q, Ei, u2)``
+     - ``cross_section_crystal(ion, temperature, Qxyz, E_incident, u2)``
+     - ``(2J+1, 2J+1)`` per row; NaN out of the neutron's reach (ADR-0012);
+       not in 1.3.1
+   * - ``cross_section_powder(cefion, temperature, Qnorm, Ei, u2)``
+     - ``cross_section_powder(ion, temperature, Qnorm, E_incident, u2)``
+     - as above
+   * - ``magnetization_exchange(…, lam, precision, max_iterations)``
      - –
-     - not in v2 yet
-   * - ``gtensor``
+     - not in v2 yet; 1.3.1 has no ``max_iterations``
+   * - ``gtensor(cefion)``
      - –
      - not in v2 yet
 
 
-Constants
----------
+Constants and config
+--------------------
 
 .. list-table::
    :header-rows: 1
@@ -222,12 +263,21 @@ Constants
    * - ``uB`` (meV/T)
      - ``mu_B``
      -
+   * - ``uB_SI`` (J/T)
+     - –
+     - private
    * - ``K2meV``, ``meV2K``
      - ``k_B`` (meV/K), ``1 / k_B``
      -
+   * - ``invcm2meV``, ``gamma_n``, ``r0``, ``gamma_r0_sq``
+     - the same
+     - 1.3.1 has only ``invcm2meV``
    * - ``config.rtol``, ``config.E_floor``
      - the same
      - CONV-0015; not in 1.3.1
+   * - –
+     - ``config.log_level``
+     - which log messages leave the package (ADR-0009)
 
 
 The quick start, v1 and v2
