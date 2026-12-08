@@ -3,6 +3,19 @@
 `qespace_cft` continues `qespace_cef` and, before it, `crysfipy`; its history
 and version numbers carry on.
 
+## 2.0.1
+
+- The README names J. Jensen and A. R. Mackintosh, *Rare Earth Magnetism*
+  (1991), as the source the conventions are checked against, with
+  Boothroyd (2020) as further reading; Michal Stekiel as the author, with
+  `crysfipy`'s authors credited; installation from the release tag first;
+  and a table of the repository's files.
+- The migration guide, `docs/source/migration.rst`, maps every public name
+  of v1; `NAMING.md` is removed.
+- The package metadata lists one author.
+- The documents say what is true after 2.0.0.
+- No change to the code or its results.
+
 ## 2.0.0
 
 - **Breaking**: the package is `qespace_cft`, version 2, used as
