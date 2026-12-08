@@ -401,7 +401,7 @@ class Ion:
         2. Half-integer J, zero field and no parameter of odd rank (a
            Hamiltonian even under time reversal): each state with <J_z> < 0
            gets the phase that makes its largest component real and positive,
-           and its partner is its time reverse, Θ|m> = (-1)^(J-m) |-m>
+           and its partner is its time reverse, ``Θ|m> = (-1)^(J-m) |-m>``
            followed by complex conjugation.
         3. Otherwise each state gets that phase on its own.
 
