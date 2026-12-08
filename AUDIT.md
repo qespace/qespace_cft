@@ -85,11 +85,9 @@ Each script states its reference, status and `OPEN:` points.
 
 | ID | Importance | Severity | Finding | Proposal |
 |---|---|---|---|
-| D1 | 2.0 (docs) | docs | `README.md` and the Sphinx pages describe v1 only; v2 has the last section of `ARCHITECTURE.md` and its docstrings | A v2 README and user guide, with 2.0 |
 | D2 | soon | docs | `cft.constants` has no N_A, μ₀, k_B in J/K, μB in J/T or emu: every example converts to emu/mol, SI molar χ or J/(K mol) with its own CODATA values | Add them with their sources, or conversion helpers; decide with D1 |
 | D3 | later (a CONV) | docs | `magnetization_exchange` is in ADR-0013's register but not implemented; no mean-field χ | A CONV for the mean field, then the observable (section 4) |
-| D4 | 2.0 (docs) | docs | Nothing says how the local frame relates to the crystal axes in the plane; `allowed()` says only "z along the main symmetry axis" (CONV-0004: the crystal frame later) | Say it in the docstrings now; the crystal frame with qespace's crystallography |
-| D5 | 2.0 (docs) | rule | References to superseded ADRs: `ion.py` (`eigenvectors`, ADR-0007), `ion_data.py` (ADR-0008), `tests/cft/test_ion_data.py` (ADR-0008, twice) | Point to ADR-0011 and ADR-0012 |
+| D4 | soon | docs | The docstrings say what CONV-0004 fixes (`011f6e5`): one local frame, z the quantisation axis, x and y in the plane not fixed. `allowed` doesn't state the setting of x and y in which McPhase's Table 7 lists its (l, m), which CONV-0004 asks of each table (Consequences) | Read the setting from the McPhase manual or Bauer and Rotter (2009) and state it in `allowed`; the crystal frame with qespace's crystallography |
 | D6 | later | suggestion | No unit mK for parameters; no line shape for excitations (CONV-0014 leaves it to the user) | Leave, or add with D2 |
 
 ### 3.3 Code, dependencies and tests
@@ -127,7 +125,8 @@ Each script states its reference, status and `OPEN:` points.
    frozen references of PyCrystalField and Sunny.
 3. The repository renamed `qespace_cft` (the maintainer); the distribution
    name and `__version__` follow.
-4. A migration guide from `NAMING.md`; D1.
+4. Done (`011f6e5`): the README, the Sphinx pages and the migration guide
+   (`docs/source/migration.rst`) for v2; D1, D5.
 5. `examples/` against the real API: `obs-signatures.py` is still a
    mock-up of the observables; A17.
 6. A pinned release (review L4); `nox` is green.

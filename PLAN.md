@@ -6,76 +6,65 @@ The step being worked on now, in the form of CLAUDE.md 2.3. It borrows from
 tracking, not a rule (ADR-0004). Ideas for later are in
 [`ROADMAP.md`](ROADMAP.md).
 
-## Now: `docs/v2` (2.0, step 5 of 7; D1, D4, D5; Q171 to Q173)
+## Now: `docs/examples-v2` (2.0, step 6 of 7; Q152, Q174, Q175, A17)
 
-**Goal.** A user of 2.0 finds `qespace_cft` described for what it is: the
-README, the Sphinx pages, a migration guide for v1 scripts, and docstrings
-that cite the decisions in force. v1 left `main` with step 4
-(`fd04a41`). No computed result changes; the code changes only in
-docstrings.
+**Goal.** Every script in `examples/` runs against `qespace_cft` on `main`,
+its `Status:` line is true, and `ruff check .` and `ruff format --check .`
+pass on the whole repository (A17). The published examples are rerun, and
+every result that changed since they were written is reported with its
+size; the Ce³⁺ form factor (P13, `5a83b55`) is the one change expected.
 
 **Steps.** One commit each:
 
-1. `docs: cite the current decisions and the frame of the parameters (D5,
-   D4)`. The docstrings and comments citing superseded ADRs point to their
-   successors: `ion.py` (`eigenvectors`, ADR-0007 → ADR-0011),
-   `ion_data.py` and `tests/cft/test_ion_data.py` (ADR-0008 → ADR-0012).
-   The docstrings of `CrystalFieldParameters` and `allowed` say what
-   CONV-0004 fixes about the frame of the parameters, z and the axes in
-   the plane; where CONV-0004 leaves something open, they say so rather
-   than choose (CLAUDE.md 3.1).
-2. `docs: the Sphinx pages of qespace_cft`. `docs/conf.py`: project
-   `qespace_cft`, its release read from the distribution, still named
-   `qespace_cef` until step 7. `docs/index.rst` and one page under
-   `docs/source/` for each part of the public API (`__all__`): `IonData`,
-   `CrystalFieldParameters` with `parameters`, `Ion`, `StevensOperators`
-   with `operators`, the observables, `constants` and `config`, built
-   with autodoc from the docstrings, which are not copied (Q173: a
-   reference, not a tutorial; the README's quick start is the guide for
-   2.0).
-3. `docs: the migration guide from v1`. `docs/source/migration.rst`,
-   written for users from `NAMING.md` (Q172): what a v1 script meets
-   first, the map of names, and v1's README quick start next to its v2
-   form. `NAMING.md` stays as the advisor's complete map.
-4. `docs: README and CHANGELOG for qespace_cft 2.0`. `README.md` for v2
-   (D1): the title `qespace_cft`, `import qespace_cft as cft`, a quick
-   start, what the package holds, its conventions (the CONVs by ID), and
-   links to the pages and the migration guide. Until the release the
-   distribution is still `qespace_cef`, installed from this repository;
-   one line says so (Q171). `CHANGELOG.md`: "Unreleased" leads with the
-   rename and points to the migration guide; the version itself changes
-   at step 7. The stale comment on `--import-mode=importlib` in
-   `pyproject.toml` goes.
+1. `docs(examples): remove the mikibox analysis of CePdAl3` (Q174).
+   `examples/CePdAl3/CePdAl3-analysis.py` and `CePdAl3-analysis-MC.py`,
+   the maintainer's original analysis with `mikibox`, `scipy` and a fixed
+   local path, are deleted: `CePdAl3.py` reproduces it with `qespace_cft`.
+   They stay in the history; the maintainer keeps a copy outside the
+   repository. The figures of `examples/CePdAl3/` stay.
+2. `docs(examples): the fitting sketch against v2` (Q175, M7). The mock of
+   the v2 API in `examples/fit_cef_mock.py` goes; the model is built on
+   `CrystalFieldParameters.with_values` and parameter sets as rows
+   (ADR-0010, ADR-0011), as `ROADMAP.md` (Fitting) sketches it. `lmfit`
+   stays outside the project, run with `uv run --with lmfit` (no new
+   dependency). The file becomes `examples/fit_cef.py`, `Status: runs`,
+   with its data marked `# approx` where made up.
+3. `docs(examples): obs-signatures.py against the real API`. The mocked
+   observables become the real ones; the script prints the shapes
+   `[N] + [M] + core` it shows today, now computed. `Status: runs`.
+4. `docs(examples): rerun the published examples`. `LiHoF4.py`,
+   `NdPd5Al2.py`, `NdRhIn5.py` and `CePdAl3.py` run against `main`; a
+   figure is regenerated only where its content changed, and the commit
+   body and the report give each change with its size. The `Status:`
+   lines stay true; what they say is still partial stays partial.
+5. `style(examples): format with ruff`, only if a file is left
+   unformatted after the steps above (CLAUDE.md 5.3).
 
-**Files.** `qespace_cft/ion.py`, `ion_data.py`, `parameters.py`
-(docstrings only), `tests/cft/test_ion_data.py` (comments and docstrings
-only), `docs/conf.py`, `docs/index.rst`, `docs/source/` (new pages),
-`README.md`, `CHANGELOG.md`, `pyproject.toml` (the comment only),
-`ARCHITECTURE.md` and `DEV.md` if they describe the docs. Not
-`NAMING.md`, `examples/` (step 6), `decisions/`.
+**Files.** `examples/` only: `CePdAl3/CePdAl3-analysis.py` and
+`CePdAl3-analysis-MC.py` (deleted), `fit_cef_mock.py` → `fit_cef.py`,
+`obs-signatures.py`, `LiHoF4/`, `NdPd5Al2/`, `NdRhIn5/`, `CePdAl3/` (the
+scripts and their `-qespace_cft.png` figures). Not `qespace_cft/`,
+`tests/`, `pyproject.toml`; `ROADMAP.md` and `AUDIT.md`, which cite
+`fit_cef_mock.py`, are the advisor's, after the merge.
 
-**Risks.** CONV-0004 may leave the axes in the plane open; then the
-docstrings say that, and the report says it, and nothing is chosen. Code
-in the README or the guide that doesn't run: each snippet is run.
+**Risks.** An example may lean on a v2 name that changed after it was
+written: fix the example, never the package. A result of a published
+example that moved by more than the form factor explains is reported, not
+adjusted. AUDIT's CePdAl3 numbers (the powder ratio 1.407, P23, P24) may
+move with the Ce³⁺ form factor: report the new ones.
 
-**The report** lists every snippet of the README and the migration guide
-with the result of running it, and the Sphinx warnings.
+**The report** gives each script with its run time and `Status:`, every
+changed result or figure with its size, and the ruff numbers.
 
-**Tests.** pytest unchanged (1298 passed, the same node IDs); the 14
-doctests; ruff on the repository but `examples/`; `sphinx-build -W` (no
-warnings) through `docs/build.py` or directly; every code block of
-`README.md` and `migration.rst` run in a scratch script.
+**Tests.** `uv run pytest` unchanged (1298 passed); `ruff check .` and
+`ruff format --check .` on the whole repository, `examples/` included;
+each script of `examples/` run.
 
 ## After that: the rest of 2.0
 
 Each a branch of its own, in this order; the maintainer's decisions of
 2026-12-06 (Q151 to Q154) are folded in.
 
-6. **`docs(examples): the examples against v2`.** `obs-signatures.py` from
-   mock-up to the real API; the published examples rerun; the
-   maintainer's older scripts with `mikibox` (`fit_cef_mock.py`,
-   `CePdAl3-analysis*.py`) updated to v2 (Q152, A17), so `ruff check .`
-   passes.
 7. **The release.** The distribution named `qespace_cft` and the version
    2.0.0 (`uv version`) in `pyproject.toml`, `__version__` from it; `nox`
    green; then the maintainer renames the repository and tags the release
