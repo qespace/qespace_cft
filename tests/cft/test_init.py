@@ -21,7 +21,7 @@ def test_public_names_are_listed():
 
 
 def test_no_import_of_qespace_cef():
-    """qespace_cft imports nothing from qespace_cef, which goes at 2.0."""
+    """qespace_cft imports nothing from qespace_cef, which was removed at 2.0."""
     for path in PACKAGE.rglob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):

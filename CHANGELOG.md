@@ -1,6 +1,7 @@
 # Changelog
 
-`qespace_cef` continues `crysfipy`; its history and version numbers carry on.
+`qespace_cft` continues `qespace_cef` and, before it, `crysfipy`; its history
+and version numbers carry on.
 
 ## 2.0.0
 
@@ -34,9 +35,8 @@
   and (6, ±3); Ci (`"-1"`) is known, with the ranks 2, 4, 6 of C1.
 - **Breaking** (`qespace_cft`): `allowed` for Cs and C2h no longer lists
   (4, ±3) and (6, ±3) either, as Table 7's monoclinic row (AUDIT H6).
-
 - `qespace_cft` gets the neutron observables, each at the `Ion`'s field
-  (drafts ADR-0011 and ADR-0012): `scattering_weights(ion, temperature)`,
+  (ADR-0011 and ADR-0012): `scattering_weights(ion, temperature)`,
   the weights of each excitation i -> f, complex, core
   `(2J+1, 2J+1, 3, 3)`; `cross_section_crystal(ion, temperature, Qxyz,
   E_incident, u2=0)` and `cross_section_powder(ion, temperature, Qnorm,
@@ -45,15 +45,15 @@
   All equal v1's at −B (AUDIT P21), v1's flat entries k = (i, f) reshaped
   to `[i, f]`; NaN above `E_incident` as in v1.
 - `qespace_cft` gets `Ion.with_field(Bxyz)` and the thermal observables,
-  each at the `Ion`'s field (drafts ADR-0010 to ADR-0013):
+  each at the `Ion`'s field (ADR-0010 to ADR-0013):
   `thermodynamics(ion, temperature)`, a named tuple of
   `partition_function`, `internal_energy`, `free_energy`, `entropy` and
   `heat_capacity`; `magnetization(ion, temperature)`, core `(3,)`; and
-  `susceptibility(ion, temperature)`, dM/dB in a field as the draft
-  CONV-0016 defines it, core `(3, 3)`. Thermodynamics equals v1's at −B,
+  `susceptibility(ion, temperature)`, dM/dB in a field as CONV-0016
+  defines it, core `(3, 3)`. Thermodynamics equals v1's at −B,
   the magnetization minus v1's at −B (AUDIT P21), the susceptibility v1's
   at B = 0, where v1 has one.
-- `qespace_cft` follows the drafts ADR-0010 to ADR-0013 (v2 unreleased):
+- `qespace_cft` follows ADR-0010 to ADR-0013:
   `CrystalFieldParameters(indices, values, ...)` is a table of parameter
   sets, `values` one set `(K,)` or N sets `(N, K)`, with
   `with_values(values)`, stored in meV without a `units` attribute;
@@ -70,7 +70,7 @@
   `boltzmann_population(ion, temperature)`, takes the temperature as one
   value or rows `(M,)` and returns `[N] + [M] + (2J+1,)` (ADR-0011).
   Parameters, `Ion` and observables log at `DEBUG` (ADR-0009).
-- `qespace_cft` logs, as a trial of the draft ADR-0009:
+- `qespace_cft` logs (ADR-0009):
   `config.log_level` (default `None`) gates every message at its source:
   `None` lets none out, a level name or number lets that level and above
   through. The package prints them as `module | level | message` on
@@ -84,7 +84,7 @@
   `invcm2meV`, `gamma_n`, `r0`, `gamma_r0_sq`), `config` (`rtol`,
   `E_floor`) and `operators` (`J_x`, `J_y`, `J_z`, `J_p`, `J_m`,
   `stevens_operator(J, l, m)`, which replaces `StevensBase`), all equal to
-  v1's values. `qespace_cef` is unchanged; it is removed at 2.0.
+  v1's values. `qespace_cef` is removed (above).
 - `qespace_cft` gets the inputs of an ion, both immutable (ADR-0008):
   `IonData(name)` (v1 `Ion`), with `alpha`, `beta`, `gamma`,
   `form_factor(Qnorm)` and `form_factor_coefficients`, and
@@ -98,16 +98,15 @@
   `[..., i, f] = E_f − E_i`, `Jxyz`, `magnetic_moment`; `basis_labels`,
   `get_degeneracies()`, `summary()`. Its Zeeman term is `+gJ μB J·B` and
   the moment `−gJ μB J` (CONV-0006), the opposite of v1 (AUDIT P21): v2 in
-  a field B equals v1 at −B, and v1 keeps its sign until 2.0.
+  a field B equals v1 at −B; 1.3.1 keeps v1's sign.
 - Decisions are recorded in `decisions/`: design choices as ADRs, physics
   conventions as CONVs. The CEF parameters and the Stevens operators follow
   McPhase (CONV-0001), checked by tests against its table, signs included.
   No change to the code or its results.
 - The numpy floor is 1.26 (it was 2.4.4); numpy 1 and 2 are tested on
   Python 3.12–3.14 with `nox`. `DEV.md` lists the commands.
-- **Breaking:** the only runtime dependency is `numpy`. `scipy` and
-  `matplotlib` are dropped; `sympy` moves to the dependency group
-  `symbolic`, for the experimental scripts.
+- **Breaking:** the only runtime dependency is `numpy`. `scipy`,
+  `matplotlib` and `sympy` are dropped.
 
 ### v1 on `main` after 1.3.0, never released
 
