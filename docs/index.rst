@@ -18,6 +18,12 @@ in the ``README.md`` of the repository.
    source/constants
    source/config
 
+.. toctree::
+   :maxdepth: 1
+   :caption: From v1:
+
+   source/migration
+
 
 Indices and tables
 ==================
