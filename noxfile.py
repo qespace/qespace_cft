@@ -42,9 +42,7 @@ def tests(session, numpy):
         "-p",
         "no:cacheprovider",
         "--doctest-modules",
-        "qespace_cef",
         "qespace_cft",
-        "--ignore=qespace_cef/symbolic",
     )
 
 

@@ -57,7 +57,8 @@ None of these is an error of either code; each is a choice, mapped in
    equal, the sine type (m < 0) included. Compared without the reversal, the
    arrays of the operators with l + m odd look like the opposite sign; v1's
    `ARCHITECTURE.md` and the strict `xfail` in `tests/test_cefmatrices.py`
-   say that sign of the copy in `tests/reference/` (AUDIT D7).
+   said that sign of the copy in `tests/reference/` (AUDIT D7). The copy and
+   that test were removed with v1; they can be read at commit 63a0fe6.
 2. **O_0^0 (CONV-0001, CONV-0014).** Ours is the identity, so B00 shifts every
    energy; PyCrystalField's `StevensOp(J, 0, 0)` is the zero matrix. B00 is
    not given to PyCrystalField.
