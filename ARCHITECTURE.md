@@ -5,7 +5,7 @@ How the package is built today. Known problems are in
 describes the code as it is and is updated with every change that moves a
 module, a name or a convention (CLAUDE.md, section 7).
 
-The distribution, still named `qespace_cef`, holds one package, v2,
+The distribution, `qespace_cft`, holds one package, v2,
 `qespace_cft/` (ADR-0010), described in the last section. v1, the package
 `qespace_cef`, is removed; it is 1.3.1, at the tag `v1.3.1`.
 
@@ -75,7 +75,7 @@ except the Zeeman sign, which v2 takes from CONV-0006 and v1 doesn't
 
 | Module | Contents | Depends on |
 |---|---|---|
-| `__init__.py` | Imports `config`, `constants`, `operators`, `parameters`, the classes `IonData`, `CrystalFieldParameters`, `Ion`, `StevensOperators` and the functions `boltzmann_population`, `thermodynamics`, `magnetization`, `susceptibility`, `scattering_weights`, `cross_section_crystal` and `cross_section_powder` explicitly and lists them in `__all__`; `__version__` read from the distribution, still `qespace_cef` | all below |
+| `__init__.py` | Imports `config`, `constants`, `operators`, `parameters`, the classes `IonData`, `CrystalFieldParameters`, `Ion`, `StevensOperators` and the functions `boltzmann_population`, `thermodynamics`, `magnetization`, `susceptibility`, `scattering_weights`, `cross_section_crystal` and `cross_section_powder` explicitly and lists them in `__all__`; `__version__` read from the distribution, `qespace_cft` | all below |
 | `constants.py` | CODATA 2022, cited: `mu_B` (meV/T), `k_B` (meV/K), `invcm2meV`, `gamma_n`, `r0` (m), `gamma_r0_sq` ((γr₀)² in barn); the SI values private (ADR-0013, rule 9) | – |
 | `config.py` | `rtol = 1e-10` and `E_floor = 1` meV of CONV-0015, and `log_level = None` (which messages leave the package: `None` none, a level name or number that level and above), read at call time | – |
 | `_logging.py` | Private (draft ADR-0009, on trial): `get_logger(name)` gives each module its logger with the gate, a filter reading `config.log_level` at every message (`ValueError` for an invalid value); the package's handler on the `qespace_cft` logger (at `DEBUG`), printing `module \| level \| message` on the current stderr only while the root logger has no handler, so it steps back once the user or pytest has configured logging | `config` |
