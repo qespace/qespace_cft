@@ -28,6 +28,7 @@ decision comes.
 | P4, P17 | later (C7) | bug (v1) | v1 `observables.gtensor` | g depends on the basis inside the ground doublet, and the `abs()` of P17 makes even g gᵀ wrong in a general basis; v2 has no g-tensor | The g-tensor of v2 with its convention (C7), as G or principal values |
 | P23 | later | open | CePdAl3, Fig. 9(f) | The 7.05 meV level: h0h/k = 10.2 against about 2.3 in the figure, in both frames left by Q140. `cross_section_crystal` agrees with Sunny to 2.5·10⁻¹¹, so the difference is not in its formula | Check the paper's model curve (offset, background, integration window) |
 | P24 | later | open | CePdAl3, the S(E) panel (e) of the INS figure | The 2.05 meV peak comes out 1.4 (powder) to 1.8 (the (hkh) plane) times the one near 7 meV; the figure shows it weaker. PyCrystalField gives the same 1.407 | Check whether the panel shows S (k_f/k_i removed: powder 1.10), peak heights against areas with an energy-dependent resolution, and the Q range each energy covers |
+| P25 | later | gap | CONV-0011 | The canonical basis is not always defined: rule 2 pairs Kramers partners from the state with `<J_z> < 0`, which a doublet without a moment along z lacks (Ce³⁺, B20 = 0.5, B22 = −1.5 meV, Ising along x); in a doublet without any moment (cubic Γ3 of Pr³⁺, J below 6·10⁻¹⁶) rules 1–3 fix no basis; no tolerance says when J_z is degenerate inside a level (scratch run, 2026-12-09) | A CONV superseding CONV-0011, or the basis from the irreducible representations (ROADMAP, Symmetry) |
 
 ### 1.2 Documentation (from the reproducibility examples)
 
@@ -52,7 +53,7 @@ decision comes.
 
 | ID | Question | Waits for |
 |---|---|---|
-| C7 | The g-tensor: its definition from the ground doublet, what is returned, non-Kramers doublets | a draft CONV (P4, P17) |
+| C7 | The g-tensor: its definition from the ground doublet, what is returned, non-Kramers doublets | the maintainer: draft CONV-0017 and `examples/g-tensor.py`, read with Chibotaru et al. (2008, 2012; `REFERENCES.md`, Foundation); then the draft ADR-0014 (P4, P17) |
 | Mean field | `magnetization_exchange` and a mean-field χ (D3) | a draft CONV |
 | Q140 | CePdAl3: is the parameters' z along a or c? The data fix y along b only | the maintainer |
 | Q141 | CePdAl3, the S(E) panel (e): E_i and the range of Q in the in-plane average | the maintainer |
