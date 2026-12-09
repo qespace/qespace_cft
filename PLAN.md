@@ -9,12 +9,13 @@ tracking, not a rule (ADR-0004). Ideas for later are in
 ## Now: `feat/g-tensor` (C7)
 
 **Goal.** `g_tensor`, the g-tensor of a doublet: G = g gᵀ, its principal
-values and axes, as CONV-0017 defines them (accepted before the round
-starts, CLAUDE.md 3.1) and draft ADR-0014 designs the function. The ADR is
-corrected in place while the branch is open and accepted at its merge
-(CLAUDE.md 10.5): report anything in either that the code shows wrong or
-unclear, don't edit them. `examples/g-tensor.py` is the mock-up to start
-from.
+values and axes, as draft CONV-0017 defines them and draft ADR-0014 designs
+the function. A trial branch: the maintainer starts it with CONV-0017 still
+a draft (2026-12-10, an exception to CLAUDE.md 3.1), to see the convention
+in practice. Follow both drafts fully, as if accepted; they are adjusted in
+place while the branch is open and accepted at its merge: report anything
+in either that the code shows wrong or unclear, don't edit them.
+`examples/g-tensor.py` is the mock-up to start from.
 
 **Steps.** One commit each:
 
@@ -74,7 +75,7 @@ taken from a run:
   (`uv run --group crosscheck pytest -m crosscheck`), and
   `uv run python examples/g-tensor.py`.
 
-Then the maintainer merges and accepts ADR-0014; the advisor
+Then the maintainer merges and accepts CONV-0017 and ADR-0014; the advisor
 updates `AUDIT.md` (P4, P17, C7, A19) and `ROADMAP.md`.
 
 ## Next
