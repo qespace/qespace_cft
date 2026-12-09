@@ -54,7 +54,9 @@ Field option 1, level option 1, return option 2.
   CONV-0017.
 - **A level that is not a doublet** raises `ValueError`, naming the level,
   its number of states and, with the axis N, the first such row. A Γ8
-  quartet or a singlet is a wrong question, not a missing value.
+  quartet or a singlet is a wrong question, not a missing value. A level
+  out of range, or a negative one, has no states and raises the same; a
+  `level` that is not an integer raises `ValueError`, as `Ion`'s `index`.
 - **The result** is a named tuple `GTensor` of `G`, `principal_values` and
   `principal_axes` (ADR-0012, as `Thermodynamics`):
   - `G`, the 3×3 matrix of CONV-0017, dimensionless, in the frame of
@@ -62,17 +64,22 @@ Field option 1, level option 1, return option 2.
   - `principal_values`, ascending, `g_i ≥ 0`;
   - `principal_axes`, the unit vectors as columns, column i the axis of
     value i (as kets in CONV-0002), each with its largest component
-    positive. Where two principal values are equal within the tolerance
-    of `config`, the axes in their plane are any orthonormal pair, and
+    positive; of components equal in size within `config.rtol`, the
+    first. Where two principal values are equal within the numerical
+    precision of G, the axes in their plane are any orthonormal pair, and
     the docstring says so.
 - **Shapes** (ADR-0011): `[N] + (3, 3)`, `[N] + (3,)` and `[N] + (3, 3)`;
   no axis M, as `g_tensor` takes no condition.
 - **Logging** once per call, `DEBUG`, as the other observables
   (ADR-0009).
+- **The Pauli matrices** are `pauli` in `operators`: a read-only array
+  (3, 2, 2) of σ_x, σ_y, σ_z, equal to 2 J_a(½) in the basis of
+  CONV-0005, beside the J matrices; the matrices of an effective spin ½,
+  for the g-tensor's tests and later pseudospins (ROADMAP).
 
 The register of ADR-0013 gains `g_tensor` (no longer "later"), `GTensor`
-with `G`, `principal_values` and `principal_axes`, and the argument
-`level`. It also gains `IonData.name`, public in the code since 2.0 (AUDIT
+with `G`, `principal_values` and `principal_axes`, the argument `level`,
+and `pauli` in `operators`. It also gains `IonData.name`, public in the code since 2.0 (AUDIT
 A19, which proposed adding it with the next ADR that changes the register).
 
 ## Consequences
@@ -85,5 +92,6 @@ A19, which proposed adding it with the next ADR that changes the register).
   `level` and the result; the levels it accepts grow, by a new CONV and
   ADR.
 - Tests: those of CONV-0017, plus the errors above, the shapes with and
-  without the axis N, and `principal_axes` against `numpy.linalg.eigh` of
-  G up to the sign rule.
+  without the axis N, `principal_axes` against `numpy.linalg.eigh` of G
+  up to the sign rule, and `pauli`'s algebra: σ_a σ_b = δ_ab + i ε_abc σ_c
+  (the commutators and anticommutators), Hermitian, traceless.
