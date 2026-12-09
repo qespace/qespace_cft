@@ -87,6 +87,9 @@ v2 API; as part of the package:
   `<r^l>` come from atomic radial wavefunctions and stay transcribed data.
 - Unit conversions for comparing with measurements: N_A, μ₀, SI and emu
   values of μB and k_B (AUDIT D2), which every example now carries itself.
+- Pseudospins above ½: the g-tensor of triplets (S̃ = 1) and of the Γ8
+  quartet (S̃ = 3/2, with its third-rank Zeeman term), after Chibotaru and
+  Ungur (2012, `REFERENCES.md`); CONV-0017 covers doublets only.
 
 ## Symmetry
 
