@@ -47,7 +47,7 @@ def g_tensor(ion, level=0):
     if np.any(ion.Bxyz != 0):
         raise ValueError("the g-tensor is defined at zero field (CONV-0017)")
     k = doublet_states(ion, level)
-    g = g_in_basis(ion.ion_data.gJ, ion.Jxyz[:, k][:, :, k])
+    g = g_in_basis(ion.ion_data.gJ, ion.Jxyz[..., k, :][..., :, k])
     G = g @ g.T
     lam, axes = np.linalg.eigh(G)
     return G, np.sqrt(np.clip(lam, 0, None)), axes
