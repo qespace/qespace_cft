@@ -60,3 +60,7 @@ decision comes.
 | Q32 | IDs: our ADR/CONV numbers and copies of suite ADRs can collide; prefix ours, or keep copies apart? | the maintainer |
 | Q33 | Sine-type labels: CONV-0001 writes `B4m3`, McPhase `B43S`; v2 indexes by `(l, m)`; matters only when McPhase files are read | the maintainer |
 | Q34 | CONV-0001 has no `enforced_by` line; leave it (tests name the CONV) or supersede with one? | the maintainer |
+
+
+## 3. Michal loose ideas
+MS1. _thermal helper lives in observables and lot of them see mt oreuse it. Would it make more sense to make it an Ion field?
