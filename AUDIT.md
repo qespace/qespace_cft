@@ -38,6 +38,7 @@ decision comes.
 | D3 | later (a CONV) | docs | `magnetization_exchange` is in ADR-0013's register but not implemented; no mean-field χ | A CONV for the mean field, then the observable (section 2) |
 | D4 | soon | docs | The docstrings say what CONV-0004 fixes (`011f6e5`): one local frame, z the quantisation axis, x and y in the plane not fixed. `allowed` doesn't state the setting of x and y in which McPhase's Table 7 lists its (l, m), which CONV-0004 asks of each table (Consequences) | Read the setting from the McPhase manual or Bauer and Rotter (2009) and state it in `allowed`; the crystal frame with qespace's crystallography |
 | D6 | later | suggestion | No unit mK for parameters; no line shape for excitations (CONV-0014 leaves it to the user) | Leave, or add with D2 |
+| D7 | soon | docs | Every CONV, and the CONV template, has `owner: qespace_cef`, the name before the rename (found on `feat/g-tensor`) | Set `owner: qespace_cft` in all of them, an editorial edit (ADR-0004) |
 
 ### 1.3 Code, dependencies and tests
 
