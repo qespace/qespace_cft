@@ -1024,3 +1024,282 @@ def test_cross_section_powder_shapes_and_rows():
 def test_cross_section_powder_bad_input_raises(temperature, Qnorm, E_incident, u2):
     with pytest.raises(ValueError):
         cft.cross_section_powder(_ion(*CASES[0]), temperature, Qnorm, E_incident, u2)
+
+
+# --- the g-tensor of a doublet (CONV-0017, ADR-0014) -----------------------------------------
+
+# Pauli matrices sigma_x, sigma_y, sigma_z, written here, not taken from the package.
+SIGMA = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]])
+GJ_CE = 6 / 7  # Lande: L = 3, S = 1/2, J = 5/2
+GJ_PR = 4 / 5  # Lande: L = 5, S = 1, J = 4
+# Low-symmetry Kramers sets (meV, test values), no symmetry axis; first gaps 6.4 and 9.7 meV.
+LOW_CE = ("Ce", {(2, 0): 1.05, (2, 2): -0.63, (2, -2): 0.36, (4, 0): 0.036, (4, 2): -0.024,
+                 (4, 4): 0.06, (4, -3): 0.018})  # fmt: skip
+LOW_YB = ("Yb", {(2, 0): 0.4, (2, 1): -0.15, (2, -2): 0.1, (4, 0): 0.02, (4, 3): 0.1,
+                 (4, -1): -0.03, (6, 0): 1e-4, (6, -5): 2e-4})  # fmt: skip
+PR_TETRAGONAL = ("Pr", {(2, 0): 0.3, (4, 0): 0.01, (4, 4): 0.05})  # CONV-0011's example
+
+
+def _doublet_block(ion, level=0):
+    """<n|J_a|m> of the two states of a doublet level, (3, 2, 2), from ion.Jxyz (no axis N)."""
+    degeneracies = [d for _, d in ion.get_degeneracies()]
+    assert degeneracies[level] == 2
+    k = sum(degeneracies[:level]) + np.arange(2)
+    return ion.Jxyz[:, k][:, :, k]
+
+
+def _random_unitary(seed):
+    """A random 2x2 unitary: QR of a complex Gaussian matrix (seed fixed)."""
+    rng = np.random.default_rng(seed)
+    U, _ = np.linalg.qr(rng.normal(size=(2, 2)) + 1j * rng.normal(size=(2, 2)))
+    return U
+
+
+def _assert_principal(result, expected_values, rtol=1e-12):
+    """g_i^2 against the expected g_i^2, to rtol of the largest (sqrt would amplify rounding)."""
+    expected = np.asarray(expected_values, dtype=float) ** 2
+    assert np.abs(result.principal_values**2 - expected).max() <= rtol * expected.max()
+
+
+def test_g_tensor_is_a_named_tuple():
+    """ADR-0014: GTensor of G, principal_values, principal_axes."""
+    r = cft.g_tensor(_ion("Ce", {(2, 0): 1.0}))
+    assert type(r).__name__ == "GTensor"
+    assert list(r._fields) == ["G", "principal_values", "principal_axes"]
+    assert r.G is r[0]
+
+
+@pytest.mark.parametrize("B20", [-1.0, 1.0])  # meV
+def test_conv_0017_ce_pure_m_doublets(B20):
+    """Ce3+, B20 alone: the ground doublet is |+-5/2> for B20 < 0 and |+-1/2> for B20 > 0.
+    |+-m>, |m| > 1/2: g_par = 2 gJ |m|, g_perp = 0 -> (0, 0, 30/7). |+-1/2>: g_par = gJ,
+    g_perp = gJ (J + 1/2) -> (6/7, 18/7, 18/7). The axis of g_par is z, to 1e-12."""
+    r = cft.g_tensor(_ion("Ce", {(2, 0): B20}))
+    if B20 < 0:
+        _assert_principal(r, [0.0, 0.0, 2 * GJ_CE * 5 / 2])
+        axis = r.principal_axes[:, 2]
+    else:
+        _assert_principal(r, [GJ_CE, GJ_CE * 3, GJ_CE * 3])
+        axis = r.principal_axes[:, 0]
+    assert np.abs(axis - [0.0, 0.0, 1.0]).max() <= 1e-12
+
+
+def test_conv_0017_ce_cubic_gamma7_is_isotropic():
+    """Ce3+ cubic, B40 = 0.5, B44 = 5 B40 meV: the ground level is Gamma7,
+    sqrt(1/6)|+-5/2> - sqrt(5/6)|-+3/2>; g = 2 gJ |<J_z>| = 2 gJ |5/12 - 15/12| = 10/7,
+    isotropic: G = (10/7)^2 times the identity, to 1e-12."""
+    r = cft.g_tensor(_ion("Ce", {(4, 0): 0.5, (4, 4): 2.5}))
+    g = 2 * GJ_CE * abs(1 / 6 * 5 / 2 - 5 / 6 * 3 / 2)
+    assert np.abs(r.G - g**2 * np.eye(3)).max() <= 1e-12 * g**2
+    _assert_principal(r, [g, g, g])
+
+
+def test_conv_0017_ce_cubic_gamma8_has_no_g_tensor():
+    """Ce3+ cubic, B40 = -0.5, B44 = 5 B40 meV: the ground level is the Gamma8 quartet."""
+    ion = _ion("Ce", {(4, 0): -0.5, (4, 4): -2.5})
+    assert ion.get_degeneracies()[0][1] == 4
+    with pytest.raises(ValueError, match="level 0 has 4 states"):
+        cft.g_tensor(ion)
+
+
+@pytest.mark.parametrize(("name", "pars"), [LOW_CE, LOW_YB])
+def test_conv_0017_g_unchanged_by_a_unitary_inside_the_doublet(name, pars):
+    """A random U in U(2) turns the doublet's basis: g = gJ Tr(P J_a sigma_b) changes, G = g g^T
+    does not, and equals 2 gJ^2 Tr(P J_a P J_b) (sum_c Tr(A s_c) Tr(B s_c) = 2 Tr(AB) for
+    traceless A, B), to 1e-12 of its largest element."""
+    ion = _ion(name, pars)
+    gJ = ion.ion_data.gJ
+    G = cft.g_tensor(ion).G
+    J = _doublet_block(ion)
+    for seed in range(3):
+        U = _random_unitary(seed)
+        turned = np.einsum("ji,ajk,kl->ail", U.conj(), J, U)
+        traced = 2 * gJ**2 * np.einsum("aij,bji->ab", turned, turned).real
+        assert np.abs(traced - G).max() <= 1e-12 * np.abs(G).max()
+        g0 = gJ * np.einsum("aij,bji->ab", J, SIGMA).real
+        g1 = gJ * np.einsum("aij,bji->ab", turned, SIGMA).real
+        assert np.abs(g1 - g0).max() > 0.1 * np.abs(g0).max()  # g is not a result
+        assert np.abs(g1 @ g1.T - G).max() <= 1e-12 * np.abs(G).max()
+
+
+@pytest.mark.parametrize(("name", "pars"), [LOW_CE, LOW_YB])
+def test_adr_0014_principal_axes(name, pars):
+    """principal_axes orthonormal columns, G a_i = g_i^2 a_i, values ascending and >= 0, each
+    column's largest component positive; the columns are those of numpy.linalg.eigh of G up
+    to that sign (the values differ here, so each axis is fixed up to sign). To 1e-12."""
+    r = cft.g_tensor(_ion(name, pars))
+    a, g = r.principal_axes, r.principal_values
+    assert np.array_equal(r.G, r.G.T)
+    assert np.abs(a.T @ a - np.eye(3)).max() <= 1e-12
+    assert np.abs(r.G @ a - a * g**2).max() <= 1e-12 * np.abs(r.G).max()
+    assert np.all(g >= 0) and np.all(np.diff(g) > 0)
+    largest = a[np.argmax(np.abs(a), axis=0), np.arange(3)]
+    assert np.all(largest > 0)
+    _, eigh_axes = np.linalg.eigh(r.G)
+    assert np.abs(np.abs(np.sum(eigh_axes * a, axis=0)) - 1).max() <= 1e-12
+
+
+def test_adr_0014_sign_rule_of_equal_components():
+    """Ce3+, B20 = 1, B2-2 = 0.3 meV: O_2^-2 ~ J_x J_y + J_y J_x turns the principal axes in
+    the xy plane by 45 degrees, to (1, 1, 0)/sqrt 2 and (1, -1, 0)/sqrt 2, whose largest
+    components are equal in size: the first is made positive (ADR-0014, config.rtol)."""
+    r = cft.g_tensor(_ion("Ce", {(2, 0): 1.0, (2, -2): 0.3}))
+    s = 1 / np.sqrt(2)
+    expected = [[0.0, 0.0, 1.0], [s, s, 0.0], [s, -s, 0.0]]
+    found = [list(column) for column in r.principal_axes.T]
+    for e in expected:
+        assert any(np.abs(np.subtract(f, e)).max() <= 1e-12 for f in found), (e, found)
+
+
+@pytest.mark.parametrize(("name", "pars"), [LOW_CE, LOW_YB])
+def test_conv_0017_splitting_in_a_small_field(name, pars):
+    """|B| = 1 mT along x, y, z, (1, 1, 1) and each principal axis: the doublet splits by
+    muB sqrt(B^T G B) (CONV-0006, CONV-0017). For a Kramers doublet the second-order shifts
+    are equal (an operator even under time reversal is constant on the doublet), so the
+    relative error is third order, about (gJ J muB |B| / gap)^2 = 3e-10 or less here, plus
+    rounding of 1e-15 meV in a splitting of 1e-4 meV; tolerance 10 times that."""
+    ion = _ion(name, pars)
+    r = cft.g_tensor(ion)
+    J, gJ = ion.ion_data.J, ion.ion_data.gJ
+    gap = ion.get_degeneracies()[1][0] - ion.get_degeneracies()[0][0]
+    B = 1e-3  # T
+    directions = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 1]] + list(r.principal_axes.T)
+    directions = np.array(directions, dtype=float)
+    fields = B * directions / np.linalg.norm(directions, axis=-1, keepdims=True)
+    E = ion.with_field(fields).energies  # (7, 2J+1)
+    split = E[:, 1] - E[:, 0]
+    predicted = MU_B * np.sqrt(np.einsum("ka,ab,kb->k", fields, r.G, fields))
+    tolerance = 10 * ((gJ * J * MU_B * B / gap) ** 2 + 1e-15 / split.min())
+    assert np.abs(split / predicted - 1).max() <= tolerance
+
+
+@pytest.mark.parametrize(("name", "pars"), [LOW_CE, LOW_YB])
+def test_conv_0017_curie_constant_of_the_susceptibility(name, pars):
+    """At 0.5 and 1 K only the doublet is populated (excited weight below e^-(gap/k_B T),
+    1e-32 or less): T chi = C + chi_vV T, so C = T1 chi1 - (T2 chi2 - T1 chi1) T1 / (T2 - T1)
+    equals muB G / (4 k_B) in muB K / T (CONV-0016, CONV-0017), to 1e-12 of its largest."""
+    ion = _ion(name, pars)
+    G = cft.g_tensor(ion).G
+    T1, T2 = 0.5, 1.0  # K
+    chi1, chi2 = cft.susceptibility(ion, [T1, T2])
+    curie = T1 * chi1 - (T2 * chi2 - T1 * chi1) * T1 / (T2 - T1)
+    expected = MU_B * G / (4 * K_B)
+    gap = ion.get_degeneracies()[1][0] - ion.get_degeneracies()[0][0]
+    assert np.exp(-gap / (K_B * T2)) < 1e-32
+    assert np.abs(curie - expected).max() <= 1e-12 * np.abs(expected).max()
+
+
+def test_conv_0017_non_kramers_ising_doublet():
+    """Pr3+, tetragonal B20 = 0.3, B40 = 0.01, B44 = 0.05 meV, level 1, a doublet of an
+    integer-J ion: G of rank 1 along z (g_perp = 0), g_par = 2 gJ a with +-a the eigenvalues
+    of the 2x2 block of J_z (J_x, J_y vanish on it). Zero to 1e-12 of (2 gJ J)^2."""
+    ion = _ion(*PR_TETRAGONAL)
+    r = cft.g_tensor(ion, level=1)
+    J = _doublet_block(ion, level=1)
+    scale = (2 * GJ_PR * 4) ** 2
+    assert np.abs(J[:2]).max() <= 1e-12 * 4
+    a = np.linalg.eigvalsh(J[2]).max()
+    assert a > 0.5
+    _assert_principal(r, [0.0, 0.0, 2 * GJ_PR * a])
+    assert np.abs(r.principal_values[:2] ** 2).max() <= 1e-12 * scale
+    assert np.abs(r.principal_axes[:, 2] - [0.0, 0.0, 1.0]).max() <= 1e-12
+
+
+def test_conv_0017_non_kramers_cubic_gamma3_is_non_magnetic():
+    """Pr3+ cubic, B40 = 0.05, B44 = 5 B40 meV: level 1 is the Gamma3 doublet, in which J has
+    no matrix elements: G = 0, to 1e-12 of (2 gJ J)^2."""
+    ion = _ion("Pr", {(4, 0): 0.05, (4, 4): 0.25})
+    assert [d for _, d in ion.get_degeneracies()][:2] == [3, 2]
+    r = cft.g_tensor(ion, level=1)
+    assert np.abs(r.G).max() <= 1e-12 * (2 * GJ_PR * 4) ** 2
+
+
+def test_conv_0017_a_singlet_has_no_g_tensor():
+    """Level 0 of the tetragonal Pr3+ is a singlet."""
+    with pytest.raises(ValueError, match="level 0 has 1 state,"):
+        cft.g_tensor(_ion(*PR_TETRAGONAL), level=0)
+
+
+def test_adr_0014_shapes():
+    """[N] + (3, 3), [N] + (3,), [N] + (3, 3): no axis N, N = 5 sets, N = 1 set, N = 4 fields
+    of zero; each row equal to the single Ion's, to 1e-12."""
+    name, pars = LOW_CE
+    single = cft.g_tensor(_ion(name, pars))
+    cases = [
+        (_ion(name, pars), ()),
+        (_ion(name, pars, n_sets=5), (5,)),
+        (cft.Ion(cft.IonData(name), cft.CrystalFieldParameters(list(pars), [list(pars.values())])),
+         (1,)),
+        (_ion(name, pars, np.zeros((4, 3))), (4,)),
+    ]  # fmt: skip
+    for ion, axis in cases:
+        r = cft.g_tensor(ion)
+        assert r.G.shape == axis + (3, 3)
+        assert r.principal_values.shape == axis + (3,)
+        assert r.principal_axes.shape == axis + (3, 3)
+    sets = _ion(name, pars, n_sets=5)
+    r = cft.g_tensor(sets)
+    for k, scale in enumerate(np.linspace(0.5, 1.5, 5)):
+        one = cft.g_tensor(_ion(name, {lm: scale * v for lm, v in pars.items()}))
+        for a, b in zip(r, one):
+            assert np.abs(a[k] - b).max() <= 1e-12 * np.abs(b).max()
+    for a, b in zip(cft.g_tensor(cases[3][0]), single):
+        assert np.abs(a - b).max() <= 1e-12 * np.abs(b).max()
+
+
+@pytest.mark.parametrize("Bxyz", [(0.0, 0.0, 1e-3), [(0.0, 0.0, 0.0), (0.0, 1e-9, 0.0)]])
+def test_adr_0014_a_field_raises(Bxyz):
+    """A field other than zero, also in one row of N, raises; with_field((0, 0, 0)) is the
+    way back. The message names the first row with a field."""
+    ion = _ion("Ce", {(2, 0): 1.0}, Bxyz)
+    match = "row 1" if np.ndim(Bxyz) == 2 else "field"
+    with pytest.raises(ValueError, match=match):
+        cft.g_tensor(ion)
+    assert cft.g_tensor(ion.with_field((0, 0, 0))).G.shape == (3, 3)
+
+
+def test_adr_0014_odd_rank_raises_unless_zero():
+    """A parameter of odd rank with a value other than zero raises, naming it and the first
+    such row; with the value zero in every row it is accepted."""
+    with pytest.warns(UserWarning, match="odd rank"):
+        p = cft.CrystalFieldParameters([(2, 0), (3, 1)], [[1.0, 0.0], [1.0, 0.1], [1.0, 0.2]])
+    ion = cft.Ion(cft.IonData("Ce"), p)
+    with pytest.raises(ValueError, match=r"\(3, 1\).*row 1"):
+        cft.g_tensor(ion)
+    zero = cft.Ion(cft.IonData("Ce"), p.with_values([1.0, 0.0]))  # |+-1/2>, as B20 alone
+    _assert_principal(cft.g_tensor(zero), [GJ_CE, 3 * GJ_CE, 3 * GJ_CE])
+
+
+def test_adr_0014_a_level_not_a_doublet_names_the_first_row():
+    """Pr3+ tetragonal with B20 of both signs: level 1 is a doublet for B20 = 0.3 meV, and
+    the message names the first row where it is not, with its number of states."""
+    name, pars = PR_TETRAGONAL
+    values = [list(pars.values()), [-0.3, 0.01, 0.05], [-0.3, 0.01, 0.05]]
+    ion = cft.Ion(cft.IonData(name), cft.CrystalFieldParameters(list(pars), values))
+    n = [d for _, d in ion.get_degeneracies(index=1)][1]
+    assert n != 2
+    with pytest.raises(ValueError, match=f"level 1 has {n} state.* in row 1 "):
+        cft.g_tensor(ion, level=1)
+
+
+@pytest.mark.parametrize("level", [7, -1, 1.0, True, "0", None])
+def test_adr_0014_a_bad_level_raises(level):
+    """Tetragonal Pr3+ has 7 levels, 0 ... 6: 7 is out of range; level is an integer >= 0."""
+    with pytest.raises(ValueError, match="level"):
+        cft.g_tensor(_ion(*PR_TETRAGONAL), level=level)
+
+
+def test_g_tensor_ion_must_be_an_ion():
+    with pytest.raises(TypeError):
+        cft.g_tensor("Ce")
+
+
+def test_adr_0014_logs_once_per_call(monkeypatch, caplog):
+    """One DEBUG line per call, naming the axis N and the level (ADR-0009)."""
+    ion = _ion(*PR_TETRAGONAL, n_sets=3)
+    ion.Jxyz
+    monkeypatch.setattr(cft.config, "log_level", "DEBUG")
+    with caplog.at_level("DEBUG", logger="qespace_cft"):
+        cft.g_tensor(ion, level=1)
+    messages = [r.getMessage() for r in caplog.records if r.name == "qespace_cft.observables"]
+    assert messages == ["g_tensor: 3 Hamiltonians; level 1"]
