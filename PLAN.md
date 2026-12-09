@@ -75,6 +75,29 @@ taken from a run:
   (`uv run --group crosscheck pytest -m crosscheck`), and
   `uv run python examples/g-tensor.py`.
 
+**Corrections after review** (2026-12-10), new commits on the branch, after
+the drafts were adjusted on `main` (read them with `git show main:<path>`):
+
+4. `feat: add pauli to operators`. `pauli` in `operators.py` and its
+   `__all__` as ADR-0014 now says, tested in `tests/cft/test_operators.py`:
+   σ_a σ_b = δ_ab + i ε_abc σ_c (commutators and anticommutators),
+   Hermitian, traceless, equal to 2 J_a(½), read-only.
+5. `refactor: compute G in its trace form`. In `g_tensor`, G =
+   2 gJ² Tr(P J_α P J_β) of CONV-0017 with P J P as `Jxyz` times the
+   level's mask: no state positions, no `take_along_axis`, no Pauli
+   matrices. A level out of range or negative falls into the doublet
+   check (ADR-0014); the message helpers shrink with it. The test that
+   compared G with the trace form compares it with g gᵀ built from `pauli`
+   in a rotated basis instead. G unchanged to rounding.
+6. `docs: list the PyCrystalField differences 14 and 15` in
+   `tests/crosscheck/pycrystalfield/AUDIT_PCF.md`; `ARCHITECTURE.md` for
+   `pauli` and the changed `g_tensor`.
+
+Files of the corrections: `qespace_cft/operators.py`,
+`qespace_cft/observables.py`, `tests/cft/test_operators.py`,
+`tests/cft/test_observables.py`, `tests/crosscheck/pycrystalfield/AUDIT_PCF.md`,
+`ARCHITECTURE.md`. The example stays as it is (the maintainer's).
+
 Then the maintainer merges and accepts CONV-0017 and ADR-0014; the advisor
 updates `AUDIT.md` (P4, P17, C7, A19) and `ROADMAP.md`.
 
