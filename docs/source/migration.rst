@@ -247,8 +247,12 @@ rows), then the other conditions and settings; every one is taken at the
      - –
      - not in v2 yet; 1.3.1 has no ``max_iterations``
    * - ``gtensor(cefion)``
-     - –
-     - not in v2 yet
+     - ``g_tensor(ion, level=0)``
+     - a named tuple: ``G`` = g gᵀ, ``principal_values``, ``principal_axes``,
+       none depending on the basis inside the doublet (CONV-0017); v1's g
+       did, and its ``abs()`` made even g gᵀ wrong in a general basis
+       (AUDIT P4, P17). Any doublet level, not only the ground one; the
+       ``Ion`` at zero field, else ``ValueError``
 
 
 Constants and config
@@ -315,6 +319,6 @@ The same in v2:
    ion.energies  # eigenvalues of H in meV, not shifted (CONV-0014)
    ion.get_degeneracies()  # [[energy, degeneracy], ...]: three Kramers doublets here
 
-   # no g-tensor in v2 yet
+   cft.g_tensor(ion).principal_values  # g-tensor of the ground doublet: g_i ascending, (3,)
    cft.magnetization(ion.with_field([0, 0, 1]), 2.0)  # B = 1 T along z, T = 2 K: M in muB, (3,)
    td = cft.thermodynamics(ion, np.linspace(1, 300, 300))  # T in K; td.entropy in k_B

@@ -78,10 +78,11 @@ the conditions (ADR-0011).
 | `StevensOperators`, `operators` | The Stevens operators and the angular-momentum matrices of a J multiplet |
 | `boltzmann_population`, `thermodynamics` | Populations; partition function, internal and free energy (meV), entropy and heat capacity (k_B), per ion |
 | `magnetization`, `susceptibility` | M in μB and the tensor dM/dB in μB/T, per ion, at the `Ion`'s field |
+| `g_tensor` | The g-tensor of a doublet at zero field (CONV-0017): `G` = g gᵀ, its principal values and axes, independent of the basis inside the doublet; dimensionless |
 | `scattering_weights`, `cross_section_crystal`, `cross_section_powder` | The neutron spectra as excitations i → f: weights, and cross sections in barn sr⁻¹ per ion; their energies are `ion.excitation_energies` |
 | `constants`, `config` | CODATA 2022 constants in the package's units; the tolerances and the log level |
 
-Not in 2.0 yet: the g-tensor and the mean-field magnetisation of v1.
+Not in 2.0 yet: the mean-field magnetisation of v1.
 
 ## Conventions
 

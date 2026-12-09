@@ -3,6 +3,20 @@
 `qespace_cft` continues `qespace_cef` and, before it, `crysfipy`; its history
 and version numbers carry on.
 
+## Unreleased
+
+- `g_tensor(ion, level=0)`, the g-tensor of a doublet at zero field (draft
+  CONV-0017, draft ADR-0014): a named tuple `GTensor` of `G` = g gᵀ, its
+  principal values (ascending, ≥ 0) and principal axes (columns, each with
+  its largest component positive), none depending on the basis inside the
+  doublet, for every row of the axis N. A field, parameters of odd rank
+  with values, or a level that is not a doublet raise `ValueError`. v1's
+  `gtensor` returned the g of the eigensolver's basis, with an `abs()`
+  that made even g gᵀ wrong in a general basis (AUDIT P4, P17); v2 had
+  none (C7). Checked against the doublet's splitting in a field, the
+  Curie part of `susceptibility` and PyCrystalField's `gtensor`, whose
+  own `abs()` of g_zz is named in the crosscheck.
+
 ## 2.0.1
 
 - The README names J. Jensen and A. R. Mackintosh, *Rare Earth Magnetism*
