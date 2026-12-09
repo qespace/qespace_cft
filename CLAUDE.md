@@ -40,7 +40,10 @@ holds for subagents and worktrees.
    was not checked. Print the proposed commit title and body (section 8).
 3. The maintainer reviews the diff, may edit it, and approves by committing or
    by telling you to commit, with the chosen message. Approval covers that
-   diff only; anything you change afterwards needs a new review.
+   diff only; anything you change afterwards needs a new review. Follow-up
+   edits the change seems to call for (tracking files, pointers) are a change
+   of their own: show them and ask. Report a slip at once. Why (2026-11-23):
+   an approved commit also changed two tracking files, unreviewed.
 4. One unreviewed change at a time: don't start the next one while the last is
    uncommitted.
 
@@ -82,7 +85,8 @@ holds for subagents and worktrees.
    from references and the tolerance used, versions. Say what was not verified.
    For changes to files the maintainer reads in the diff, give the main
    ideas in a few lines, not the content again; where a line rests on
-   earlier decisions, say in a clause what they were.
+   earlier decisions, say in a clause what they were. Why (2026-11-23): a
+   report that restated a whole ADR, and one of bare IDs, were hard to follow.
 6. Where you may look and write:
    1. Scratch work (temporary tests, plans, renders) goes to a place of your
       choice, never into tracked files.
@@ -92,6 +96,9 @@ holds for subagents and worktrees.
       don't edit them.
    3. Never read, list or search anything outside the qespace folder. If
       something isn't there, ask where it is.
+   4. `tmp/` holds the maintainer's private sources (copyrighted papers, their
+      images and text): never commit, quote or publish anything from it
+      (the maintainer's instruction, 2026-12-07).
 
 ## 3. The physics is the maintainer's decision
 
@@ -212,17 +219,21 @@ The maintainer may work with two kinds of session. A session that is neither
 
 1. The **advisor** discusses with the maintainer, writes the decisions the
    maintainer takes (CONVs, ADRs) and the tracking files (`PLAN.md`,
-   `AUDIT.md`, `ROADMAP.md`), and reviews implementers' branches. It never
-   changes package code or tests. Whenever it writes or changes this file,
-   an ADR or a CONV, it checks that each keeps to its domain (ADR-0004):
-   this file no design or physics, a CONV no implementation, an ADR no
-   convention.
+   `AUDIT.md`, `ROADMAP.md`), and reviews implementers' branches. It may write
+   API mock-ups into `examples/`. Why (2026-11-29): a design is judged on a
+   mock-up before it is coded. It never changes package code or tests.
+   Whenever it writes or changes this file, an ADR or a CONV, it checks that
+   each keeps to its domain (ADR-0004): this file no design or physics, a
+   CONV no implementation, an ADR no convention.
 2. An **implementer** carries out `PLAN.md`, section *Now*, and nothing else.
    It starts only on the maintainer's word, with that plan committed on
    `main`, and works in its own git worktree, cut from `main`, on the branch
    the plan names (`<type>/<topic>`, 1.3.2); a branch the tooling gives
    (e.g. `claude/<slug>-<suffix>`) is renamed to it before the first commit.
-   The plan is the maintainer's OK to the branch (1.3.1).
+   The plan is the maintainer's OK to the branch (1.3.1). Why: sessions
+   sharing one checkout committed on the wrong branch (2026-11-21); a
+   worktree cut from `origin/main` lacked the unpushed plan, and a tooling
+   name said nothing of the branch (2026-12-08).
 3. The implementer touches only the files the plan lists and decides no
    `OPEN:` item and no convention. If something outside the plan seems
    needed, it stops and reports. It reports as in 1.3.5 and stops.
@@ -232,5 +243,10 @@ The maintainer may work with two kinds of session. A session that is neither
    commit messages. Corrections go back
    to the same implementer. The maintainer merges, or tells the advisor to;
    the advisor then replaces the plan's *Now*.
-5. Worktrees live under `.claude/worktrees/` inside this repository, so they
+5. A design is decided in code: a short draft ADR is implemented on a branch,
+   corrected in place while the branch is open, and accepted by the
+   maintainer when it merges. Signatures and argument lists belong in
+   docstrings and tests, not ADRs. Why (2026-11-26): designing the v2 API on
+   paper first gave about 13 ADRs in a few days, several superseded daily.
+6. Worktrees live under `.claude/worktrees/` inside this repository, so they
    are within the qespace folder (2.6.3); git ignores them.
