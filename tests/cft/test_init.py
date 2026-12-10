@@ -67,3 +67,12 @@ def test_g_tensor_is_public():
 
     assert "g_tensor" in observables.__all__ and "g_tensor" in cft.__all__
     assert cft.g_tensor is observables.g_tensor
+
+
+def test_molar_conversions_are_public():
+    """ADR-0015: N_A, R and the four molar conversions are in the __all__ of constants and
+    reached as cft.constants.<name>; the package's own __all__ lists the module only."""
+    names = ["N_A", "R", "muBT2emumol", "muBT2m3mol", "muB2emumol", "muB2Am2mol"]
+    assert all(name in cft.constants.__all__ for name in names)
+    assert all(isinstance(getattr(cft.constants, name), float) for name in names)
+    assert "constants" in cft.__all__ and not any(name in cft.__all__ for name in names)
