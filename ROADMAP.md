@@ -57,8 +57,6 @@ Features whose physics isn't decided yet (AUDIT.md, section 2):
     (ADR-0009), B_eff, M and F with λ⟨J⟩²/2 returned, the cached H_CEF and
     J reused instead of a new `Ion` each step. Not numba, a GPU or scipy:
     with a few steps the batched (2J+1)² `eigh` is cheap.
-- **The g-tensor** of the ground doublet, as G or its principal values and
-  axes; non-Kramers doublets too (C7; v1's P4, P17).
 
 ## Fitting
 
