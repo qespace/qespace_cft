@@ -1,7 +1,7 @@
 ---
 id: ADR-0014
 title: The g-tensor observable
-status: draft
+status: accepted
 date: 2026-12-09
 supersedes:
 superseded_by:

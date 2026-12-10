@@ -1,7 +1,7 @@
 ---
 id: CONV-0017
 title: The g-tensor of a doublet
-status: draft
+status: accepted
 owner: qespace_cef
 supersedes:
 superseded_by:
