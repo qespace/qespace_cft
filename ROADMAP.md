@@ -31,6 +31,32 @@ Features whose physics isn't decided yet (AUDIT.md, section 2):
 - **A mean field:** `magnetization_exchange` and a mean-field χ, in ADR-0013's
   register but not in v2; they need a CONV for the molecular field (AUDIT
   D3). The NdPd5Al2 and NdRhIn5 examples show what they would reproduce.
+  `examples/ErB2/ErB2_paper.py` (79b412e) solves it by damped fixed-point
+  iteration, B_mf = λM/(gJ²μB) written by hand; timed by the advisor
+  (2026-12-10, scratch runs):
+  - It is slow near Tc: each step shrinks the error by λχ₀/(gJ²μB) → 1, so
+    a single temperature takes 63 steps at 2 K and 4048 at 13.98 K
+    (Tc = 14.09 K), and all rows are recomputed until the slowest has
+    converged: 1500 temperatures took 263 s, about 44 ms a step.
+  - It stops silently at its step limit, unconverged: just below Tc, M is
+    off by 8·10⁻⁴ μB, which reaches C and S at the transition.
+  - Newton's method on M − f(B_ext + cM) = 0, c = λ/(gJ²μB), with the
+    Jacobian I − cχ from `susceptibility` in the field (CONV-0016) and only
+    unconverged rows iterated, solved 300 temperatures below Tc in 12 steps
+    and 0.17 s (69 s by the script), residual 3·10⁻¹⁴ μB.
+  - M(H) needs no loop: M on a grid of effective fields in one call, then
+    H_ext = B_eff − cM, gives every branch, the metastable and unstable ones
+    of a first-order transition too, to pick from by F (M_a at 2 K: 0.25 s
+    for 6001 points, 8·10⁻⁷ μB from the loop).
+  - Also: start from the neighbouring solution; reduce the unknowns by
+    symmetry (one along a, two for c with in-plane order at B66 = 0); C from
+    dM/dT = (I − cχ)⁻¹ ∂M/∂T rather than `np.gradient`, which gives the jump
+    at Tc exactly.
+  - In the package: Newton with the analytic Jacobian, convergence per row
+    with a tolerance from `config`, a warning when a row does not converge
+    (ADR-0009), B_eff, M and F with λ⟨J⟩²/2 returned, the cached H_CEF and
+    J reused instead of a new `Ion` each step. Not numba, a GPU or scipy:
+    with a few steps the batched (2J+1)² `eigh` is cheap.
 - **The g-tensor** of the ground doublet, as G or its principal values and
   axes; non-Kramers doublets too (C7; v1's P4, P17).
 
