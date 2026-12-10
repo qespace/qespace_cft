@@ -12,7 +12,7 @@ import pytest
 from cft._v1_frozen import cefmatrices as v1
 from reference import mcphase
 
-from qespace_cft.operators import J_m, J_p, J_x, J_y, J_z, StevensOperators
+from qespace_cft.operators import J_m, J_p, J_x, J_y, J_z, StevensOperators, pauli
 
 # Total angular momenta J = 1/2 ... 8, covering the rare-earth ions.
 J_VALUES = [float(J) for J in np.arange(1, 17) / 2]
@@ -118,6 +118,34 @@ def test_conv_0005_ladder_commutators(J):
     _assert_equal_on_scale(_commutator(Jz, Jp), Jp, J)
     _assert_equal_on_scale(_commutator(Jz, Jm), -Jm, J)
     _assert_equal_on_scale(_commutator(Jp, Jm), 2 * Jz, J)
+
+
+# --- the Pauli matrices (ADR-0014) --------------------------------------------------------
+
+
+@pytest.mark.parametrize("b", AXES)
+@pytest.mark.parametrize("a", AXES)
+def test_adr_0014_pauli_algebra(a, b):
+    """sigma_a sigma_b = delta_ab + i sum_c eps_abc sigma_c: the commutator is
+    2 i sum_c eps_abc sigma_c and the anticommutator 2 delta_ab, to 1e-15."""
+    i, j = AXES.index(a), AXES.index(b)
+    sa, sb = pauli[i], pauli[j]
+    eps = sum(1j * LEVI_CIVITA.get((a, b, c), 0) * pauli[k] for k, c in enumerate(AXES))
+    assert np.abs(sa @ sb - (float(a == b) * np.eye(2) + eps)).max() <= 1e-15
+    assert np.abs(_commutator(sa, sb) - 2 * eps).max() <= 1e-15
+    assert np.abs(sa @ sb + sb @ sa - 2 * float(a == b) * np.eye(2)).max() <= 1e-15
+
+
+def test_adr_0014_pauli_hermitian_traceless_and_twice_j_one_half():
+    """Hermitian, traceless, equal to 2 J_a(1/2) of CONV-0005, shape (3, 2, 2), read-only."""
+    assert pauli.shape == (3, 2, 2)
+    assert np.array_equal(pauli, np.swapaxes(pauli, -1, -2).conj())
+    assert np.array_equal(np.trace(pauli, axis1=-2, axis2=-1), np.zeros(3))
+    for k, c in enumerate(AXES):
+        assert np.array_equal(pauli[k], 2 * J_COMPONENT[c](0.5))
+    assert not pauli.flags.writeable
+    with pytest.raises(ValueError):
+        pauli[0, 0, 0] = 1.0
 
 
 V1_NAMES = {J_x: v1.J_x, J_y: v1.J_y, J_z: v1.J_z, J_p: v1.J_plus, J_m: v1.J_minus}
