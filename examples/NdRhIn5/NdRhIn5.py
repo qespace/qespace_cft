@@ -104,13 +104,9 @@ print("\nThe package's states in the canonical basis of CONV-0011:")
 print(ion.summary(precision=3))
 
 # --- Units ----------------------------------------------------------------------
-# Not in cft.constants; CODATA 2022 (NIST, https://physics.nist.gov/cuu/Constants/):
-N_A = 6.02214076e23  # mol^-1, exact
-K_B_SI = 1.380649e-23  # J K^-1, exact
-MU_B_CGS = 9.2740100657e-21  # erg G^-1 (= emu), CODATA 2022 value of μB in J/T x 1e3
-R = N_A * K_B_SI  # J K^-1 mol^-1
-# χ in μB/T per ion -> emu mol^-1 (Oe^-1): N_A μB(emu) χ / (10^4 Oe per T)
-EMU_PER_MOL = N_A * MU_B_CGS / 1e4
+# Per mole of Nd, CODATA 2022 (cft.constants, ADR-0015):
+R = cft.constants.R  # J K^-1 mol^-1; C and S in k_B per ion -> J/(K mol)
+EMU_PER_MOL = cft.constants.muBT2emumol  # χ in μB/T per ion -> emu mol^-1 (Oe^-1)
 
 # --- Susceptibility at zero field (CONV-0016) ----------------------------------
 # OPEN: the figure doesn't give the measuring field; χ is taken at B = 0,
