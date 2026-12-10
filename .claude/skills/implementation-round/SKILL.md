@@ -39,6 +39,9 @@ line and one sentence on what it will do. Then call `start_session` with:
 - `use_worktree`: `true`; `source_branch`: `"main"` (the local `main`, which
   holds the plan even when it isn't pushed); `branch_name`: the slug of the
   branch in PLAN.md;
+- `model`: `"claude-sonnet-5-5"`, `effort`: `"medium"`; leave both out, so
+  it runs as the advisor does, only when PLAN.md says the step needs Opus
+  (physics to work out, not to carry out);
 - `name`: a short handle; `title`: "Implement <branch> (<findings, CONVs>)";
 - `wake_when_done`: `true`;
 - `prompt`: the brief below, with the placeholders filled in;
