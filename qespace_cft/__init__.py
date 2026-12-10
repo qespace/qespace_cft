@@ -14,6 +14,7 @@ from .observables import (
     boltzmann_population,
     cross_section_crystal,
     cross_section_powder,
+    g_tensor,
     magnetization,
     scattering_weights,
     susceptibility,
@@ -38,6 +39,7 @@ __all__ = [
     "scattering_weights",
     "cross_section_crystal",
     "cross_section_powder",
+    "g_tensor",
 ]
 
 # The version is set in pyproject.toml only.

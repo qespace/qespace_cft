@@ -40,10 +40,12 @@ section 3, relative to the scale of the quantity:
 | transition intensities, summed over each pair of levels (real Hamiltonians) | 1.0e-13 | 1e-12 |
 | powder spectrum as δ-peaks: k_f/k_i and the 2/3 of the powder | below 1e-12 | 1e-12 |
 | form factor F², nine ions, \|Q\| = 0 to 12 Å⁻¹ | 1.3e-15 | 1e-14 |
+| g-tensor G = g gᵀ of the ground doublet (CONV-0017), Ce³⁺ and Yb³⁺, where bug 6 doesn't act (6 cases; `feat/g-tensor`, 2026-12-10) | 2.3e-10 | 1e-9 |
 
-χ is the only quantity at 1e-9: PyCrystalField differentiates numerically
-(step 1e-3 T), so the deviation is the error of its difference. Its
-agreement in a field checks the term −⟨J_α⟩⟨J_β⟩/k_BT of CONV-0016
+χ and G are the only quantities near 1e-9: PyCrystalField differentiates χ
+numerically (step 1e-3 T), so the deviation is the error of its difference,
+and rounds the eigenvectors and matrix elements behind its g to 10
+decimals. The agreement of χ in a field checks the term −⟨J_α⟩⟨J_β⟩/k_BT of CONV-0016
 independently of the formula.
 
 ## 3. Convention differences
@@ -95,6 +97,25 @@ None of these is an error of either code; each is a choice, mapped in
     sums over the three components of J, without the projector of a Q
     direction, so `cross_section_crystal` has no independent check (AUDIT
     T2, P23).
+14. **The g-tensor (CONV-0017).** `CFLevels.gtensor()` (lines 856–909) has
+    the docstring "Returns g tensor computed numerically" and no other
+    documentation at the pin (the online documentation was not reachable on
+    2026-12-10); what it returns was found by runs. It diagonalises H with
+    the banded solver, takes the two states whose shifted energy rounds to
+    0 at 5 decimals (the ground doublet only, `level = 0` of ours) and
+    returns g, 3×3, row α the field component and column β the effective
+    spin: 2 gJ (Re j₀₁, Im j₀₁, j₀₀) for each J_α, the eigenvectors and the
+    matrix elements rounded to 10 decimals. g depends on the basis of the
+    doublet, so G = g gᵀ is compared, as CONV-0017 says; it is also the same
+    in both sign conventions of CONV-0006, and no constant enters. (Its
+    `abs()` of g_zz is bug 6.)
+15. **The y row of its g.** Its matrix elements are v_a · J · v_b*, that is
+    ⟨v_b|Jᵀ|v_a⟩, and J_yᵀ = −J_y, so the row of J_y is negated. For a
+    complex H the conjugated eigenvectors of bug 1 negate it back
+    (K J_y K = −J_y); a real H has a twofold axis along y, so G_xy = G_yz = 0
+    and the sign changes nothing. G needs no mapping. The same formula on
+    the eigenvectors of `diagonalize(old=True)` would be wrong, by up to
+    130 % of G's largest element in the scratch runs of 2026-12-10.
 
 ## 4. Bugs found in PyCrystalField
 
@@ -206,6 +227,24 @@ the docstrings.
 
 Test: `test_pcf_neutron.py::test_debye_waller_factor_of_the_2d_spectrum_has_the_other_sign`.
 
+### Bug 6: the absolute value of g_zz in the eigensolver's basis
+
+`gtensor()` (line 908) puts `np.abs(jz00)` in the zz element of g, alone,
+in the basis its eigensolver gives inside the doublet. Where ⟨v₀|J_z|v₀⟩ < 0
+there, this flips the sign of one element of g, which changes G_xz and G_yz
+by −2 g_zz (g_xz, g_yz): G = g gᵀ is then not the G of CONV-0017 unless z
+is an axis of symmetry (g_xz = g_yz = 0). In 5 of the 8 random sets of
+`test_pcf_g_tensor.py` it is off by 1.3 % to 88 % of its largest element;
+turning the sign of g_zz back gives ours to 2e-10. v1 had the same kind of
+error (AUDIT P4, P17).
+
+Fix: drop the `abs()`, and return G, or the principal values and axes,
+rather than the g of one basis.
+
+Tests: `test_pcf_g_tensor.py::test_conv_0017_G_equals_g_gT_of_pycrystalfield`
+(a strict xfail for those five sets) and
+`test_pcf_g_tensor.py::test_pycrystalfield_g_zz_sign_is_the_whole_difference`.
+
 ### Smaller problems
 
 - **Undeclared dependency.** `pcf_lib/PhononCEFlib.py` imports `yaml`, which
@@ -228,8 +267,11 @@ Test: `test_pcf_neutron.py::test_debye_waller_factor_of_the_2d_spectrum_has_the_
   ⟨J⟩ included; with parameters of odd rank the term stays at B = 0, as
   CONV-0016 says.
 - `cross_section_crystal` still has no independent check (AUDIT T2, P23).
+- `g_tensor` (CONV-0017) agrees through G where bug 6 doesn't act, the
+  ground doublet only; its other levels and the non-Kramers doublets have
+  no check here.
 - Where PyCrystalField is wrong (complex eigenvectors, Kramers ions in
-  `susceptibilityPert`, Ce³⁺), the comparison is restricted, and each
+  `susceptibilityPert`, Ce³⁺, g_zz of the g-tensor), the comparison is restricted, and each
   restriction is pinned by a test that fails once PyCrystalField is fixed.
 - Not checked: numpy 1; the published compounds against PyCrystalField
   beyond `examples/`; PyCrystalField's LS-coupling classes (`LS_CFLevels`),

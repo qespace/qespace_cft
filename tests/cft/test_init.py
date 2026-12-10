@@ -59,3 +59,11 @@ def test_no_star_imports():
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.ImportFrom):
                 assert all(alias.name != "*" for alias in node.names), path.name
+
+
+def test_g_tensor_is_public():
+    """ADR-0014: g_tensor is in the __all__ of observables and of the package, the same function."""
+    from qespace_cft import observables
+
+    assert "g_tensor" in observables.__all__ and "g_tensor" in cft.__all__
+    assert cft.g_tensor is observables.g_tensor

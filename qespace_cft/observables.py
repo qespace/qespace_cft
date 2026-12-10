@@ -14,6 +14,7 @@ from typing import NamedTuple
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from . import config
 from . import constants as C
 from ._logging import get_logger
 from .ion import Ion, _level_index
@@ -26,6 +27,7 @@ __all__ = [
     "scattering_weights",
     "cross_section_crystal",
     "cross_section_powder",
+    "g_tensor",
 ]
 
 _log = get_logger(__name__)  # ADR-0009: DEBUG once per call
@@ -714,6 +716,167 @@ def _cross_section(
     form = (ion.ion_data.gJ / 2) ** 2 * np.asarray(ion.ion_data.form_factor(Qnorm)) ** 2
     prefactor = C.gamma_r0_sq * form * np.exp(-(Qnorm**2) * u2 / 3)  # [M], barn
     return prefactor[..., np.newaxis, np.newaxis] * kf_ki * p_i * projected
+
+
+class _GTensor(NamedTuple):
+    """The result of ``g_tensor`` (ADR-0014): three arrays per Hamiltonian, dimensionless."""
+
+    G: np.ndarray
+    principal_values: np.ndarray
+    principal_axes: np.ndarray
+
+
+_GTensor.__name__ = _GTensor.__qualname__ = "GTensor"
+
+
+def g_tensor(ion: Ion, level: int = 0) -> _GTensor:
+    r"""The g-tensor of a doublet of the ion at zero field, as a named tuple (CONV-0017).
+
+    With P the projector onto the doublet, two states of one level of
+    CONV-0015, and :math:`\sigma_\beta` the Pauli matrices in an orthonormal
+    basis of it, the Zeeman term of CONV-0006 inside the doublet is
+    :math:`\mu_B \sum_{\alpha\beta} B_\alpha g_{\alpha\beta} \tilde{S}_\beta`,
+    :math:`\tilde{S} = \sigma/2`, with
+
+    .. math::
+
+        g_{\alpha\beta} = g_J \, \mathrm{Tr}(P \hat{J}_\alpha \sigma_\beta), \qquad
+        G = g g^T, \qquad
+        G_{\alpha\beta} = 2 g_J^2 \, \mathrm{Tr}(P \hat{J}_\alpha P \hat{J}_\beta),
+
+    α a component of the field in the local frame (CONV-0004), β one of
+    :math:`\tilde{S}`. g depends on the basis of the doublet; G does not, and
+    is computed in its trace form, which needs no basis of the doublet: P J P
+    is ``ion.Jxyz`` with the rows and columns of the level kept. Only G, its
+    principal values :math:`g_i = \sqrt{\lambda_i}`
+    (:math:`\lambda_i` the eigenvalues of G) and its principal axes are
+    returned. The sign of det g is not defined (CONV-0017). In a field the
+    doublet splits by :math:`\mu_B \sqrt{B^T G B}` to first order in B (the
+    next order is the third for a Kramers doublet, the second for a
+    non-Kramers one), and while it alone is
+    populated its Curie susceptibility is :math:`\mu_B G / 4 k_B T` in μB/T
+    (CONV-0016). The level grouping is that of :func:`susceptibility`,
+    with the tolerance of :mod:`qespace_cft.config` read at call time.
+
+    The doublet is a Kramers doublet or a doublet of an integer-J ion; for
+    the latter G has rank at most 1 (an Ising doublet, or G = 0 for a
+    non-magnetic one, CONV-0017).
+
+    Parameters
+    ----------
+    ion : Ion
+        The ion at zero field, in its crystal field without parameters of
+        odd rank, with or without the axis N. ``ion.with_field((0, 0, 0))``
+        gives the zero-field Ion of one in a field.
+    level : int, optional
+        Setting: the position of the level among the levels of CONV-0015,
+        ascending in energy, 0 the ground level (default), an integer. It
+        must be a doublet in every row of the axis N; a level out of range,
+        or a negative one, has no states.
+
+    Returns
+    -------
+    GTensor
+        A named tuple of three dimensionless arrays, in the local frame
+        (CONV-0004), per Hamiltonian:
+
+        - ``G``, shape [N] + (3, 3): :math:`G = g g^T`, real, symmetric and
+          positive semi-definite.
+        - ``principal_values``, shape [N] + (3,): :math:`g_i \ge 0`,
+          ascending.
+        - ``principal_axes``, shape [N] + (3, 3): the unit eigenvectors of G
+          as columns (kets, CONV-0002), column i the axis of
+          ``principal_values[..., i]``, so that
+          ``G @ principal_axes[..., :, i] = principal_values[..., i]**2 *
+          principal_axes[..., :, i]``. Each column has its largest component
+          positive; of components equal in size within ``config.rtol``, the
+          first. Where two principal values are equal within the numerical
+          precision of G (e.g. an axial or isotropic g-tensor), the axes in
+          their plane are any orthonormal pair: no basis fixes them.
+
+    Raises
+    ------
+    TypeError
+        If ``ion`` is not an Ion.
+    ValueError
+        If the Ion's field is not zero (in any row); if a parameter of odd
+        rank has a value other than zero (in any row), as it splits a
+        Kramers doublet like a field; if ``level`` is not an integer; if the
+        level is not a doublet (a singlet, a Γ8 quartet, or no states: out of
+        range or negative). The message names the level, its number of
+        states and, with the axis N, the first such row.
+
+    Examples
+    --------
+    Ce3+ with ``B20 = -1`` meV: the ground doublet is :math:`|\pm 5/2\rangle`,
+    Ising along z with :math:`g_\parallel = 5 g_J = 30/7`.
+
+    >>> import qespace_cft as cft
+    >>> ion = cft.Ion(cft.IonData("Ce"), cft.CrystalFieldParameters([(2, 0)], [-1.0]))
+    >>> g = cft.g_tensor(ion)
+    >>> g.principal_values.round(6).tolist()
+    [0.0, 0.0, 4.285714]
+    >>> g.principal_axes[:, 2].round(6).tolist()
+    [0.0, 0.0, 1.0]
+    """
+    if not isinstance(ion, Ion):
+        raise TypeError(f"ion must be an Ion, got {type(ion).__name__}.")
+    if isinstance(level, bool) or not isinstance(level, (int, np.integer)):
+        raise ValueError(f"level must be an integer, the position of a level; got {level!r}.")
+    level = int(level)
+    field = np.any(ion.Bxyz != 0, axis=-1)  # [N]
+    if np.any(field):
+        raise ValueError(
+            f"The g-tensor belongs to the doublet at zero field (CONV-0017), but the Ion has a "
+            f"field{_first_row(field)[1]}; ion.with_field((0, 0, 0)) gives the Ion at zero field."
+        )
+    odd = np.array([l % 2 == 1 for l, _ in ion.parameters.indices], dtype=bool)  # noqa: E741
+    odd_values = (ion.values != 0) & odd  # [N] + (K,)
+    if np.any(odd_values):
+        row, text = _first_row(np.any(odd_values, axis=-1))
+        first = ion.parameters.indices[int(np.argmax(odd_values[row]))]
+        raise ValueError(
+            f"The parameter {first} has odd rank and a value other than zero{text}: it splits "
+            f"a Kramers doublet like a field, so the level has no g-tensor (CONV-0017)."
+        )
+    in_level = _level_index(ion.energies) == level  # [N] + (2J+1,), CONV-0015
+    count = in_level.sum(axis=-1)  # [N]; 0 for a level out of range or negative
+    if np.any(count != 2):
+        row, text = _first_row(count != 2)
+        n = int(count[row])
+        raise ValueError(
+            f"level {level} has {n} state{'' if n == 1 else 's'}{text}, not 2: a g-tensor "
+            f"belongs to a doublet (CONV-0017)."
+        )
+    _log.debug("g_tensor: %s; level %d", _axis_text(ion), level)
+    # P J P: <n|J_a|m> kept where n and m are both in the level, in the eigenbasis.
+    PJP = (
+        ion.Jxyz
+        * in_level[..., np.newaxis, :, np.newaxis]
+        * in_level[..., np.newaxis, np.newaxis, :]
+    )
+    G = 2 * ion.ion_data.gJ**2 * np.einsum("...aij,...bji->...ab", PJP, PJP).real
+    G = (G + np.swapaxes(G, -1, -2)) / 2  # symmetric to the last bit, for eigh
+    eigenvalues, axes = np.linalg.eigh(G)  # ascending
+    return _GTensor(G, np.sqrt(np.clip(eigenvalues, 0.0, None)), _largest_positive(axes))
+
+
+def _largest_positive(axes: np.ndarray) -> np.ndarray:
+    """Unit vectors as columns, [...] + (3, 3), each turned so that its largest component is
+    positive; of components equal in size within ``config.rtol``, the first (ADR-0014)."""
+    size = np.abs(axes)
+    largest = size >= size.max(axis=-2, keepdims=True) - config.rtol  # unit vectors: scale 1
+    first = largest & (np.cumsum(largest, axis=-2) == 1)  # the first of them in each column
+    return axes * np.sign(np.sum(axes * first, axis=-2, keepdims=True))
+
+
+def _first_row(rows: np.ndarray) -> tuple[tuple, str]:
+    """The first True of ``rows`` ([N] bool, or one bool without the axis N), for messages:
+    its position, ``()`` or ``(k,)``, and ``''`` or ``' in row k (the first such row)'``."""
+    if np.ndim(rows) == 0:
+        return (), ""
+    k = int(np.argmax(rows))
+    return (k,), f" in row {k} (the first such row)"
 
 
 def _axis_text(ion: Ion) -> str:

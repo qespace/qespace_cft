@@ -1,18 +1,18 @@
-"""The g-tensor of a doublet, as the draft CONV-0017 defines it: a mock-up.
+"""The g-tensor of a doublet, as the draft CONV-0017 defines it.
 
-`g_tensor` below is written here from the public API (`Ion.Jxyz`,
-`Ion.get_degeneracies`); the package has no g-tensor yet (AUDIT C7). It
-returns G = g gᵀ with its principal values and axes, which do not depend on
-the basis inside the doublet; g itself does. What it takes and returns, and
-what it does with the Ion's field, are for the draft ADR-0014.
+`cft.g_tensor` (draft ADR-0014) returns G = g gᵀ with its principal values
+and axes, which do not depend on the basis inside the doublet; g itself
+does, as section 2 shows from `Ion.Jxyz`. It takes the Ion at zero field
+and the setting `level`, and raises `ValueError` for a level that is not a
+doublet.
 
 The script shows the analytic cases of CONV-0017, the basis invariance, and
 G against two things the package already computes: the Zeeman splitting of
 the doublet in a small field (CONV-0006) and the Curie part of the
 susceptibility (CONV-0016).
 
-Status: mock (g_tensor), runs. The parameter values are made up, to show the
-cases, not a material (# approx).
+Status: runs. The parameter values are made up, to show the cases, not a
+material (# approx).
 
 Run: uv run python examples/g-tensor.py
 """
@@ -24,33 +24,9 @@ import qespace_cft as cft
 SIGMA = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]])
 
 
-def doublet_states(ion, level):
-    """The positions of the two states of a level (CONV-0015) of one Hamiltonian."""
-    levels = ion.get_degeneracies()
-    if levels[level][1] != 2:
-        raise ValueError(f"level {level} has {levels[level][1]} states, not 2")
-    start = sum(n for _, n in levels[:level])
-    return [start, start + 1]
-
-
 def g_in_basis(gJ, J_doublet):
     """g_αβ = gJ Tr(P J_α σ_β), from the 2×2 blocks J_doublet, shape (3, 2, 2)."""
     return gJ * np.einsum("aij,bji->ab", J_doublet, SIGMA).real
-
-
-def g_tensor(ion, level=0):
-    """Mock: G = g gᵀ of a doublet level, its principal values and axes.
-
-    Returns G (3, 3), the principal values ascending (3,) and the axes as
-    columns (3, 3), in the local frame of CONV-0004. Dimensionless.
-    """
-    if np.any(ion.Bxyz != 0):
-        raise ValueError("the g-tensor is defined at zero field (CONV-0017)")
-    k = doublet_states(ion, level)
-    g = g_in_basis(ion.ion_data.gJ, ion.Jxyz[..., k, :][..., :, k])
-    G = g @ g.T
-    lam, axes = np.linalg.eigh(G)
-    return G, np.sqrt(np.clip(lam, 0, None)), axes
 
 
 def make(name, indices, values, B=(0, 0, 0)):
@@ -58,7 +34,7 @@ def make(name, indices, values, B=(0, 0, 0)):
 
 
 def show(label, ion, level=0, expected=""):
-    _, g, _ = g_tensor(ion, level)
+    g = cft.g_tensor(ion, level).principal_values
     print(f"{label:<44} {np.array2string(g, precision=4, suppress_small=True):<28} {expected}")
 
 
@@ -80,7 +56,7 @@ show(
     expected=f"isotropic 10/7 = {10 / 7:.4f}",
 )
 try:
-    g_tensor(make("Ce", [(4, 0), (4, 4)], [-0.5, -2.5]))
+    cft.g_tensor(make("Ce", [(4, 0), (4, 4)], [-0.5, -2.5]))
 except ValueError as err:
     print(f"{'Ce cubic, B40 = -0.5 meV: Γ8 ground':<44} ValueError: {err}")
 pr_tet = make("Pr", [(2, 0), (4, 0), (4, 4)], [0.3, 0.01, 0.05])  # CONV-0011's example
@@ -96,7 +72,7 @@ print("\n== 2. A low-symmetry Ce doublet: g depends on the basis, G does not =="
 indices = [(2, 0), (2, 2), (2, -2), (4, 0), (4, 2), (4, 4), (4, -3)]
 values = [0.35, -0.21, 0.12, 0.012, -0.008, 0.02, 0.006]  # meV, approx, made up
 ce = make("Ce", indices, values)
-G, g_principal, axes = g_tensor(ce)
+G, g_principal, axes = cft.g_tensor(ce)
 print("levels (meV, states):", [(round(E, 3), n) for E, n in ce.get_degeneracies()])
 print("principal values:", np.array2string(g_principal, precision=4))
 print(

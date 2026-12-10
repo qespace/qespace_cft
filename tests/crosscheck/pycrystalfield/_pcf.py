@@ -60,6 +60,27 @@ named here, with the CONV it touches and PyCrystalField's own definition:
     sums p_i |<i|J_a|f>|^2 over the three a: the powder's sum, without the
     projector of a Q direction (CONV-0007), so a single crystal can't be
     compared (AUDIT T2, P23).
+14. The g-tensor (CONV-0017). ``CFLevels.gtensor()`` ("Returns g tensor
+    computed numerically", its only documentation at the pin; the online
+    documentation was not reachable on 2026-12-10) diagonalises H with the
+    banded solver, takes the two states whose energy rounds to 0 at 5
+    decimals (the ground doublet only) and returns g, 3x3, row alpha the
+    field component and column beta the effective spin: 2 gJ (Re j01,
+    Im j01, j00) for each J_alpha, from j_ab = v_a . J . conj(v_b), the
+    eigenvectors and the matrix elements rounded to 10 decimals. G = g g^T
+    is compared, as CONV-0017 does; no constant enters. ``gtensor`` takes
+    abs() of the zz element alone, in its own eigenbasis: where
+    <v_0|J_z|v_0> < 0 it flips the sign of one element of g, which changes
+    G_xz and G_yz by -2 g_zz (g_xz, g_yz): unless those vanish (z an axis of
+    symmetry), its g g^T is not the G of CONV-0017 (in error by up to 90 % in
+    test_pcf_g_tensor, a strict xfail; v1 had the same kind of error, AUDIT
+    P17). Elsewhere G agrees to the rounding, 1e-10.
+15. The y row of that g. v_a . J . conj(v_b) is <v_b|J^T|v_a>, and
+    J_y^T = -J_y, so the row of J_y is negated. For a complex H the banded
+    solver's conjugated eigenvectors (difference 10) negate it back
+    (K J_y K = -J_y); a real H has a twofold axis along y, so G_xy = G_yz = 0
+    and the sign changes nothing. G needs no mapping; the same formula on
+    the eigenvectors of ``eigh`` would be wrong.
 """
 
 import contextlib
@@ -164,3 +185,19 @@ def solve_in_field(cf, name, Bxyz_pcf, banded=False):
     field = pcf.CFLevels.Hamiltonian(hamiltonian_in_field(cf, name, Bxyz_pcf))
     field.diagonalize(old=not banded)
     return np.asarray(field.eigenvaluesNoNorm), np.asarray(field.eigenvectors)[:, ::-1].T
+
+
+def g_tensor(name, indices, values):
+    """PyCrystalField's ``gtensor()`` of the ground doublet, and the sign behind its abs().
+
+    Parameters as ``levels``, one set. Returns ``(g, jz00)``: g, (3, 3), as
+    ``gtensor`` returns it (differences 14, 15), and <v_0|J_z|v_0> of the
+    first of the two states it uses, in its own basis (difference 1): where
+    it is negative, ``gtensor`` has flipped the sign of g[2, 2].
+    """
+    cf = levels(name, indices, values)
+    with contextlib.redirect_stdout(io.StringIO()):  # it prints when it finds one state
+        g = np.real(np.asarray(cf.gtensor()))
+    ground = np.flatnonzero(np.around(cf.eigenvalues, 5) == 0)  # the states gtensor() takes
+    m = np.arange(-cf.J, cf.J + 1)  # PyCrystalField's basis, ascending (difference 1)
+    return g, float(np.sum(np.abs(cf.eigenvectors[ground[0]]) ** 2 * m))

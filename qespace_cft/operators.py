@@ -6,12 +6,20 @@ All matrices are in the basis :math:`|J\rangle, |J-1\rangle, \dots, |-J\rangle`
 Condon–Shortley phases (CONV-0005). The matrices of :math:`\hat{J}_x`,
 :math:`\hat{J}_y`, :math:`\hat{J}_z`, :math:`\hat{J}_\pm` built here are the
 root of every matrix in the package. Each has the shape (2J+1, 2J+1).
+
+``pauli`` holds the Pauli matrices :math:`\sigma_x, \sigma_y, \sigma_z`,
+read-only, shape (3, 2, 2), complex: :math:`2 \hat{J}_a` of J = 1/2 in the
+same basis, the matrices of an effective spin 1/2 (CONV-0017, ADR-0014).
+
+>>> from qespace_cft.operators import pauli
+>>> pauli.shape, pauli[2].real.tolist()
+((3, 2, 2), [[1.0, 0.0], [0.0, -1.0]])
 """
 
 import numpy as np
 from numpy.typing import NDArray
 
-__all__ = ["J_x", "J_y", "J_z", "J_p", "J_m", "StevensOperators"]
+__all__ = ["J_x", "J_y", "J_z", "J_p", "J_m", "pauli", "StevensOperators"]
 
 
 def _check_J(J: float) -> None:
@@ -131,6 +139,19 @@ def J_y(J: float) -> NDArray[np.complex128]:
         If J is not a non-negative multiple of 1/2.
     """
     return -0.5j * (J_p(J) - J_m(J))
+
+
+pauli = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]], dtype=np.complex128)
+pauli.flags.writeable = False
+r"""The Pauli matrices :math:`\sigma_x, \sigma_y, \sigma_z`, read-only, shape (3, 2, 2).
+
+Complex, ``pauli[a]`` the matrix of :math:`\sigma_a` in the basis
+:math:`|{+\tfrac12}\rangle, |{-\tfrac12}\rangle` of CONV-0005, equal to
+:math:`2 \hat{J}_a` of J = 1/2: Hermitian, traceless, and
+:math:`\sigma_a \sigma_b = \delta_{ab} + i \sum_c \varepsilon_{abc} \sigma_c`.
+The matrices of an effective spin 1/2, :math:`\tilde{S} = \sigma/2`, as in
+the g-tensor of a doublet (CONV-0017, ADR-0014).
+"""
 
 
 # --- Stevens operators ------------------------------------------------------
