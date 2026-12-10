@@ -67,7 +67,7 @@ and the Zeeman sign of CONV-0006 (AUDIT P21): v2 at B equals v1 at −B.
 | Module | Contents | Depends on |
 |---|---|---|
 | `__init__.py` | Imports `config`, `constants`, `operators`, `parameters`, the classes `IonData`, `CrystalFieldParameters`, `Ion`, `StevensOperators` and the functions `boltzmann_population`, `thermodynamics`, `magnetization`, `susceptibility`, `scattering_weights`, `cross_section_crystal`, `cross_section_powder` and `g_tensor` explicitly and lists them in `__all__`; `__version__` read from the distribution, `qespace_cft` | all below |
-| `constants.py` | CODATA 2022, cited: `mu_B` (meV/T), `k_B` (meV/K), `invcm2meV`, `gamma_n`, `r0` (m), `gamma_r0_sq` ((γr₀)² in barn); the SI values private (ADR-0013, rule 9) | – |
+| `constants.py` | CODATA 2022, cited: `mu_B` (meV/T), `k_B` (meV/K), `invcm2meV`, `gamma_n`, `r0` (m), `gamma_r0_sq` ((γr₀)² in barn); per mole of magnetic ions (ADR-0015), `N_A` (mol⁻¹), `R` (J/(mol K)) and the factors from the package's units to molar lab units, `muBT2emumol` and `muBT2m3mol` (χ), `muB2emumol` and `muB2Am2mol` (the moment); the SI values, μ0 among them, private (ADR-0013, rule 9) | – |
 | `config.py` | `rtol = 1e-10` and `E_floor = 1` meV of CONV-0015, and `log_level = None` (which messages leave the package: `None` none, a level name or number that level and above), read at call time | – |
 | `_logging.py` | Private (ADR-0009): `get_logger(name)` gives each module its logger with the gate, a filter reading `config.log_level` at every message (`ValueError` for an invalid value); the package's handler on the `qespace_cft` logger (at `DEBUG`), printing `module \| level \| message` on the current stderr only while the root logger has no handler, so it steps back once the user or pytest has configured logging | `config` |
 | `operators.py` | `J_x`, `J_y`, `J_z`, `J_p`, `J_m` (CONV-0005); `pauli`, σ_x, σ_y, σ_z as a read-only (3, 2, 2) complex array equal to 2 J_a(½) (ADR-0014), described in the module docstring, as Sphinx mocks numpy and skips the array; and `StevensOperators(J)`, one instance per J (ADR-0010): `J`; `ops[l, m]`, O_lm for l = 0 ... 6, m = −l ... l, m < 0 the sine type (CONV-0001), from a private table of one function per (l, m), built once, read-only; `stack(indices)`, (K, 2J+1, 2J+1) complex, built once per tuple of indices, read-only; `ValueError` for any other index (a list, a number, (7, 0)) or a J that is not a non-negative multiple of ½ | numpy |
@@ -87,10 +87,13 @@ tests/cft/
                         point_group_synonyms) and reads every value from
                         tests/data/v1_references.json; imports no v1
   test_init.py          the version is the distribution's; __all__, g_tensor
-                        in it; no import of qespace_cef and no import * in
+                        in it, the molar conversions in constants'; no
+                        import of qespace_cef and no import * in
                         qespace_cft; no file of tests/cft imports qespace_cef
   test_constants.py     each constant against CODATA 2022 written in the
-                        test, and equal to v1's; only public names public
+                        test, and equal to v1's; the SI and CGS molar χ
+                        factors against 4π × 10⁻⁶; the Curie law of free
+                        Er3+ in emu K/mol; only public names public
   test_config.py        the defaults of CONV-0015, equal to v1's
   test_operators.py     the J matrices (CONV-0005, ported from v1), the
                         Stevens operators against McPhase (CONV-0001,

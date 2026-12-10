@@ -58,6 +58,7 @@ ion.get_degeneracies()  # [[energy, degeneracy], ...]: three Kramers doublets he
 T = np.linspace(1, 300, 300)  # K, 300 rows
 cft.thermodynamics(ion, T).heat_capacity.shape  # (300,), in k_B per ion
 cft.susceptibility(ion, T).shape  # (300, 3, 3), in muB/T per ion
+cft.susceptibility(ion, T) * cft.constants.muBT2emumol  # in emu/mol, per mole of Ce
 cft.magnetization(ion.with_field([0, 0, 1]), 2.0)  # B = 1 T along z, T = 2 K: M in muB, (3,)
 
 # 10 K, |Q| in 1/A as 3 rows, incident energy in meV: weights [|Q|, i, f] in barn/sr per ion
@@ -80,7 +81,7 @@ the conditions (ADR-0011).
 | `magnetization`, `susceptibility` | M in μB and the tensor dM/dB in μB/T, per ion, at the `Ion`'s field |
 | `g_tensor` | The g-tensor of a doublet at zero field (CONV-0017): `G` = g gᵀ, its principal values and axes, independent of the basis inside the doublet; dimensionless |
 | `scattering_weights`, `cross_section_crystal`, `cross_section_powder` | The neutron spectra as excitations i → f: weights, and cross sections in barn sr⁻¹ per ion; their energies are `ion.excitation_energies` |
-| `constants`, `config` | CODATA 2022 constants in the package's units; the tolerances and the log level |
+| `constants`, `config` | CODATA 2022 constants in the package's units, and the factors to molar lab units (emu/mol, m³/mol, J/(mol K)), per mole of magnetic ions; the tolerances and the log level |
 
 Not in 2.0 yet: the mean-field magnetisation of v1.
 
