@@ -1,7 +1,7 @@
 ---
 id: ADR-0015
 title: Molar conversions in constants
-status: draft
+status: accepted
 date: 2026-12-10
 supersedes:
 superseded_by:
