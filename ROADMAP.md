@@ -109,8 +109,9 @@ v2 API; as part of the package:
   fractions by Racah algebra (Stevens 1952), with the stored table, checked
   against Hutchings Table VI, kept as a test (Q162). Form factors and
   `<r^l>` come from atomic radial wavefunctions and stay transcribed data.
-- Unit conversions for comparing with measurements: N_A, μ₀, SI and emu
-  values of μB and k_B (AUDIT D2), which every example now carries itself.
+- The volume susceptibility and the demagnetisation factor, which need the
+  volume per ion, a property of the crystal (see Crystal structure); the
+  molar conversions are in `constants` (ADR-0015).
 - Pseudospins above ½: the g-tensor of triplets (S̃ = 1) and of the Γ8
   quartet (S̃ = 3/2, with its third-rank Zeeman term), after Chibotaru and
   Ungur (2012, `REFERENCES.md`); CONV-0017 covers doublets only.

@@ -33,7 +33,6 @@ decision comes.
 
 | ID | Importance | Severity | Finding | Proposal |
 |---|---|---|---|
-| D2 | soon | docs | `cft.constants` has no N_A, μ₀, k_B in J/K, μB in J/T or emu: every example converts to emu/mol, SI molar χ or J/(K mol) with its own CODATA values | Add them with their sources, or conversion helpers; decide with D1 |
 | D3 | later (a CONV) | docs | `magnetization_exchange` is in ADR-0013's register but not implemented; no mean-field χ | A CONV for the mean field, then the observable (section 2) |
 | D4 | soon | docs | The docstrings say what CONV-0004 fixes (`011f6e5`): one local frame, z the quantisation axis, x and y in the plane not fixed. `allowed` doesn't state the setting of x and y in which McPhase's Table 7 lists its (l, m), which CONV-0004 asks of each table (Consequences) | Read the setting from the McPhase manual or Bauer and Rotter (2009) and state it in `allowed`; the crystal frame with qespace's crystallography |
 | D6 | later | suggestion | No unit mK for parameters; no line shape for excitations (CONV-0014 leaves it to the user) | Leave, or add with D2 |
