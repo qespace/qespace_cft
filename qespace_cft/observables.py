@@ -750,8 +750,10 @@ def g_tensor(ion: Ion, level: int = 0) -> _GTensor:
     is ``ion.Jxyz`` with the rows and columns of the level kept. Only G, its
     principal values :math:`g_i = \sqrt{\lambda_i}`
     (:math:`\lambda_i` the eigenvalues of G) and its principal axes are
-    returned. The sign of det g is not defined (CONV-0017). In a small field
-    the doublet splits by :math:`\mu_B \sqrt{B^T G B}`, and while it alone is
+    returned. The sign of det g is not defined (CONV-0017). In a field the
+    doublet splits by :math:`\mu_B \sqrt{B^T G B}` to first order in B (the
+    next order is the third for a Kramers doublet, the second for a
+    non-Kramers one), and while it alone is
     populated its Curie susceptibility is :math:`\mu_B G / 4 k_B T` in μB/T
     (CONV-0016). The level grouping is that of :func:`susceptibility`,
     with the tolerance of :mod:`qespace_cft.config` read at call time.
