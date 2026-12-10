@@ -181,12 +181,9 @@ print(
 # WISH: the paper's molecular field (λ_a = -1.36e5, λ_c = -2.24e5 mol m^-3)
 # is not in qespace_cft (magnetization_exchange is in the ADR-0013 register
 # but not in __all__); single-ion curves only.
-# Units: χ in μB/T per ion -> SI molar χ in m^3 mol^-1:
-#   χ_mol = μ0 N_A μB χ, with CODATA 2022 values (not in cft.constants):
-MU_0 = 1.25663706127e-6  # N A^-2, CODATA 2022
-N_A = 6.02214076e23  # mol^-1, exact (SI 2019), CODATA 2022
-MU_B_SI = 9.2740100657e-24  # J T^-1, CODATA 2022
-TO_M3_PER_MOL = MU_0 * N_A * MU_B_SI  # (m^3 mol^-1) per (μB T^-1 per ion)
+# Units: χ in μB/T per ion -> SI molar χ in m^3 mol^-1, per mole of Nd:
+#   χ_mol = μ0 N_A μB χ, CODATA 2022 (cft.constants, ADR-0015).
+TO_M3_PER_MOL = cft.constants.muBT2m3mol  # (m^3 mol^-1) per (μB T^-1 per ion)
 
 T = np.linspace(2, 300, 150)  # K
 inverse_chi = {}

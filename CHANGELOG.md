@@ -10,7 +10,9 @@ and version numbers carry on.
   `muBT2emumol` and `muBT2m3mol` for χ in μB/T, `muB2emumol` and
   `muB2Am2mol` for the moment in μB, `R` for C and S in k_B. CODATA 2022;
   μ0 is its measured value, so the SI and CGS χ factors differ by
-  4π × 10⁻⁶ only to 1.3 × 10⁻¹⁰.
+  4π × 10⁻⁶ only to 1.3 × 10⁻¹⁰. The examples NdRhIn5 and NdPd5Al2 use
+  them in place of their own constants (AUDIT D2); their printed numbers
+  are unchanged.
 - `g_tensor(ion, level=0)`, the g-tensor of a doublet at zero field
   (CONV-0017, ADR-0014): a named tuple `GTensor` of `G` = g gᵀ, its
   principal values (ascending, ≥ 0) and principal axes (columns, each with
