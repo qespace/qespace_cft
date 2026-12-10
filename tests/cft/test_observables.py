@@ -18,6 +18,7 @@ from cft._v1_frozen import boltzman_population as v1_population
 
 import qespace_cft as cft
 from qespace_cft.observables import _read_conditions
+from qespace_cft.operators import pauli
 
 # (ion, parameters in meV as {(l, m): value}), test values, as in test_ion.py
 CASES = [
@@ -1028,8 +1029,6 @@ def test_cross_section_powder_bad_input_raises(temperature, Qnorm, E_incident, u
 
 # --- the g-tensor of a doublet (CONV-0017, ADR-0014) -----------------------------------------
 
-# Pauli matrices sigma_x, sigma_y, sigma_z, written here, not taken from the package.
-SIGMA = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]])
 GJ_CE = 6 / 7  # Lande: L = 3, S = 1/2, J = 5/2
 GJ_PR = 4 / 5  # Lande: L = 5, S = 1, J = 4
 # Low-symmetry Kramers sets (meV, test values), no symmetry axis; first gaps 6.4 and 9.7 meV.
@@ -1104,22 +1103,23 @@ def test_conv_0017_ce_cubic_gamma8_has_no_g_tensor():
 
 @pytest.mark.parametrize(("name", "pars"), [LOW_CE, LOW_YB])
 def test_conv_0017_g_unchanged_by_a_unitary_inside_the_doublet(name, pars):
-    """A random U in U(2) turns the doublet's basis: g = gJ Tr(P J_a sigma_b) changes, G = g g^T
-    does not, and equals 2 gJ^2 Tr(P J_a P J_b) (sum_c Tr(A s_c) Tr(B s_c) = 2 Tr(AB) for
-    traceless A, B), to 1e-12 of its largest element."""
+    """A random U in U(2) turns the doublet's basis: g = gJ Tr(P J_a sigma_b), with sigma =
+    operators.pauli, changes; g g^T does not, and equals g_tensor's G (computed in its trace
+    form), to 1e-12 of its largest element. The trace form 2 gJ^2 Tr(P J_a P J_b) of the
+    turned block equals g g^T too (CONV-0017: Tr(s_c s_d) = 2 delta_cd)."""
     ion = _ion(name, pars)
     gJ = ion.ion_data.gJ
     G = cft.g_tensor(ion).G
     J = _doublet_block(ion)
+    g0 = gJ * np.einsum("aij,bji->ab", J, pauli).real
     for seed in range(3):
         U = _random_unitary(seed)
         turned = np.einsum("ji,ajk,kl->ail", U.conj(), J, U)
-        traced = 2 * gJ**2 * np.einsum("aij,bji->ab", turned, turned).real
-        assert np.abs(traced - G).max() <= 1e-12 * np.abs(G).max()
-        g0 = gJ * np.einsum("aij,bji->ab", J, SIGMA).real
-        g1 = gJ * np.einsum("aij,bji->ab", turned, SIGMA).real
+        g1 = gJ * np.einsum("aij,bji->ab", turned, pauli).real
         assert np.abs(g1 - g0).max() > 0.1 * np.abs(g0).max()  # g is not a result
         assert np.abs(g1 @ g1.T - G).max() <= 1e-12 * np.abs(G).max()
+        traced = 2 * gJ**2 * np.einsum("aij,bji->ab", turned, turned).real
+        assert np.abs(traced - g1 @ g1.T).max() <= 1e-12 * np.abs(G).max()
 
 
 @pytest.mark.parametrize(("name", "pars"), [LOW_CE, LOW_YB])
@@ -1282,10 +1282,15 @@ def test_adr_0014_a_level_not_a_doublet_names_the_first_row():
         cft.g_tensor(ion, level=1)
 
 
-@pytest.mark.parametrize("level", [7, -1, 1.0, True, "0", None])
-def test_adr_0014_a_bad_level_raises(level):
-    """Tetragonal Pr3+ has 7 levels, 0 ... 6: 7 is out of range; level is an integer >= 0."""
-    with pytest.raises(ValueError, match="level"):
+@pytest.mark.parametrize(
+    ("level", "match"),
+    [(7, "level 7 has 0 states"), (-1, "level -1 has 0 states"), (1.0, "integer"),
+     (True, "integer"), ("0", "integer"), (None, "integer")],
+)  # fmt: skip
+def test_adr_0014_a_bad_level_raises(level, match):
+    """Tetragonal Pr3+ has 7 levels, 0 ... 6: level 7 and level -1 have no states and fail
+    the doublet check; a level that is not an integer raises (ADR-0014)."""
+    with pytest.raises(ValueError, match=match):
         cft.g_tensor(_ion(*PR_TETRAGONAL), level=level)
 
 
