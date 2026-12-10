@@ -49,6 +49,7 @@ decision comes.
 | T3 | soon | suggestion | `tests/cft/test_pycrystalfield_references.py` imports the private `_levels` (CLAUDE.md 6.2 prefers the public entry point, `get_degeneracies`); the crosscheck run prints 1142 of our own odd-rank warnings, from the parameter sets that include odd ranks on purpose | Use the public name; mark the warnings as expected in those tests |
 | A19 | soon | rule | `IonData.name` is public in the code but not in ADR-0013's register (a public name enters the register by an ADR) | Add it with the next ADR that changes the register, or make it private |
 | T4 | soon | suggestion | `tests/data/check_itc_form_factors.py` and `check_ndb_form_factors.py` compare Ce with the tables' Ce²⁺ rows, while `_IONS` holds Ce³⁺ from Lisher and Forsyth since `5a83b55`: all 14 differences each script reports are Ce's, so a real one elsewhere would be hard to see | Compare Ce with Lisher and Forsyth, as `tests/cft/test_tables.py` does, or report it as skipped |
+| A20 | soon | docs | `operators.pauli` (`feat/g-tensor`) is a module-level array, which Sphinx skips (`docs/conf.py` mocks numpy), so it has no entry on the API page; the J matrices behind `StevensOperators` are the private class `_Jmatrices` | The maintainer (2026-12-10): promote `pauli` and `_Jmatrices` to public classes, with their own docstrings; by an ADR that changes the register (ADR-0013) |
 
 ## 2. Open decisions
 
